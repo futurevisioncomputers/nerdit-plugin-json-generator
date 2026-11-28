@@ -30,8 +30,8 @@ PROMPTS = {
              "with hand-drawn curves and arrows), {look} tones, morning daylight, shallow depth of field. " + RULES),
     "blend": ('Create an image. Photorealistic vertical 3:4, high-key and very bright, for a course called "{title}": a '
               "white study desk against a plain white wall, a laptop with a soft abstract {look} gradient on screen, an "
-              "open notebook with hand-drawn curves; the desk and objects large, filling the lower two-thirds; the outer "
-              "edges of the picture plain soft white on every side. Soft daylight. " + RULES),
+              "open notebook with hand-drawn curves; a close-up: the laptop and notebook large, filling most of the "
+              "frame, centred; the outer edges of the picture plain soft white on every side. Soft daylight. " + RULES),
 }
 
 
