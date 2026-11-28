@@ -96,7 +96,10 @@ def render_intro(item: dict, src: dict, out_dir: Path, marker: Path) -> list[Pat
     pages = content.intro_pages(facts, item["intro"], brands.load_brand(BRAND))
     names = [f"{item['id']}-{i:02d}" for i in range(1, len(pages) + 1)]
     key = studio.course_key(src)
-    files, problems = api.render_set_to(BRAND, key, pages, Path(out_dir), names, marker=Path(marker), jpeg=True)
+    import pictures                              # the course picture, when the course has one (owner 2026-11-28)
+    photos = pictures.intro_photos(Path(src["course_path"]).parent, pages)
+    files, problems = api.render_set_to(BRAND, key, pages, Path(out_dir), names, marker=Path(marker), jpeg=True,
+                                        photos=photos)
     if problems:
         raise SystemExit("\n".join(f"{item['id']}: {p}" for p in problems))
     return files

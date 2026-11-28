@@ -254,7 +254,9 @@ frame; open it and call `renderAt(seconds)` to inspect a moment.
 one thumbnail, drawn by the brand-studio plugin in the course's own look (the same look as its social
 intro carousel): the course title on a band, the first lesson's code when it is short (else its first
 three lesson titles), the key idea (`"thumbnail": {"key_idea": "..."}` in the plan, else the first
-scene's key idea) and a student photo from the brand-studio library. To use the owner's own photo
+scene's key idea) and a student photo from the brand-studio library, or the course picture when the course has
+one (`<workdir>/images/pictures/`, made with nerdit-social-posts `pictures.py`; the thumbnail takes the style the
+intro carousel did not). To use the owner's own photo
 instead, copy it to `<images>/video/presenter.jpg` and set `"thumbnail": {"photo": "presenter.jpg",
 "facing": "left"}`; its background must be light. `--thumbnail-only` redoes it for an already built
 video. Needs brand-studio installed (`python -m pip install -e <brand-studio-plugin>/engine`); without

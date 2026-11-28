@@ -83,3 +83,37 @@ def test_thumbnail_problems_are_listed_before_the_render(setup):
     warnings = thumbnail_warnings(vid, {**plan, "thumbnail": {"photo": "me.png"}}, course_path)
     assert any("me.png: background" in w for w in warnings)
     assert thumbnail_warnings(vid, plan, course_path) == []
+
+
+def _course_picture(course_path, intro_style="card"):
+    folder = course_path.parent / "images" / "pictures"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "pictures.json").write_text(json.dumps({"intro_style": intro_style, "taken": {}, "prompts_at": 0}),
+                                          encoding="utf-8")
+    other = "blend" if intro_style == "card" else "card"
+    Image.new("RGB", (800, 1000), (238, 238, 242)).save(folder / f"{other}.png")
+
+
+def test_thumbnail_takes_the_course_picture_in_the_other_style(setup, monkeypatch):
+    import brand_studio.api as api
+    from build_video import make_thumbnail
+    vid, plan, course_path = setup
+    _course_picture(course_path, "card")
+    seen = {}
+    real = api.render_set_to
+    monkeypatch.setattr(api, "render_set_to", lambda *a, **kw: (seen.update(kw), real(*a, **kw))[1])
+    make_thumbnail(vid, plan, course_path)
+    assert seen["photos"][0]["style"] == "blend" and seen["photos"][0]["file"] == "blend.png"
+
+
+def test_the_owners_photo_beats_the_course_picture(setup, monkeypatch):
+    import brand_studio.api as api
+    from build_video import make_thumbnail
+    vid, plan, course_path = setup
+    _course_picture(course_path, "card")
+    Image.new("RGB", (928, 1152), (220, 220, 222)).save(vid / "me.png")
+    seen = {}
+    real = api.render_set_to
+    monkeypatch.setattr(api, "render_set_to", lambda *a, **kw: (seen.update(kw), real(*a, **kw))[1])
+    make_thumbnail(vid, {**plan, "thumbnail": {"photo": "me.png"}}, course_path)
+    assert seen["photos"][0]["file"] == "me.png"

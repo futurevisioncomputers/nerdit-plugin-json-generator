@@ -204,6 +204,12 @@ def make_thumbnail(vid: Path, plan: dict, course_path: Path) -> Path:
             photo, problem = api.photo_from_file(photo_path, settings.get("facing", "left"))
             problems += [problem] if problem else []
             photos = {0: photo} if photo else None
+    else:
+        # The course picture in the style the intro did not use (social-posts pictures.py, owner 2026-11-28).
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-social-posts" / "scripts"))
+        import pictures
+        picture = pictures.thumbnail_photo(Path(course_path).parent)
+        photos = {0: picture} if picture else None
     if problems:
         raise SystemExit("\n".join(problems))
     key = course_key(course_path)

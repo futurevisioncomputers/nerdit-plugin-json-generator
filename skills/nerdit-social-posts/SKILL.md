@@ -103,6 +103,25 @@ without Reels.
   intro's Instagram and LinkedIn captions like any carousel's. Needs brand-studio installed
   (`python -m pip install -e <brand-studio-plugin>/engine`).
 
+## Course pictures (owner 2026-11-28)
+
+The intro carousel's cover and closing page, and the story video's thumbnail, show a course picture made in the
+owner's Gemini app (subscription, no API). One set per course, in `<workdir>/images/pictures/`:
+
+1. `python scripts/pictures.py prompts <workdir> --look "<the course look's colours, e.g. soft lilac and white>"`
+   writes `prompts.md` with two prompts: **card** (a bright desk scene, framed on the page, the page keeps the course
+   look) and **blend** (high-key, plain white edges, fades into the page). It also says which one this course's
+   intro uses; the thumbnail gets the other, and the next course flips.
+2. For each prompt: open gemini.google.com in the owner's Chrome (claude-in-chrome), paste it into a new chat,
+   press **Download full-sized image**, then run `python scripts/pictures.py take <workdir> card` (or `blend`) right
+   away. `take` cuts the picture to 4:5 from the top (the Gemini sparkle sits in the cut strip; the invisible SynthID
+   mark stays) and refuses a landscape picture or a blended one whose edges are too dark: make that one again.
+   Without Chrome, the owner pastes the prompts and downloads; `take` works the same.
+3. `build` (and the story video's `--thumbnail-only`) then use the pictures. A course without them keeps the
+   library students. The owner's own thumbnail photo (`"thumbnail": {"photo": ...}`) still wins.
+
+Never put text, numbers, people or logos in a picture prompt; the code draws every word.
+
 ## Teaching posts and looks
 
 - For each topic the plan takes the lesson's own blocks, word for word: **Guess the output**
