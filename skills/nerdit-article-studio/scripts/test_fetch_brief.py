@@ -8,16 +8,10 @@ from fetch_brief import main
 from fixtures import BRIEF
 
 
-@pytest.fixture(autouse=True)
-def no_real_config(tmp_path, monkeypatch):
-    """Never read the owner's ~/.claude.json or token in tests."""
-    home = tmp_path / "home"
-    home.mkdir()
-    monkeypatch.setenv("HOME", str(home))
-    monkeypatch.setenv("USERPROFILE", str(home))
-    monkeypatch.delenv("NERDIT_MCP_TOKEN", raising=False)
-    monkeypatch.delenv("NERDIT_MCP_URL", raising=False)
-    return home
+@pytest.fixture
+def no_real_config(private_home):
+    """conftest.py points HOME at a temp folder and clears the MCP env vars."""
+    return private_home
 
 
 def serve(status: int, body: dict):
@@ -109,3 +103,15 @@ def test_url_and_token_come_from_claude_json_when_env_is_unset(tmp_path, no_real
     finally:
         srv.shutdown()
     assert seen["token"] == "from-config"
+
+
+def test_a_named_course_and_kind_are_sent_to_the_tool(tmp_path, monkeypatch):
+    url, seen, srv = serve(200, tool_reply(BRIEF))
+    monkeypatch.setenv("NERDIT_MCP_URL", url)
+    monkeypatch.setenv("NERDIT_MCP_TOKEN", "t0k")
+    try:
+        assert main(["--out", str(tmp_path), "--course", "sql-basics", "--kind", "career roadmap"]) == 0
+    finally:
+        srv.shutdown()
+    assert seen["body"]["params"]["arguments"] == {"course": "sql-basics", "kind": "career roadmap"}
+

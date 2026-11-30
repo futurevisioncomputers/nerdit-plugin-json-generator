@@ -10,7 +10,7 @@ from codex_write import build_prompt, last_json, main
 from fixtures import BRIEF, RESEARCH, article
 
 
-def fake_codex(tmp_path, monkeypatch, body: str):
+def fake_codex(tmp_path, monkeypatch, body: str, read_stdin: bool = True):
     """Puts a fake `codex` first on PATH. It records its argv, cwd and stdin, then runs `body` (Python)."""
     bindir = tmp_path / "bin"
     bindir.mkdir()
@@ -18,9 +18,9 @@ def fake_codex(tmp_path, monkeypatch, body: str):
     script = bindir / "fake_codex.py"
     script.write_text(textwrap.dedent(f"""
         import json, os, sys, time
-        prompt = sys.stdin.buffer.read().decode('utf-8')   # real Codex reads UTF-8 bytes
-        json.dump({{"argv": sys.argv[1:], "cwd": os.getcwd(), "files": os.listdir(os.getcwd()), "prompt": prompt}},
-                  open({str(log)!r}, "w", encoding="utf-8"))
+        prompt = sys.stdin.buffer.read().decode('utf-8') if {read_stdin!r} else ''   # real Codex reads UTF-8 bytes
+        json.dump({{"argv": sys.argv[1:], "cwd": os.getcwd(), "files": os.listdir(os.getcwd()), "prompt": prompt,
+                   "env": sorted(os.environ)}}, open({str(log)!r}, "w", encoding="utf-8"))
     """) + textwrap.dedent(body), encoding="utf-8")
     if os.name == "nt":
         (bindir / "codex.cmd").write_text(f'@"{sys.executable}" "{script}" %*\r\n', encoding="utf-8")
@@ -99,3 +99,28 @@ def test_the_prompt_carries_rules_research_and_the_problems_of_a_retry():
         assert s in p
     retry = build_prompt(BRIEF, RESEARCH, previous={"title": "Old"}, problems=["PROBLEM words: 600 words"])
     assert "PROBLEM words: 600 words" in retry and '"title": "Old"' in retry
+
+
+def test_a_codex_that_never_reads_its_input_still_times_out(tmp_path, monkeypatch, inputs, capsys):
+    # A prompt far bigger than any pipe buffer: writing it to a pipe nobody reads would block before the timeout starts.
+    big = [*RESEARCH, {"url": "https://example.org/long", "quote": "word " * 60_000}]
+    (tmp_path / "research.json").write_text(json.dumps(big), encoding="utf-8")
+    fake_codex(tmp_path, monkeypatch, "time.sleep(30)\n", read_stdin=False)
+    monkeypatch.setenv("CODEX_TIMEOUT_S", "2")
+    t0 = time.monotonic()
+    assert main(inputs) == 1
+    assert time.monotonic() - t0 < 20
+    assert "codex timed out" in capsys.readouterr().out
+
+
+def test_codex_does_not_inherit_tokens_or_keys(tmp_path, monkeypatch, inputs):
+    monkeypatch.setenv("NERDIT_MCP_TOKEN", "t")
+    monkeypatch.setenv("SOME_SERVICE_API_KEY", "k")
+    monkeypatch.setenv("GITHUB_TOKEN", "g")
+    monkeypatch.setenv("OPENAI_API_KEY", "codex-needs-this")
+    log = fake_codex(tmp_path, monkeypatch, f"print({json.dumps(article())!r})\n")
+    assert main(inputs) == 0
+    env = json.loads(log.read_text(encoding="utf-8"))["env"]
+    assert not {"NERDIT_MCP_TOKEN", "SOME_SERVICE_API_KEY", "GITHUB_TOKEN"} & set(env)
+    assert "OPENAI_API_KEY" in env and "PATH" in {e.upper() for e in env}
+

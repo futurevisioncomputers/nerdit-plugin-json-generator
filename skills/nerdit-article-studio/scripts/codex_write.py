@@ -13,6 +13,7 @@ Timeout 600 s; CODEX_TIMEOUT_S overrides it (tests).
 import argparse
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -28,8 +29,18 @@ TIMEOUT_S = 600
 SHAPE = '{"title": "...", "description": "...", "tags": ["..."], "markdown": "...", "pictures": [...]}'
 
 
+# Codex reads untrusted research text: it gets no tokens, secrets or keys from this environment, except its own.
+SECRET_NAME = re.compile(r"TOKEN|SECRET|PASSWORD|(^|_)KEY$|_KEY_", re.I)
+CODEX_OWN = {"OPENAI_API_KEY", "CODEX_API_KEY"}
+
+
 class CodexError(Exception):
     pass
+
+
+def codex_env() -> dict:
+    return {k: v for k, v in os.environ.items()
+            if k.upper() in CODEX_OWN or k.upper().startswith("CODEX_") or not SECRET_NAME.search(k)}
 
 
 def build_prompt(brief: dict, research: list, previous: dict | None = None, problems: list[str] | None = None) -> str:
@@ -87,7 +98,7 @@ def run_codex(prompt: str, timeout: float) -> str:
         argv = [codex, "exec", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--color", "never",
                 "-o", str(last), "-"]
         extra = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
-        p = subprocess.Popen(argv, cwd=work, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        p = subprocess.Popen(argv, cwd=work, env=codex_env(), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              text=True, encoding="utf-8", errors="replace", **extra)
         try:
             stdout, stderr = p.communicate(prompt, timeout=timeout)

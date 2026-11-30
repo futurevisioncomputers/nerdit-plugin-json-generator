@@ -1,6 +1,9 @@
 """Fetches the Claude writer's brief from the nerdit MCP server (read-only tool `article_brief`) into <out>/brief.json.
 
-  python fetch_brief.py --out <dir>
+  python fetch_brief.py --out <dir> [--course <id or slug>] [--kind "career roadmap"]
+
+--course / --kind: the owner's choice ("make a career roadmap for SQL"); the server holds it to the same rules and
+answers with the reason when it is not allowed.
 
 URL: NERDIT_MCP_URL, else the `nerdit` server in ~/.claude.json, else the production endpoint.
 Token: NERDIT_MCP_TOKEN, else that server's X-Nerdit-Token header in ~/.claude.json. It is sent as the
@@ -71,8 +74,8 @@ def _rpc_body(text: str) -> dict:
     return json.loads(text)
 
 
-def fetch(url: str, token: str) -> dict:
-    payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "article_brief", "arguments": {}}}
+def fetch(url: str, token: str, arguments: dict | None = None) -> dict:
+    payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "article_brief", "arguments": arguments or {}}}
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST", headers={
         "Content-Type": "application/json", "Accept": "application/json, text/event-stream", TOKEN_HEADER: token})
     try:
@@ -102,9 +105,12 @@ def fetch(url: str, token: str) -> dict:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, help="work folder; brief.json goes here")
+    ap.add_argument("--course", help="course id or slug the owner named")
+    ap.add_argument("--kind", choices=["salary and skills guide", "career roadmap"], help="kind the owner named")
     a = ap.parse_args(argv)
+    wanted = {k: v for k, v in (("course", a.course), ("kind", a.kind)) if v}
     try:
-        brief = fetch(*endpoint())
+        brief = fetch(*endpoint(), wanted)
     except BriefError as e:
         say(f"fetch_brief: {e}")
         return 1

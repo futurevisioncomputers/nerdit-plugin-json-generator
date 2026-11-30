@@ -18,6 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-social-craf
 from humanize import slop_errors  # noqa: E402
 from textio import say  # noqa: E402
 
+from fetch_brief import BriefError, endpoint  # noqa: E402
+
 TITLE = (30, 95)
 DESCRIPTION = (110, 160)
 WORDS = (900, 3000)
@@ -54,6 +56,9 @@ TABLE_ROW = re.compile(r"^\s*\|")
 TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{2,}")
 LIST_MARK = re.compile(r"^\s*(?:\d+[.)]|[-*+])\s+")
 URL = re.compile(r"https?://\S+")
+# Spaces JavaScript's \s matches beyond ASCII (no-break, thin, narrow, ideographic...): the server's regexes see them
+# as spaces, so they become plain spaces here before scanning (the patterns above are ASCII-only).
+JS_SPACES = re.compile("[\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]")
 
 
 def _digits(s: str) -> list[str]:
@@ -98,6 +103,7 @@ def _scan(text: str, out: list) -> None:
 
 def fact_numbers(markdown: str) -> list[tuple[str, list[str], str]]:
     """Every fact number as (snippet, numbers, unit), in reading order."""
+    markdown = JS_SPACES.sub(" ", markdown)
     out: list = []
     header = None
     in_table = False
@@ -130,7 +136,7 @@ def _backed(hay: str, n: str, unit: str) -> bool:
 
 
 def unsourced(text: str, allowed: list[str]) -> list[str]:
-    hay = re.sub(r"(\d),(?=\d)", r"\1", URL.sub(" ", "\n".join(allowed)))
+    hay = re.sub(r"(\d),(?=\d)", r"\1", URL.sub(" ", JS_SPACES.sub(" ", "\n".join(allowed))))
     out: list[str] = []
     for snippet, numbers, unit in fact_numbers(text):
         if not all(_backed(hay, n, unit) for n in numbers) and snippet not in out:
@@ -212,6 +218,11 @@ def picture_problems(p, markdown: str) -> list[str]:
 
 
 def _picture_problems(p: dict, markdown: str) -> list[str]:
+    # The server's check throws on a non-text anchor, title or label (`.trim` is not a function) and drops the picture.
+    counts, labels, numbers, icons = _parts(p)
+    if not isinstance(p.get("anchor"), str) or not isinstance(p.get("title", ""), (str, type(None))) \
+            or not all(isinstance(x, str) for x in labels):
+        raise TypeError("text field is not a string")
     out = []
     if str(p.get("anchor", "")).strip() not in _paragraph_lines(markdown):
         out.append("anchor is not a whole paragraph line of the article")
@@ -225,7 +236,6 @@ def _picture_problems(p: dict, markdown: str) -> list[str]:
         out.append(f"title must be 1 to {MAX_PIC_TITLE} characters")
     elif title.strip().lower() not in lower:
         out.append(f'title "{title}" is not in the article')
-    counts, labels, numbers, icons = _parts(p)
     if any(n < 2 or n > 8 for n in counts):
         out.append("needs 2 to 8 items")
     for label in labels:
@@ -302,6 +312,25 @@ def _sources_section(prose: str) -> str | None:
     return rest[: nxt.start()] if nxt else rest
 
 
+def server_sources(rows) -> list[dict]:
+    """The research rows import-pack keeps (articleFunctions.ts): the first 50, url cut to 500 and quote to 1000
+    characters, then only rows that still have both. make_pack writes these; only these back numbers on the server."""
+    out = []
+    for r in (rows if isinstance(rows, list) else [])[:50]:
+        r = r if isinstance(r, dict) else {}
+        s = {"url": str(r.get("url") or "")[:500], "quote": str(r.get("quote") or "")[:1000]}
+        if s["url"] and s["quote"]:
+            out.append(s)
+    return out
+
+
+def _mcp_token() -> str:
+    try:
+        return endpoint()[1]
+    except BriefError:
+        return ""
+
+
 def course_fact_text(course: dict) -> str:
     lines = []
     if course.get("lessonTitles"):
@@ -371,10 +400,14 @@ def problems(article: dict, brief: dict, research: list | None = None) -> list[s
         outside = {u for u in LINK_URL.findall(section or "") if not _nerdit(u)}
         if len(outside) < MIN_SOURCE_LINKS:
             out.append(f"sources: money or % figures need a '## Sources' section with at least {MIN_SOURCE_LINKS} outside links")
-    quotes = [str(r.get("quote") or "") for r in (research or []) if isinstance(r, dict)]
+    quotes = [s["quote"] for s in server_sources(research or [])]
     allowed = [*quotes, *[str(f) for f in brief.get("facts") or []], course_fact_text(course)]
     out += [f'fact: "{s}" is in no research quote or facts line (add its source to research.json or remove it)'
             for s in unsourced(checked, allowed)]
+    # Research is untrusted web text in Codex's prompt: never let a draft carry the MCP token onto a public page.
+    token = _mcp_token()
+    if len(token) >= 8 and token in json.dumps(article, ensure_ascii=False):
+        out.append("secret: the draft contains the nerdit MCP token; delete this draft and write it again")
     return out
 
 

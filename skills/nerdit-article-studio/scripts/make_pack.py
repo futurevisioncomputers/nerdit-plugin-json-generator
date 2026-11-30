@@ -15,6 +15,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-social-craft" / "scripts"))
 from textio import say  # noqa: E402
 
+from article_check import server_sources  # noqa: E402
+
 
 def slugify(text: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
@@ -23,8 +25,7 @@ def slugify(text: str) -> str:
 
 def pack_article(article: dict, brief: dict, research: list) -> dict:
     topic, slot = brief["topic"], brief["slot"]
-    sources = [{"url": str(r["url"]), "quote": str(r["quote"])} for r in research
-               if isinstance(r, dict) and str(r.get("url") or "").strip() and str(r.get("quote") or "").strip()]
+    sources = server_sources(research)
     return {
         "slug": slugify(str(article["title"])),
         "title": article["title"],

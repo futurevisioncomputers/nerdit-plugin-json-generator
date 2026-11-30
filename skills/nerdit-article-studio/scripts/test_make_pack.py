@@ -29,3 +29,9 @@ def test_writes_article_json_into_the_pack_folder(tmp_path, capsys):
     assert code == 0
     assert json.loads((out / "article.json").read_text(encoding="utf-8"))["schedule"]["writer"] == "claude"
     assert sorted(p.name for p in out.iterdir()) == ["article.json"]
+
+
+def test_sources_are_cut_like_import_pack():
+    a = pack_article(article(), BRIEF, [{"url": "https://x", "quote": "q" * 1500}])
+    assert len(a["schedule"]["sources"][0]["quote"]) == 1000
+

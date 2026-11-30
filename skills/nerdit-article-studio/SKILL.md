@@ -17,12 +17,16 @@ absolute paths. Read every output: a `PROBLEM` line or a non-zero exit means sto
 
 Rules for the article: `references/article-rules.md` (read it before step 2).
 
-Work folder: `~/.nerdit-social/article-studio/<slot date>-<course id>/` (create it), never inside the plugin.
+Work folder: `~/.nerdit-social/article-studio/<slot date>-<course id>/`, never inside the plugin. Fetch the brief
+into `~/.nerdit-social/article-studio/new/` first, then rename that folder once the brief names the slot and course.
 
 ## Steps
 
 1. **Brief.** `python scripts/fetch_brief.py --out <work>` writes `<work>/brief.json`: the slot (date, look), the
    topic (course and kind), the course's lessons and page URL, the owner's facts list and the keyword.
+   - When the owner names a course or a kind ("make a career roadmap for SQL"), add `--course <id or slug>` and / or
+     `--kind "career roadmap"` (or `"salary and skills guide"`). If the server says it is not allowed (already
+     written, within 14 days of another article, not a live course), tell the owner the reason and stop.
    - `No Claude article this week: ...` means nothing to write: tell the owner the reason and stop.
    - `NERDIT_MCP_TOKEN is not set` or `MCP 401`: the nerdit MCP token is missing or wrong (it is read from the
      environment or the `nerdit` server in `~/.claude.json`). Tell the owner; never ask for the token in chat.
