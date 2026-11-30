@@ -148,6 +148,20 @@ else a diagram from the article's own content.
 
 Tests: `cd skills/nerdit-article-illustrator/scripts && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q`
 
+## Article Studio writer (nerdit-article-studio)
+
+"Make an article": the week's sourced salary and skills guide or career roadmap for the next free Claude slot in
+the admin's Article Studio schedule.
+
+1. `fetch_brief.py` - the slot, look, topic, course and facts list from the nerdit MCP tool `article_brief`.
+2. Research - 3-8 sources saved as `research.json` (url + exact quote).
+3. `codex_write.py` - Codex CLI drafts `article.json` (read-only sandbox, empty temp folder); `article_check.py`
+   gates it; Sonnet fixes or rewrites it when Codex fails.
+4. `make_pack.py` - the pack; Admin -> Articles -> Schedule -> Import article pack. The server draws the pictures
+   and cover in the slot's look.
+
+Tests: `cd skills/nerdit-article-studio/scripts && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q`
+
 ## Article posting (nerdit-article-poster)
 
 "Post article X": posts a live nerdit.in/blog article to the free sites in the owner's Chrome, one by one,

@@ -1,0 +1,111 @@
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+import pytest
+
+from fetch_brief import main
+from fixtures import BRIEF
+
+
+@pytest.fixture(autouse=True)
+def no_real_config(tmp_path, monkeypatch):
+    """Never read the owner's ~/.claude.json or token in tests."""
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.delenv("NERDIT_MCP_TOKEN", raising=False)
+    monkeypatch.delenv("NERDIT_MCP_URL", raising=False)
+    return home
+
+
+def serve(status: int, body: dict):
+    seen = {}
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            seen["token"] = self.headers.get("X-Nerdit-Token")
+            seen["accept"] = self.headers.get("Accept")
+            seen["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            data = json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *a):
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{srv.server_port}/nerditMcp", seen, srv
+
+
+def tool_reply(value) -> dict:
+    return {"jsonrpc": "2.0", "id": 1, "result": {"content": [{"type": "text", "text": json.dumps(value)}]}}
+
+
+def test_no_token_exits_1_with_the_message(tmp_path, capsys):
+    assert main(["--out", str(tmp_path)]) == 1
+    assert "NERDIT_MCP_TOKEN is not set" in capsys.readouterr().out
+    assert not (tmp_path / "brief.json").exists()
+
+
+def test_writes_brief_json_and_sends_the_token_header(tmp_path, monkeypatch, capsys):
+    url, seen, srv = serve(200, tool_reply(BRIEF))
+    monkeypatch.setenv("NERDIT_MCP_URL", url)
+    monkeypatch.setenv("NERDIT_MCP_TOKEN", "t0k")
+    try:
+        assert main(["--out", str(tmp_path)]) == 0
+    finally:
+        srv.shutdown()
+    assert json.loads((tmp_path / "brief.json").read_text(encoding="utf-8")) == BRIEF
+    assert seen["token"] == "t0k" and "text/event-stream" in seen["accept"]
+    assert seen["body"]["method"] == "tools/call" and seen["body"]["params"]["name"] == "article_brief"
+    assert "t0k" not in capsys.readouterr().out
+
+
+def test_a_wrong_token_gives_the_server_message_not_a_traceback(tmp_path, monkeypatch, capsys):
+    url, _, srv = serve(401, {"error": "unauthorized"})
+    monkeypatch.setenv("NERDIT_MCP_URL", url)
+    monkeypatch.setenv("NERDIT_MCP_TOKEN", "wrong")
+    try:
+        assert main(["--out", str(tmp_path)]) == 1
+    finally:
+        srv.shutdown()
+    assert "MCP 401: unauthorized" in capsys.readouterr().out
+
+
+def test_nothing_to_write_this_week(tmp_path, monkeypatch, capsys):
+    url, _, srv = serve(200, tool_reply({"none": "No free Claude slot in the next 2 weeks."}))
+    monkeypatch.setenv("NERDIT_MCP_URL", url)
+    monkeypatch.setenv("NERDIT_MCP_TOKEN", "t0k")
+    try:
+        assert main(["--out", str(tmp_path)]) == 1
+    finally:
+        srv.shutdown()
+    assert "No Claude article this week: No free Claude slot in the next 2 weeks." in capsys.readouterr().out
+
+
+def test_a_tool_error_is_reported(tmp_path, monkeypatch, capsys):
+    url, _, srv = serve(200, {"jsonrpc": "2.0", "id": 1, "result": {"isError": True, "content": [{"type": "text", "text": "nerdit: quota"}]}})
+    monkeypatch.setenv("NERDIT_MCP_URL", url)
+    monkeypatch.setenv("NERDIT_MCP_TOKEN", "t0k")
+    try:
+        assert main(["--out", str(tmp_path)]) == 1
+    finally:
+        srv.shutdown()
+    assert "MCP error: nerdit: quota" in capsys.readouterr().out
+
+
+def test_url_and_token_come_from_claude_json_when_env_is_unset(tmp_path, no_real_config):
+    url, seen, srv = serve(200, tool_reply(BRIEF))
+    (no_real_config / ".claude.json").write_text(json.dumps(
+        {"mcpServers": {"nerdit": {"type": "http", "url": url, "headers": {"X-Nerdit-Token": "from-config"}}}}), encoding="utf-8")
+    try:
+        assert main(["--out", str(tmp_path)]) == 0
+    finally:
+        srv.shutdown()
+    assert seen["token"] == "from-config"
