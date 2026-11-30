@@ -12,12 +12,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-from numwords import MULT, SCALES, plain, words_to_digits
+from numwords import MULT, SCALES, TENS, UNITS, plain, words_to_digits
 from runs import record_check
 
 FIX = {"PWC": "PwC", "nerdid": "nerdit", "Nerdid": "nerdit"}
 CURRENCY = {"$": "dollars", "€": "euros", "£": "pounds", "₹": "rupees"}
 STOP = set("a an the of its to in on and so is are for it that this be".split())
+NUMBER_WORDS = set(UNITS) | set(TENS) | set(SCALES)
+# How Whisper writes words Dev says as several (2026-11-27 take 1: "LinkinBio LinkinBio").
+JOINED = {"linkinbio": ["link", "in", "bio"]}
+SIMILAR = 0.8       # a name Whisper spells a little differently ("NASCOMM" for Nasscom, 0.86) still counts as said
 RATE = 16_000
 
 
@@ -41,7 +45,11 @@ def _content(words: list[str]) -> list[str]:
     for w in words:
         t = w.lower().replace("’", "'").replace("'", "")
         t = re.sub(r"(?<=\d),(?=\d)", "", t).strip(".,!?;:\"()")
-        if t:
+        if t in JOINED:
+            raw += JOINED[t]
+        elif "-" in t and not all(part in NUMBER_WORDS for part in t.split("-") if part):
+            raw += [part for part in t.split("-") if part]      # "entry-level" is "entry level"; "seventy-two" stays
+        elif t:
             raw.append(t)
     tokens, i = [], 0
     while i < len(raw):
@@ -67,6 +75,12 @@ def _content(words: list[str]) -> list[str]:
     return [t for t in words_to_digits(tokens) if t and t not in STOP]
 
 
+def _close(a: str, b: str) -> bool:
+    """The same word spelled a little differently: letters only, 5+ long, similar enough. Numbers must be exact."""
+    return (a.isalpha() and b.isalpha() and min(len(a), len(b)) >= 5
+            and difflib.SequenceMatcher(None, a, b).ratio() >= SIMILAR)
+
+
 def match_errors(heard: list[str], line: str) -> list[str]:
     said = _content(heard)
     if not said:
@@ -74,10 +88,14 @@ def match_errors(heard: list[str], line: str) -> list[str]:
     want = _content(line.split())
     missing, extra = [], []
     for op, a1, a2, b1, b2 in difflib.SequenceMatcher(a=want, b=said, autojunk=False).get_opcodes():
-        if op in ("delete", "replace"):
-            missing += want[a1:a2]
-        if op in ("insert", "replace"):
-            extra += said[b1:b2]
+        gone, added = (want[a1:a2] if op in ("delete", "replace") else []), (said[b1:b2] if op in ("insert", "replace") else [])
+        for w in list(gone):
+            twin = next((s for s in added if _close(w, s)), None)
+            if twin:
+                gone.remove(w)
+                added.remove(twin)
+        missing += gone
+        extra += added
     errors = []
     if missing:
         errors.append(f"missing: {' '.join(missing)}")

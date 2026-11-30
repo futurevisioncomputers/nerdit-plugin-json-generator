@@ -46,3 +46,33 @@ def test_whisper_number_forms_match_spoken_words():
 def test_whisper_split_percent_sign_matches_spoken_percent():
     # Pilot 2026-11-26: Whisper wrote "42 %" as two words for "forty-two percent".
     assert match_errors("Only 42 % say it.".split(), "Only forty-two percent say it.") == []
+
+
+# ---- 2026-11-30 daily run: Dev said every word, the check failed on how Whisper wrote two of them (120 credits) ----
+LINE_1130 = ("Entry-level IT workers, this AI shift matters to you. Nasscom says AI could help Indian IT grow without "
+             "hiring as fast. Those roles could face more pressure. Link in bio.")
+HEARD_1130 = ("Entry level IT workers, this AI shift matters to you. NASCOMM says AI could help Indian IT grow without "
+              "hiring as fast. Those roles could face more pressure. Link in bio").split()
+
+
+def test_real_take_from_30_nov_passes():
+    assert match_errors(HEARD_1130, LINE_1130) == []
+
+
+def test_hyphenated_word_matches_two_heard_words():
+    assert match_errors(["Entry", "level", "roles"], "Entry-level roles.") == []
+    assert match_errors(["entry-level", "roles"], "Entry level roles.") == []
+
+
+def test_a_name_spelled_a_little_differently_matches():
+    assert match_errors(["NASCOMM", "says"], "Nasscom says.") == []
+
+
+def test_a_different_word_still_fails():
+    assert match_errors(["Nascar", "says"], "Nasscom says.") == ["missing: nasscom", "extra: nascar"]
+    assert match_errors(["fourteen", "percent"], "Forty percent.") != []
+
+
+def test_link_in_bio_run_together_matches():
+    assert match_errors(["LinkinBio"], "Link in bio.") == []
+    assert match_errors(["link-in-bio"], "Link in bio.") == []
