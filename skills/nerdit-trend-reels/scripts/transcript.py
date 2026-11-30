@@ -81,6 +81,27 @@ def _close(a: str, b: str) -> bool:
             and difflib.SequenceMatcher(None, a, b).ratio() >= SIMILAR)
 
 
+def respell(words: list[dict], line: str) -> list[dict]:
+    """Heard words that the check accepts as close spellings of a script word ("NASCOMM" for Nasscom) take the
+    script's spelling, so the captions drawn from them are spelled right (30 Nov: "NASCOMM says AI" on screen)."""
+    script = {}
+    for w in line.split():
+        bare = w.strip(".,!?;:\"()")
+        if bare.isalpha():
+            script.setdefault(bare.lower(), bare)
+    out = []
+    for w in words:
+        word = w["w"]
+        core = word.strip(".,!?;:\"()")
+        key = core.lower()
+        if core.isalpha() and key not in script:
+            twin = next((s for k, s in script.items() if _close(key, k)), None)
+            if twin:
+                word = word.replace(core, twin)
+        out.append({**w, "w": word})
+    return out
+
+
 def match_errors(heard: list[str], line: str) -> list[str]:
     said = _content(heard)
     if not said:
@@ -134,9 +155,9 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     run = Path(argv[0])
-    words = transcribe_run(run)
-    (run / "transcript.json").write_text(json.dumps(words, indent=1), encoding="utf-8")
     line = json.loads((run / "script.json").read_text(encoding="utf-8"))["line"]
+    words = respell(transcribe_run(run), line)
+    (run / "transcript.json").write_text(json.dumps(words, indent=1), encoding="utf-8")
     errors = match_errors([w["w"] for w in words], line)
     record_check(run, "transcript", errors, [*sorted((run / "clips").glob("*.mp4")), run / "script.json"])
     print("heard: " + " ".join(w["w"] for w in words).encode("ascii", "replace").decode())
