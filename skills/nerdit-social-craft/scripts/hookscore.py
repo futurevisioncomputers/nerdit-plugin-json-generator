@@ -194,6 +194,23 @@ def hook_errors(text: str, label: str, minimum: float = PASS_MARK) -> list[str]:
     return errors + [f"{label}: {flag}" for flag in r["flags"]]
 
 
+NO_FORMULA = "no formula (plain title)"
+
+
+def classify(text: str) -> str:
+    """The hook formula a hook follows (references/hooks.json `match`, tried in `classify_order`), else NO_FORMULA.
+    Research only (audit, swipe): it names a shape, it never scores."""
+    import json
+    data = json.loads((Path(__file__).resolve().parents[1] / "references" / "hooks.json").read_text(encoding="utf-8"))
+    by_id = {h["id"]: h for h in data["hooks"]}
+    text = " ".join(text.split()).replace("’", "'")
+    for hook_id in data["classify_order"]:
+        hook = by_id.get(hook_id)
+        if hook and hook.get("match") and re.search(hook["match"], text, re.IGNORECASE):
+            return hook["name"]
+    return NO_FORMULA
+
+
 def best_hook(options: list[str]) -> tuple[str, dict]:
     scored = [(text, score_hook(text)) for text in options]
     return max(scored, key=lambda pair: pair[1]["score"])   # max keeps the first of equal scores

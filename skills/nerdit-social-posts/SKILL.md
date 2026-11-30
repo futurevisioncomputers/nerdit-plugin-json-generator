@@ -64,6 +64,8 @@ without Reels.
    instagram, facebook, linkedin, pinterest).
    - Reel `hook`: drawn above the video. English, one idea, at most 2 lines (about 28 characters a
      line). The plan fills it with the topic's key idea; sharpen it into a claim or a named mistake.
+     First read `~/.nerdit-social/audit.md` and `swipe.md` when they exist (social-craft research) and lean
+     toward the formulas at their top.
      Write 3 options from 3 formulas in `nerdit-social-craft/references/hooks.json`, score them with
      `nerdit-social-craft/scripts/hookscore.py`, and keep the best: the checker fails a Reel hook or
      a carousel cover under 50.
