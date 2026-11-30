@@ -13,6 +13,7 @@ import source
 
 FPS = 30
 CTA_SECONDS = 2.0
+OPENER_FADE = 0.4       # the course opener fades into the topic clip over its last 0.4 s
 # A soft generated chord under the voice (owner, 2026-11-19: music under the narration; no licensed track).
 # One chord per theme, so the sound changes with the look.
 PADS = {"navy": (220.0, 277.18, 329.63), "violet": (174.61, 220.0, 261.63), "light": (261.63, 329.63, 392.0),
@@ -33,8 +34,10 @@ def _pad(freqs: tuple, length: float) -> str:
 
 
 def reel_command(ff: str, clip: Path, back: Path, front: Path, cues: list[tuple[Path, float, float]], cta: Path,
-                 length: float, out: Path, pad: tuple | None = PADS["navy"]) -> list[str]:
-    """`pad`: the chord under the voice, or None for the clip's narration alone."""
+                 length: float, out: Path, pad: tuple | None = PADS["navy"], opener: Path | None = None,
+                 opener_seconds: float = 0.0) -> list[str]:
+    """`pad`: the chord under the voice, or None for the clip's narration alone. `opener`: a course opener shown in the
+    video box for its first `opener_seconds` (then it fades into the clip); its own sound is never used."""
     t = f"{length:.3f}"
     still = lambda p: ["-loop", "1", "-framerate", str(FPS), "-t", t, "-i", str(p)]  # noqa: E731
     cmd = [ff, "-y", "-loglevel", "error"] + still(back) + ["-i", str(clip)] + still(front)
@@ -42,7 +45,18 @@ def reel_command(ff: str, clip: Path, back: Path, front: Path, cues: list[tuple[
         cmd += still(png)
     cmd += still(cta)
     x, y, w, h = draw.VIDEO_BOX
-    graph = [f"[1:v]scale={w}:{h},setsar=1,fps={FPS}[vid]", f"[0:v][vid]overlay={x}:{y}[l0]", "[l0][2:v]overlay=0:0[l1]"]
+    if opener:
+        o = 4 + len(cues)
+        cmd += ["-t", f"{opener_seconds:.3f}", "-i", str(opener)]
+        graph = [f"[1:v]scale={w}:{h},setsar=1,fps={FPS}[clipv]",
+                 # Veo tags its video with mixed colour tags (sRGB transfer); the clips are plain bt709
+                 f"[{o}:v]setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709,"
+                 f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,fps={FPS},"
+                 f"format=yuva420p,fade=t=out:st={max(opener_seconds - OPENER_FADE, 0):.3f}:d={OPENER_FADE}:alpha=1[op]",
+                 "[clipv][op]overlay=0:0:eof_action=pass[vid]"]
+    else:
+        graph = [f"[1:v]scale={w}:{h},setsar=1,fps={FPS}[vid]"]
+    graph += [f"[0:v][vid]overlay={x}:{y}[l0]", "[l0][2:v]overlay=0:0[l1]"]
     label = "l1"
     for i, (_, a, b) in enumerate(cues):
         graph.append(f"[{label}][{3 + i}:v]overlay=0:0:enable='between(t,{a:.3f},{b:.3f})'[c{i}]")
@@ -89,9 +103,10 @@ def reel_cues(cues: list[dict], hook: str, length: float) -> list[dict]:
 
 
 def make_reel(src: dict, item: dict, hook: str, out_dir: Path, tl: dict | None = None, pad: bool = True,
-              look: dict | None = None) -> tuple[Path, Path]:
+              look: dict | None = None, opener: Path | None = None) -> tuple[Path, Path]:
     """Write <id>.mp4 and <id>-cover.jpg into out_dir. Returns their paths. Cues that do not fit are skipped. `look`
-    is the course's look (draw.reel_look); without it the item's own old style is used."""
+    is the course's look (draw.reel_look); without it the item's own old style is used. `opener`: the course opener
+    for the first 4 s (openers.py)."""
     import imageio_ffmpeg
     ff = imageio_ffmpeg.get_ffmpeg_exe()
     out_dir = Path(out_dir)
@@ -127,6 +142,8 @@ def make_reel(src: dict, item: dict, hook: str, out_dir: Path, tl: dict | None =
     draw.shoot(pages)
 
     mp4 = out_dir / f"{item['id']}.mp4"
+    opener_seconds = min(4.0, probe(opener)["seconds"], length) if opener else 0.0
     subprocess.run(reel_command(ff, src["video"] / clip["file"], work / "back.png", work / "front.png", timed,
-                                work / "cta.png", length, mp4, pad_for(look["name"]) if pad else None), check=True)
+                                work / "cta.png", length, mp4, pad_for(look["name"]) if pad else None,
+                                opener=opener, opener_seconds=opener_seconds), check=True)
     return mp4, cover

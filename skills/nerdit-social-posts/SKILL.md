@@ -127,6 +127,23 @@ owner's Gemini app (subscription, no API). One set per course, in `<workdir>/ima
 
 Never put text, numbers, people or logos in a picture prompt; the code draws every word.
 
+## Course Reel openers (owner 2026-11-30)
+
+A 4 s Veo scene from the course's world fills the Reel's video box for the first 4 s, then fades into the topic clip.
+The clip's narration plays from second 0, the hook is on screen from frame 1, and the opener's own sound is never
+used. 2 to 3 openers per course take turns across the pack's Reels. Each costs 12 Flow credits (4 s, Omni 1.2
+Flash, 720p), so check the Trend Reels budget first (`runs.py credits`, nerdit-trend-reels).
+
+1. `python scripts/openers.py prompts <workdir> --look "<the course look's colours>" --world "<objects from the
+   course's world, e.g. graph paper with hand-drawn curves>"` writes `images/openers/prompts.md`. It stops when a
+   prompt breaks the scene rules (social-craft `scene_check.py`: no people, words, numbers, logos, brands or
+   news-footage look): change `--world`, never the rules.
+2. In Flow (owner's Chrome, claude-in-chrome; any project, Flow Agent off): Video, no character, **16:9**, Omni 1.2
+   Flash, 720p, length **4 s**, x1. "Generating will use 12 credits". Paste one prompt, Generate, open the clip,
+   download "720p Original" (free, never 1080p), then `python scripts/openers.py take <workdir> <n>` straight away.
+   `take` refuses a portrait or a too-short video.
+3. `pilot` and `build` then use the openers. A course without them keeps its Reels as before.
+
 ## Teaching posts and looks
 
 - For each topic the plan takes the lesson's own blocks, word for word: **Guess the output**

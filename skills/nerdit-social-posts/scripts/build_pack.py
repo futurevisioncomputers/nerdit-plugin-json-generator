@@ -28,6 +28,7 @@ from blocks import lesson_blocks
 from captions import fill_links
 import shorts
 import intro
+import openers
 from dayplan import day_plan
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -167,7 +168,8 @@ def render_items(src: dict, plan: dict, items: list[dict], out_dir: Path) -> lis
         if it.get("kind") == "intro":
             entry["media"] = [p.name for p in intro.render_intro(it, src, out_dir, marker)]
         elif it["format"] == "reel":
-            mp4, cover = reel.make_reel(src, it, it["hook"], out_dir, tl, pad=plan.get("pad", True), look=look)
+            mp4, cover = reel.make_reel(src, it, it["hook"], out_dir, tl, pad=plan.get("pad", True), look=look,
+                                        opener=openers.opener_for(Path(src["course_path"]).parent, plan, it))
             entry["media"], entry["cover"] = [mp4.name], cover.name
         elif it["format"] == "carousel":
             entry["media"] = [p.name for p in slides.make_carousel(src, it, it["slides"], out_dir, marker, day)]

@@ -4,8 +4,8 @@ description: >
   Shared writing checks for NERDIT social posts: scores hooks from 0 to 100 against a pass mark of 50, finds
   AI-sounding words, dashes and invisible characters, and checks what the feed shows before "more". Used by
   nerdit-social-posts and nerdit-trend-reels (their checkers call these scripts), or on its own when the owner says
-  "score these hooks", "humanize this caption", "does this sound like AI" or "check this LinkedIn post". Never posts
-  anything.
+  "score these hooks", "humanize this caption", "does this sound like AI" or "check this LinkedIn post". Also checks
+  Veo scene prompts (Reel openers, Trend Reel scenes). Never posts anything.
 ---
 
 # NERDIT Social Craft
@@ -44,6 +44,15 @@ words such as "ecosystem") are never flagged. Other skills call `slop_errors(tex
 variety, concrete numbers and names, stock-word density, typed-by-machine characters, and voice (contractions,
 "you" and "I"). Under 50 is FLAGGED: rewrite with a real number or name from the lesson, a short sentence next to a
 long one, and plain words. Social-posts runs it on LinkedIn captions only (`human_errors(text, label)`).
+
+## Check a Veo scene prompt
+
+`scripts/scene_check.py <scenes.json>` (`{"scenes": [{"prompt", "ratio", "seconds"}]}`) checks every Google Flow
+(Veo) scene prompt: course Reel openers and Trend Reel scenes. A scene is objects and places only: no people, no
+quoted words (Veo would draw or say them), nothing that carries words (signs, posters, logos), no brands or real
+names, no news-footage look (crowds, protests, disasters). Ratio 16:9 or 9:16, 3 to 8 s, and the prompt ends with
+the rule sentence "No people, no text, no letters, no numbers, no logos." Other skills call
+`scene_errors(prompt, label, ratio, seconds)`.
 
 ## Check the fold
 
