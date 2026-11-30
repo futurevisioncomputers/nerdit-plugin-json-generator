@@ -5,7 +5,8 @@ nerdit-social-craft adapts code and word lists from two MIT-licensed projects. T
 ## instagram-agent-skill
 
 https://github.com/Jakeschincariol/instagram-agent-skill. Used in `scripts/hookscore.py`, `scripts/humanize.py`,
-`scripts/humanscore.py`, `scripts/fold.py`, `references/hooks.json` and `references/slop.json`.
+`scripts/humanscore.py`, `scripts/fold.py`, `references/hooks.json` and `references/slop.json`; the outlier-multiple idea
+in `scripts/swipe.py` and `scripts/audit.py` comes from its ig-viral skill.
 
 ```
 MIT License

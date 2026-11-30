@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 import draw
+import pictures
 import storyplan
 import studio
 
@@ -144,14 +145,21 @@ def make_carousel(src: dict, item: dict, slides: list[dict], out_dir: Path, mark
     return studio.render(src, item, [studio.slide_page(s, course, day) for s in slides], out_dir, marker, day)
 
 
-def card_spec(src: dict, item: dict) -> dict:
-    """Story card: the topic diagram. Feed card (LinkedIn): the video thumbnail when there is one."""
+def card_spec(src: dict, item: dict, turn: int = 0) -> dict:
+    """Story card: the topic diagram. Feed card (LinkedIn): the video thumbnail when there is one.
+    A course with Gemini pictures (owner 2026-11-30): `turn` is the card's place among the pack's picture cards of its
+    format. Every feed card takes the picture, its two styles taking turns; Story cards take it on even turns and keep
+    the diagram on odd ones (every turn when there is no diagram)."""
     lesson = src["lessons"][item["lessonId"]]
     headings = storyplan.lesson_topics(src["course_path"]).get(item["lessonId"], {})
     topics = [h for _, h in sorted(headings.items()) if _english_fit(h, 40, 2)][:4]
     thumb = src["video"] / "thumbnail.jpg" if src.get("video") else None
     diagram = topic_picture(src, item)
-    if item.get("format") == "feed" and thumb and thumb.is_file():
+    story = item.get("format") == "story"
+    course_pic = pictures.card_picture(Path(src["course_path"]).parent, turn // 2 if story and diagram else turn)
+    if course_pic and (not story or turn % 2 == 0 or not diagram):
+        picture = {"img": str(course_pic)}
+    elif item.get("format") == "feed" and thumb and thumb.is_file():
         picture = {"img": str(thumb)}
     elif diagram:
         picture = {"svg": diagram["svg"]}
@@ -160,10 +168,10 @@ def card_spec(src: dict, item: dict) -> dict:
     return {"title": lesson["title"], "course": src["course"]["title"], "topics": topics, "picture": picture}
 
 
-def make_card(src: dict, item: dict, height: int, out_dir: Path, marker: Path, day: int = 0) -> Path:
+def make_card(src: dict, item: dict, height: int, out_dir: Path, marker: Path, day: int = 0, turn: int = 0) -> Path:
     """The item's teaching card (cheat sheet or Wrong vs right) when the plan gave it one, else the picture card;
-    a Story when `height` is 1920, else a LinkedIn feed card."""
+    a Story when `height` is 1920, else a LinkedIn feed card. `turn`: see card_spec."""
     card = item.get("card") or {}
-    page = studio.card_page(card if card.get("kind") in ("cheat", "compare") else card_spec(src, item),
+    page = studio.card_page(card if card.get("kind") in ("cheat", "compare") else card_spec(src, item, turn),
                             "story" if height == draw.REEL_H else "feed")
     return studio.render(src, item, [page], out_dir, marker, day)[0]

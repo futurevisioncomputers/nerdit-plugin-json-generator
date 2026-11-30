@@ -1,4 +1,5 @@
-"""Course pictures for the carousel cover, the closing page and the video thumbnail (owner, 2026-11-28).
+"""Course pictures for the carousel cover, the closing page, the video thumbnail (owner, 2026-11-28) and the
+Story and LinkedIn picture cards (2026-11-30).
 
 One picture set per course, made in the Gemini app on the owner's subscription: a "card" picture (framed, the page
 keeps the course look) and a "blend" picture (high-key, light edges, fades into the page). The intro uses one style
@@ -140,6 +141,12 @@ def thumbnail_photo(workdir: Path) -> dict | None:
     if not data:
         return None
     return _photo(workdir, "blend" if data["intro_style"] == "card" else "card")
+
+
+def card_picture(workdir: Path, day: int) -> Path | None:
+    """The course picture for a Story or LinkedIn picture card: the styles the course has, taking turns by day."""
+    have = [folder(workdir) / f"{style}.png" for style in STYLES if (folder(workdir) / f"{style}.png").exists()]
+    return have[day % len(have)] if have else None
 
 
 def main(argv: list[str]) -> int:

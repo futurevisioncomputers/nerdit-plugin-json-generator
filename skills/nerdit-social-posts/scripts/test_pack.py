@@ -256,7 +256,7 @@ def test_render_items_draws_reels_in_the_course_look(tmp_path, monkeypatch):
     (out / "pack-plan.json").write_text("{}", encoding="utf-8")
     seen = {}
 
-    def fake_reel(src, it, hook, out_dir, tl=None, pad=True, look=None):
+    def fake_reel(src, it, hook, out_dir, tl=None, pad=True, look=None, opener=None):
         seen["look"] = look
         return out_dir / "d01-reel.mp4", out_dir / "d01-reel-cover.jpg"
 

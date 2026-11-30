@@ -131,3 +131,13 @@ def test_render_intro_puts_the_course_picture_on_cover_and_closing(tmp_path, mon
     intro.render_intro({"id": "d01-intro", "kind": "intro", "intro": WORDS}, load_source(wd), tmp_path / "out",
                        tmp_path / "pack-plan.json")
     assert set(seen["photos"]) == {0, 5} and seen["photos"][0]["style"] == data["intro_style"]
+
+
+def test_card_picture_alternates_the_styles_the_course_has(tmp_path):
+    wd = course_dir(tmp_path)
+    assert pictures.card_picture(wd, 0) is None
+    pictures.folder(wd).mkdir(parents=True)
+    Image.new("RGB", (900, 1125), (240, 240, 244)).save(pictures.folder(wd) / "blend.png")
+    assert pictures.card_picture(wd, 0).name == pictures.card_picture(wd, 1).name == "blend.png"
+    Image.new("RGB", (900, 1125), (240, 240, 244)).save(pictures.folder(wd) / "card.png")
+    assert {pictures.card_picture(wd, 0).name, pictures.card_picture(wd, 1).name} == {"card.png", "blend.png"}

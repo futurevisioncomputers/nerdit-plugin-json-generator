@@ -6,7 +6,7 @@ upload unless all of it holds for the reel on disk now.
 
 CLI:
   runs.py new <daily|weekly> <slug>     print the new run folder
-  runs.py credits <N> [--reroll]        print the credits message; exit 1 when the spend is not allowed
+  runs.py credits <N> [--reroll] [--scenes K]   print the credits message; exit 1 when the spend is not allowed
   runs.py ready <run>                   print what is missing; exit 1 when anything is
   runs.py recent                        print the last 3 chosen courses and links (JSON)
   runs.py take-download <run>           copy the newest MP4 from Downloads (last hour) to <run>/clips/clip1.mp4
@@ -24,7 +24,7 @@ KINDS = ("daily", "weekly")
 SECTIONS = ("checked", "script", "transcript", "captions")
 REEL_COST = 60
 RESET_DAY = 8
-REEL_DAYS = (0, 2, 4, 6)   # Monday, Wednesday, Friday, Sunday
+REEL_DAYS = (0, 2, 4, 5)   # Monday, Wednesday, Friday, Saturday (owner 2026-11-30: PC off on Sunday)
 
 
 def home() -> Path:
@@ -93,12 +93,22 @@ def reels_planned(today: date, reset: date) -> int:
     return sum((today + timedelta(d)).weekday() in REEL_DAYS for d in range(1, days))
 
 
-def may_spend(credits_left: int, today: date, reroll: bool = False, cost: int = REEL_COST) -> tuple[bool, str]:
+SCENE_COST = 9      # a 3 s Veo scene (scenes.py)
+
+
+def may_spend(credits_left: int, today: date, reroll: bool = False, cost: int = REEL_COST,
+              scenes: int = 0) -> tuple[bool, str]:
+    """A take is allowed while the credits cover it; a re-roll or scenes only from what the planned Reels leave."""
     reset = next_reset(today)
     msg = f"credits left: {credits_left}, enough for {credits_left // cost} more Reels before {reset.day} {reset:%b}"
     ok = credits_left >= cost
     if reroll:
         ok = ok and credits_left - cost >= cost * reels_planned(today, reset)
+    if scenes:
+        extra = SCENE_COST * scenes
+        spare = credits_left - cost - extra - cost * reels_planned(today, reset)
+        ok = ok and spare >= 0
+        msg += f"; {scenes} scenes ({extra} credits) {'fit' if spare >= 0 else 'do not fit'} beside the planned Reels"
     return ok, msg
 
 
@@ -131,7 +141,7 @@ def ready(run: Path) -> list[str]:
         return ["reel.mp4 is missing"]
     checks = _read(run / "checks.json")
     errors = []
-    for section in SECTIONS:
+    for section in SECTIONS + (("scenes",) if (run / "scenes.json").exists() else ()):
         verdict = checks.get(section)
         if not verdict:
             errors.append(f"{section} check missing")
@@ -160,7 +170,9 @@ def main(argv: list[str]) -> int:
         print(new_run(argv[1], argv[2], date.today()))
         return 0
     if len(argv) >= 2 and argv[0] == "credits":
-        ok, msg = may_spend(int(argv[1].replace(",", "")), date.today(), reroll="--reroll" in argv)   # Flow shows "1,050"
+        scenes = int(argv[argv.index("--scenes") + 1]) if "--scenes" in argv else 0
+        ok, msg = may_spend(int(argv[1].replace(",", "")), date.today(), reroll="--reroll" in argv,   # Flow shows "1,050"
+                            scenes=scenes)
         print(msg if ok else f"NOT ALLOWED: {msg}")
         return 0 if ok else 1
     if len(argv) == 2 and argv[0] == "ready":

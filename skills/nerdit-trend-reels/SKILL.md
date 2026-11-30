@@ -6,7 +6,7 @@ description: >
   Flow in the owner's Chrome), checks what Dev actually said, adds the news card, captions and course end card,
   and uploads the Reel to the admin's Social posts as a PENDING post for the owner's one-tap Approve. Never presses
   Approve. Use when the owner says "make trend reel", "weekly trend reel" or "trend reel about <story>". Also runs
-  by itself Monday, Wednesday, Friday (daily) and Sunday (weekly) ("nerdit-trend-reels: scheduled run, kind ...",
+  by itself Monday, Wednesday, Friday (daily) and Saturday (weekly) ("nerdit-trend-reels: scheduled run, kind ...",
   started by Task Scheduler).
 ---
 
@@ -37,7 +37,7 @@ owner, 2026-11-27: save Claude tokens).
 
 ## Run
 
-Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Sunday, or "weekly trend reel").
+Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "weekly trend reel").
 
 1. **Start.** `runs.py new <kind> <short-slug>` prints the run folder (`<run>`). In Flow, open the account menu
    (avatar, top right) and read "N Google Flow credits". `runs.py credits <N>`: exit 1 → write the report "Flow
@@ -59,6 +59,14 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Sunday, or "weekl
    e.g. "AI & JOBS  ·  25 NOV 2026", `facts`, `sources`}, `course` {`id`, `title`, `lessons`, `url`}). Run
    `script_check.py <run>` until it passes: it scores the hooks (best at least 50) and checks the line and card for
    dashes and stock words.
+5b. **Scenes, only from spare credits (owner 2026-11-30).** Every run, scheduled or "trend reel with scenes", runs
+   `runs.py credits <N> --scenes 2`. Exit 1 → skip this step (no `scenes.json`; the Reel is Dev only) and say so in
+   the report; a planned Reel never goes short for scenes. Exit 0 → make the scenes. Write `<run>/scenes.json`: 1 or 2 scenes,
+   each {`prompt`, `ratio` "9:16", `seconds` 3, `at` (the Reel second it starts)}. A scene shows the story's world
+   with objects and places only (an office desk at sunrise, a laptop with a soft abstract chart glow), never people,
+   words, brands or a news-footage look; end each prompt with "No people, no text, no letters, no numbers, no
+   logos." Place them after the hook (from 3 s) and before the course ask (the last 4.5 s), not overlapping, on the
+   beats they illustrate. `scenes.py check <run>` until it passes.
 6. **Flow.** Open the project "NERDIT trend reels" (first run: rename "Nov 24 - 18:15" to it). Turn the Flow
    Agent switch off. Settings: Video → Ingredients → 9:16 → model `Omni 1.2 Flash` (if Flow has retired it, the
    newest Omni model; say so in the report) → 720p → length slider to fit the line (Dev starts after about 1 s, then about 2.4 words a second: 30 words need 15 s; at
@@ -66,10 +74,15 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Sunday, or "weekl
    paste the prompt from `references/flow-prompt.md` with the line, Generate. When done, open the clip, download
    "720p Original" (free), then `runs.py take-download <run>` (copies the newest MP4 from Downloads to
    `<run>/clips/clip1.mp4`).
+   With scenes: after Dev's take, remove the character, set length 3 s (keep 9:16, Omni 1.2 Flash, 720p, x1;
+   "Generating will use 9 credits"), paste scene 1's prompt, Generate, download "720p Original", then
+   `scenes.py take <run> 1`; the same for scene 2. A scene that breaks its prompt (people, words, a logo) gets at
+   most one new take; still wrong → `scenes.py drop <run>` and make the Reel without scenes.
 7. **Transcript.** `transcript.py <run>`. On fail: read the credits again; `runs.py credits <N> --reroll` exit 0 →
    one new take (same prompt), download it, `runs.py take-download <run>` again, and run `transcript.py` again. Still failing (or the re-roll is not
    allowed) → report "Dev did not say the script: <errors>. Nothing uploaded." with both takes' paths, and stop.
-8. **Compose and captions.** `compose.py <run>`. Write `<run>/captions.json` (instagram, facebook, youtube, and
+8. **Compose and captions.** With scenes, run `scenes.py check <run>` again first (it now measures Dev's real
+   take). `compose.py <run>` (it lays the scenes over Dev's picture; his voice, the news card and captions stay). Write `<run>/captions.json` (instagram, facebook, youtube, and
    pinterest; `{link}` for the course link; each names "Source: <outlets>"; Instagram says "link in bio" and asks
    to save or share; YouTube = title line, blank line, description). `trend_captions.py <run>` until it passes.
 9. **Upload as pending.** `runs.py ready <run>` must print "ready". Then fv.nerdit.in → Social posts → new post:
@@ -91,7 +104,7 @@ Every stop also writes `last-report.md` with the reason on the first line.
 
 ## Scheduled run
 
-`scripts/scheduled_run.ps1` (registered by `scripts/schedule_task.ps1`, Mon/Wed/Fri/Sun 11:30) starts
+`scripts/scheduled_run.ps1` (registered by `scripts/schedule_task.ps1`, Mon/Wed/Fri/Sat 11:30) starts
 `claude -p "Use the nerdit-trend-reels skill: scheduled run, kind <daily|weekly>. ..."`. Follow Run exactly with
 that kind. Nobody is watching: never ask, take the steps' "stop and report" exits, and keep to the pinned script
 paths the prompt gives. The runner shows the first line of `last-report.md` as a desktop notification; the

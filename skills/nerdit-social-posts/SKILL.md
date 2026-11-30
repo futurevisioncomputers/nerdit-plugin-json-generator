@@ -64,6 +64,8 @@ without Reels.
    instagram, facebook, linkedin, pinterest).
    - Reel `hook`: drawn above the video. English, one idea, at most 2 lines (about 28 characters a
      line). The plan fills it with the topic's key idea; sharpen it into a claim or a named mistake.
+     First read `~/.nerdit-social/audit.md` and `swipe.md` when they exist (social-craft research) and lean
+     toward the formulas at their top.
      Write 3 options from 3 formulas in `nerdit-social-craft/references/hooks.json`, score them with
      `nerdit-social-craft/scripts/hookscore.py`, and keep the best: the checker fails a Reel hook or
      a carousel cover under 50.
@@ -119,8 +121,30 @@ owner's Gemini app (subscription, no API). One set per course, in `<workdir>/ima
    Without Chrome, the owner pastes the prompts and downloads; `take` works the same.
 3. `build` (and the story video's `--thumbnail-only`) then use the pictures. A course without them keeps the
    library students. The owner's own thumbnail photo (`"thumbnail": {"photo": ...}`) still wins.
+4. Story and LinkedIn picture cards (owner 2026-11-30) use them too. Every LinkedIn picture card shows the course
+   picture, card and blend taking turns. Story picture cards take turns between the course picture and the topic
+   diagram, so half of them keep the teaching figure. Without a diagram, every Story card shows the picture. The
+   turns count the pack's picture cards of each format, so `pilot` draws a card the same way `build` does.
+   Cheat-sheet and Wrong-vs-right cards never change.
 
 Never put text, numbers, people or logos in a picture prompt; the code draws every word.
+
+## Course Reel openers (owner 2026-11-30)
+
+A 4 s Veo scene from the course's world fills the Reel's video box for the first 4 s, then fades into the topic clip.
+The clip's narration plays from second 0, the hook is on screen from frame 1, and the opener's own sound is never
+used. 2 to 3 openers per course take turns across the pack's Reels. Each costs 12 Flow credits (4 s, Omni 1.2
+Flash, 720p), so check the Trend Reels budget first (`runs.py credits`, nerdit-trend-reels).
+
+1. `python scripts/openers.py prompts <workdir> --look "<the course look's colours>" --world "<objects from the
+   course's world, e.g. graph paper with hand-drawn curves>"` writes `images/openers/prompts.md`. It stops when a
+   prompt breaks the scene rules (social-craft `scene_check.py`: no people, words, numbers, logos, brands or
+   news-footage look): change `--world`, never the rules.
+2. In Flow (owner's Chrome, claude-in-chrome; any project, Flow Agent off): Video, no character, **16:9**, Omni 1.2
+   Flash, 720p, length **4 s**, x1. "Generating will use 12 credits". Paste one prompt, Generate, open the clip,
+   download "720p Original" (free, never 1080p), then `python scripts/openers.py take <workdir> <n>` straight away.
+   `take` refuses a portrait or a too-short video.
+3. `pilot` and `build` then use the openers. A course without them keeps its Reels as before.
 
 ## Teaching posts and looks
 

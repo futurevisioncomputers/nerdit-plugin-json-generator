@@ -76,3 +76,13 @@ def test_a_different_word_still_fails():
 def test_link_in_bio_run_together_matches():
     assert match_errors(["LinkinBio"], "Link in bio.") == []
     assert match_errors(["link-in-bio"], "Link in bio.") == []
+
+
+def test_captions_take_the_scripts_spelling_of_a_close_word():
+    # 30 Nov: the check let "NASCOMM" pass as Nasscom, and the caption showed "NASCOMM says AI"
+    from transcript import respell
+    heard = [{"w": "NASCOMM", "s": 4.1, "e": 4.4}, {"w": "says", "s": 4.5, "e": 4.6}, {"w": "Entry", "s": 0.8, "e": 1.2},
+             {"w": "Nasscomm,", "s": 5.0, "e": 5.3}, {"w": "72%", "s": 6.0, "e": 6.4}]
+    out = respell(heard, "Entry-level staff: Nasscom says AI, Nasscom, 72 percent.")
+    assert [w["w"] for w in out] == ["Nasscom", "says", "Entry", "Nasscom,", "72%"]
+    assert out[0]["s"] == 4.1 and out[0]["e"] == 4.4
