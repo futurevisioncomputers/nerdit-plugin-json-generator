@@ -14,13 +14,18 @@ def test_next_reset_rolls_month_and_year():
     assert next_reset(date(2026, 12, 7)) == date(2026, 12, 8)
 
 
-def test_reels_planned_counts_mon_wed_fri_sun_between():
-    # Wed 25 Nov 2026 -> 8 Dec: Fri 27, Sun 29, Mon 30, Wed 2, Fri 4, Sun 6, Mon 7
+def test_reels_planned_counts_mon_wed_fri_sat_between():
+    # Owner 2026-11-30: the PC is always off on Sunday, so the weekly Reel moved to Saturday.
+    # Wed 25 Nov 2026 -> 8 Dec: Fri 27, Sat 28, Mon 30, Wed 2, Fri 4, Sat 5, Mon 7
     assert reels_planned(date(2026, 11, 25), date(2026, 12, 8)) == 7
 
 
+def test_saturday_counts_and_sunday_does_not():
+    assert reels_planned(date(2026, 11, 27), date(2026, 11, 29)) == 1      # Sat 28 only
+
+
 def test_reels_planned_across_year_end():
-    # Thu 31 Dec 2026 -> 8 Jan 2027: Fri 1, Sun 3, Mon 4, Wed 6, Fri 8 is the reset day (excluded)
+    # Thu 31 Dec 2026 -> 8 Jan 2027: Fri 1, Sat 2, Mon 4, Wed 6, Fri 8 is the reset day (excluded)
     assert reels_planned(date(2026, 12, 31), date(2027, 1, 8)) == 4
 
 

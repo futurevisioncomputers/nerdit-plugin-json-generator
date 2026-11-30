@@ -1,15 +1,15 @@
 <#
   The unattended Trend Reel run (see SKILL.md "Scheduled run"). Started by the Task Scheduler task that
-  schedule_task.ps1 registers (Mon, Wed, Fri daily; Sun weekly). Takes a lock, waits for the article run (both drive
+  schedule_task.ps1 registers (Mon, Wed, Fri daily; Sat weekly: the office PC is off on Sunday). Takes a lock, waits for the article run (both drive
   the same Chrome and clipboard), wakes the Claude extension, runs Claude with a fixed prompt and tool allowlist,
   then shows the report's first line as a desktop notification. The Reel ends as a PENDING post: the owner approves.
 
   -DryRun: take the lock, print the command and paths, start nothing.
-  -Kind daily|weekly: defaults to weekly on Sunday, daily otherwise.
+  -Kind daily|weekly: defaults to weekly on Saturday, daily otherwise.
 #>
 param(
   [switch]$DryRun,
-  [ValidateSet('daily', 'weekly')][string]$Kind = $(if ((Get-Date).DayOfWeek -eq 'Sunday') { 'weekly' } else { 'daily' })
+  [ValidateSet('daily', 'weekly')][string]$Kind = $(if ((Get-Date).DayOfWeek -eq 'Saturday') { 'weekly' } else { 'daily' })
 )
 
 $home_ = if ($env:NERDIT_SOCIAL_HOME) { $env:NERDIT_SOCIAL_HOME } else { Join-Path $env:USERPROFILE '.nerdit-social' }

@@ -6,7 +6,7 @@ description: >
   Flow in the owner's Chrome), checks what Dev actually said, adds the news card, captions and course end card,
   and uploads the Reel to the admin's Social posts as a PENDING post for the owner's one-tap Approve. Never presses
   Approve. Use when the owner says "make trend reel", "weekly trend reel" or "trend reel about <story>". Also runs
-  by itself Monday, Wednesday, Friday (daily) and Sunday (weekly) ("nerdit-trend-reels: scheduled run, kind ...",
+  by itself Monday, Wednesday, Friday (daily) and Saturday (weekly) ("nerdit-trend-reels: scheduled run, kind ...",
   started by Task Scheduler).
 ---
 
@@ -37,7 +37,7 @@ owner, 2026-11-27: save Claude tokens).
 
 ## Run
 
-Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Sunday, or "weekly trend reel").
+Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "weekly trend reel").
 
 1. **Start.** `runs.py new <kind> <short-slug>` prints the run folder (`<run>`). In Flow, open the account menu
    (avatar, top right) and read "N Google Flow credits". `runs.py credits <N>`: exit 1 → write the report "Flow
@@ -91,7 +91,7 @@ Every stop also writes `last-report.md` with the reason on the first line.
 
 ## Scheduled run
 
-`scripts/scheduled_run.ps1` (registered by `scripts/schedule_task.ps1`, Mon/Wed/Fri/Sun 11:30) starts
+`scripts/scheduled_run.ps1` (registered by `scripts/schedule_task.ps1`, Mon/Wed/Fri/Sat 11:30) starts
 `claude -p "Use the nerdit-trend-reels skill: scheduled run, kind <daily|weekly>. ..."`. Follow Run exactly with
 that kind. Nobody is watching: never ask, take the steps' "stop and report" exits, and keep to the pinned script
 paths the prompt gives. The runner shows the first line of `last-report.md` as a desktop notification; the
