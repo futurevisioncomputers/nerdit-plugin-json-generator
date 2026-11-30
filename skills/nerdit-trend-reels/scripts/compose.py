@@ -3,7 +3,8 @@
 Layout from the spike the owner approved (2026-11-24): cards sit over the chest, clear of the face; captions are
 centred in a white pill of one fixed height; no AI label on screen (disclosure goes through platform flags).
 
-CLI: compose.py <run>   reads clips/*.mp4, transcript.json, script.json; writes reel.mp4 and its sha256
+CLI: compose.py <run>   reads clips/*.mp4, transcript.json, script.json (and scenes.json with scenes/*.mp4);
+                        writes reel.mp4 and its sha256
 """
 import json
 import subprocess
@@ -179,16 +180,26 @@ def compose(run: Path) -> Path:
             caption_png(png, [x["w"] for x in groups[i]])
         overlays.append((png, start, end))
 
+    import scenes
+    shots = scenes.inputs(run)      # Veo scenes over Dev's picture (phase 4); [] without scenes.json
     args = [FF, "-y", "-loglevel", "error"]
     for c in clips:
         args += ["-i", str(c)]
     for png, _, _ in overlays:
         args += ["-i", str(png)]
+    for path, _, seconds in shots:
+        args += ["-t", f"{seconds:.3f}", "-i", str(path)]
     norm = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1"
     fc = [f"[{i}:v]{norm}[v{i}]" for i in range(len(clips))]
     fc += [f"[{i}:a]aresample=48000[a{i}]" for i in range(len(clips))]
     fc.append("".join(f"[v{i}][a{i}]" for i in range(len(clips))) + f"concat=n={len(clips)}:v=1:a=1[base][aout]")
     last = "base"
+    for k, (_, at, seconds) in enumerate(shots):
+        # the scene starts at its Reel second; its own sound is never used (Dev's voice keeps playing)
+        fc.append(f"[{len(clips) + len(overlays) + k}:v]setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709,"
+                  f"{norm},setpts=PTS-STARTPTS+{at:.3f}/TB[s{k}]")
+        fc.append(f"[{last}][s{k}]overlay=0:0:eof_action=pass:enable='between(t,{at:.3f},{at + seconds:.3f})'[sc{k}]")
+        last = f"sc{k}"
     for j, (_, start, end) in enumerate(overlays):
         fc.append(f"[{last}][{len(clips) + j}:v]overlay=0:0:enable='between(t,{start:.2f},{end:.2f})'[o{j}]")
         last = f"o{j}"

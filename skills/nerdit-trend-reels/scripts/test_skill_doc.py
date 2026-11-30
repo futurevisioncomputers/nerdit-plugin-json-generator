@@ -25,3 +25,9 @@ def test_editorial_states_link_order_and_exact_quotes():
     text = (SKILL.parent / "references" / "editorial.md").read_text(encoding="utf-8")
     assert "one link per outlet, in the same order" in text and "never a Google News link" in text
     assert "word for word" in text and "fetch the page once more" in text
+
+
+def test_scenes_are_a_pilot_step_the_scheduled_run_skips():
+    skill = " ".join(SKILL.read_text(encoding="utf-8").split())
+    assert "5b. **Scenes" in skill and "Scheduled runs skip this step" in skill and "--scenes 2" in skill
+    assert "scenes.py" not in RUNNER.read_text(encoding="utf-8")

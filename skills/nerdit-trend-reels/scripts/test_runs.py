@@ -169,3 +169,12 @@ def test_ready_refuses_a_checked_verdict_made_without_fetching(tmp_path):
     record_check(run, "checked", [], fetched=False)
     assert ("checked check ran without fetching the pages; run checked_check.py <run> without --no-fetch"
             in ready(run))
+
+
+def test_scenes_spend_only_credits_the_planned_reels_do_not_need():
+    from runs import may_spend
+    # 30 Nov: Wed 2, Fri 4, Sat 5 and Mon 7 Dec still planned before the 8th = 240 credits
+    assert may_spend(427, date(2026, 11, 30), scenes=2)[0] is True        # 427 - 78 = 349 >= 240
+    ok, msg = may_spend(300, date(2026, 11, 30), scenes=2)                 # 222 < 240
+    assert ok is False and "scenes" in msg
+    assert may_spend(300, date(2026, 11, 30))[0] is True                   # Dev alone is still fine
