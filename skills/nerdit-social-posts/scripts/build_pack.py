@@ -145,6 +145,14 @@ def pilot_items(items: list[dict]) -> list[dict]:
     return out
 
 
+def picture_turn(plan: dict, item: dict) -> int:
+    """The item's place among the whole pack's picture cards of its format (Story or feed), so a pilot draws a card
+    the same way the full build does."""
+    same = [i["id"] for i in plan["items"] if i["format"] == item["format"]
+            and (i.get("card") or {}).get("kind") not in ("cheat", "compare")]
+    return same.index(item["id"]) if item["id"] in same else 0
+
+
 def render_items(src: dict, plan: dict, items: list[dict], out_dir: Path) -> list[dict]:
     """Draw every item's media into out_dir; return the manifest items."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -164,7 +172,8 @@ def render_items(src: dict, plan: dict, items: list[dict], out_dir: Path) -> lis
         elif it["format"] == "carousel":
             entry["media"] = [p.name for p in slides.make_carousel(src, it, it["slides"], out_dir, marker, day)]
         else:
-            entry["media"] = [slides.make_card(src, it, 1920 if it["format"] == "story" else 1350, out_dir, marker, day).name]
+            entry["media"] = [slides.make_card(src, it, 1920 if it["format"] == "story" else 1350, out_dir, marker, day,
+                                               picture_turn(plan, it)).name]
         entry["captions"] = {p: fill_links((it.get("captions") or {}).get(p, ""), plan["courseUrl"], p, it)
                              for p in it["platforms"]}
         if it["format"] == "carousel" and "pinterest" in it["platforms"]:

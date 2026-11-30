@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -147,3 +148,48 @@ def test_pinterest_media_keeps_the_cover_drops_the_closing_slide_and_never_split
     assert pinterest_media(["hook", "questions", "learn", "project", "skills", "cta"]) == [0, 1, 2, 3, 4]
     assert pinterest_media(["cover", "predict-q", "predict-a", "wrong", "right", "cta"]) == [0, 1, 2, 3, 4]
     assert pinterest_media(["cover", "idea", "idea", "idea", "predict-q", "predict-a", "cta"]) == [0, 1, 2, 3]
+
+
+def _with_pictures(tmp_path):
+    from PIL import Image
+    wd = write_workdir(tmp_path)
+    Image.new("RGB", (1280, 720), "white").save(wd / "images" / "video" / "thumbnail.jpg")
+    (wd / "images" / "pictures").mkdir(parents=True)
+    for style in ("card", "blend"):
+        Image.new("RGB", (900, 1125), (236, 238, 244)).save(wd / "images" / "pictures" / f"{style}.png")
+    return load_source(wd)
+
+
+def test_feed_card_takes_the_course_picture_before_the_thumbnail_and_alternates_its_style(tmp_path):
+    src = _with_pictures(tmp_path)
+    first = card_spec(src, {**ITEM, "format": "feed"}, turn=0)["picture"]["img"]
+    second = card_spec(src, {**ITEM, "format": "feed"}, turn=1)["picture"]["img"]
+    assert {Path(first).name, Path(second).name} == {"card.png", "blend.png"}
+
+
+def test_story_card_alternates_the_course_picture_and_the_lesson_diagram(tmp_path):
+    src = _with_pictures(tmp_path)
+    assert card_spec(src, {**ITEM, "format": "story"}, turn=0)["picture"]["img"].endswith(".png")
+    assert "svg" in card_spec(src, {**ITEM, "format": "story"}, turn=1)["picture"]
+
+
+def test_story_card_without_a_diagram_takes_the_course_picture_every_day(tmp_path, monkeypatch):
+    import slides
+    src = _with_pictures(tmp_path)
+    monkeypatch.setattr(slides, "topic_picture", lambda s, i: None)
+    for turn in (0, 1):
+        assert card_spec(src, {**ITEM, "format": "story"}, turn=turn)["picture"]["img"].endswith(".png")
+
+
+def test_story_cards_with_a_diagram_still_alternate_the_picture_styles(tmp_path):
+    src = _with_pictures(tmp_path)
+    names = {Path(card_spec(src, {**ITEM, "format": "story"}, turn=t)["picture"]["img"]).name for t in (0, 2)}
+    assert names == {"card.png", "blend.png"}
+
+
+def test_picture_turn_counts_only_the_packs_picture_cards_of_the_same_format():
+    from build_pack import picture_turn
+    plan = {"items": [{"id": "d01-feed", "format": "feed"}, {"id": "d01-story", "format": "story", "card": {"kind": "cheat"}},
+                      {"id": "d02-story", "format": "story"}, {"id": "d03-feed", "format": "feed"}, {"id": "d03-story", "format": "story"}]}
+    assert [picture_turn(plan, {"id": i, "format": f}) for i, f in
+            (("d01-feed", "feed"), ("d03-feed", "feed"), ("d02-story", "story"), ("d03-story", "story"))] == [0, 1, 0, 1]

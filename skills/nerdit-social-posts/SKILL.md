@@ -119,6 +119,11 @@ owner's Gemini app (subscription, no API). One set per course, in `<workdir>/ima
    Without Chrome, the owner pastes the prompts and downloads; `take` works the same.
 3. `build` (and the story video's `--thumbnail-only`) then use the pictures. A course without them keeps the
    library students. The owner's own thumbnail photo (`"thumbnail": {"photo": ...}`) still wins.
+4. Story and LinkedIn picture cards (owner 2026-11-30) use them too. Every LinkedIn picture card shows the course
+   picture, card and blend taking turns. Story picture cards take turns between the course picture and the topic
+   diagram, so half of them keep the teaching figure. Without a diagram, every Story card shows the picture. The
+   turns count the pack's picture cards of each format, so `pilot` draws a card the same way `build` does.
+   Cheat-sheet and Wrong-vs-right cards never change.
 
 Never put text, numbers, people or logos in a picture prompt; the code draws every word.
 
