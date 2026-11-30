@@ -59,9 +59,9 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "wee
    e.g. "AI & JOBS  ·  25 NOV 2026", `facts`, `sources`}, `course` {`id`, `title`, `lessons`, `url`}). Run
    `script_check.py <run>` until it passes: it scores the hooks (best at least 50) and checks the line and card for
    dashes and stock words.
-5b. **Scenes (pilot; only when the owner's command asks for scenes, e.g. "trend reel with scenes").** Scheduled
-   runs skip this step until the owner picks the credit split (design section 8). `runs.py credits <N> --scenes 2`
-   must exit 0 (scenes use only credits the planned Reels do not need). Write `<run>/scenes.json`: 1 or 2 scenes,
+5b. **Scenes, only from spare credits (owner 2026-11-30).** Every run, scheduled or "trend reel with scenes", runs
+   `runs.py credits <N> --scenes 2`. Exit 1 → skip this step (no `scenes.json`; the Reel is Dev only) and say so in
+   the report; a planned Reel never goes short for scenes. Exit 0 → make the scenes. Write `<run>/scenes.json`: 1 or 2 scenes,
    each {`prompt`, `ratio` "9:16", `seconds` 3, `at` (the Reel second it starts)}. A scene shows the story's world
    with objects and places only (an office desk at sunrise, a laptop with a soft abstract chart glow), never people,
    words, brands or a news-footage look; end each prompt with "No people, no text, no letters, no numbers, no
@@ -77,7 +77,7 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "wee
    With scenes: after Dev's take, remove the character, set length 3 s (keep 9:16, Omni 1.2 Flash, 720p, x1;
    "Generating will use 9 credits"), paste scene 1's prompt, Generate, download "720p Original", then
    `scenes.py take <run> 1`; the same for scene 2. A scene that breaks its prompt (people, words, a logo) gets at
-   most one new take; still wrong → delete `scenes.json` and make the Reel without scenes.
+   most one new take; still wrong → `scenes.py drop <run>` and make the Reel without scenes.
 7. **Transcript.** `transcript.py <run>`. On fail: read the credits again; `runs.py credits <N> --reroll` exit 0 →
    one new take (same prompt), download it, `runs.py take-download <run>` again, and run `transcript.py` again. Still failing (or the re-roll is not
    allowed) → report "Dev did not say the script: <errors>. Nothing uploaded." with both takes' paths, and stop.

@@ -123,3 +123,15 @@ def test_compose_refuses_a_missing_scene_file(tmp_path):
                                                  "course": {"title": "C", "lessons": 1}}))
     with pytest.raises(SystemExit, match="scene1.mp4 is missing"):
         compose(run)
+
+
+def test_drop_removes_the_scenes_so_the_reel_is_dev_only(tmp_path):
+    run = new_run("daily", "x", date(2026, 11, 30))
+    (run / "scenes").mkdir()
+    (run / "scenes" / "scene1.mp4").write_bytes(b"x")
+    (run / "scenes.json").write_text(json.dumps({"scenes": [scene(3.0)]}))
+    record_check(run, "scenes", [])
+    scenes.drop(run)
+    assert not (run / "scenes.json").exists() and not (run / "scenes").exists()
+    assert "scenes" not in json.loads((run / "checks.json").read_text())
+    assert scenes.inputs(run) == []

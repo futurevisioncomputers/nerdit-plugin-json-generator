@@ -8,6 +8,7 @@ A scene costs 9 Flow credits (3 s at 3 credits a second, Omni 1.2 Flash 720p, se
 
 CLI: scenes.py check <run>       prompt rules + placement; records checks.json["scenes"]; exit 1 on errors
      scenes.py take <run> <n>    newest MP4 from Downloads (last hour) -> <run>/scenes/scene<n>.mp4
+     scenes.py drop <run>        remove scenes.json, scenes/ and the scenes verdict: the Reel is Dev only
 """
 import json
 import shutil
@@ -116,7 +117,23 @@ def take(run: Path, n: int, downloads: Path | None = None, max_age_minutes: int 
     return out
 
 
+def drop(run: Path) -> None:
+    """Back to a Dev-only Reel (a scene that stays wrong after its one new take); pinned, so the scheduled run can."""
+    run = Path(run)
+    (run / "scenes.json").unlink(missing_ok=True)
+    shutil.rmtree(run / "scenes", ignore_errors=True)
+    checks_path = run / "checks.json"
+    if checks_path.exists():
+        checks = json.loads(checks_path.read_text(encoding="utf-8"))
+        checks.pop("scenes", None)
+        checks_path.write_text(json.dumps(checks, indent=1), encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) == 2 and argv[0] == "drop":
+        drop(Path(argv[1]))
+        print("scenes dropped; the Reel is Dev only")
+        return 0
     if len(argv) == 2 and argv[0] == "check":
         errors = check(Path(argv[1]))
         print("\n".join(errors) if errors else "scenes ok")
