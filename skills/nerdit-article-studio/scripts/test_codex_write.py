@@ -132,3 +132,14 @@ def test_a_sign_in_failure_exits_5_and_writes_nothing(tmp_path, monkeypatch, inp
     assert main(inputs) == 5
     assert "codex sign-in expired" in capsys.readouterr().out
     assert not (tmp_path / "article.json").exists()
+
+
+# Final review I1: the GitHub writer's passphrase for the encrypted ChatGPT login never reaches Codex (it reads web quotes).
+def test_codex_never_gets_the_login_passphrase(tmp_path, monkeypatch, inputs):
+    monkeypatch.setenv("CODEX_AUTH_KEY", "passphrase")
+    monkeypatch.setenv("CODEX_HOME", "/tmp/codex-home")
+    log = fake_codex(tmp_path, monkeypatch, f"print({json.dumps(article())!r})\n")
+    assert main(inputs) == 0
+    env = json.loads(log.read_text(encoding="utf-8"))["env"]
+    assert "CODEX_AUTH_KEY" not in env
+    assert "CODEX_HOME" in env

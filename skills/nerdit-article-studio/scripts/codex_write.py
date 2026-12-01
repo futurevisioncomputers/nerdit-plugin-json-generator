@@ -48,9 +48,13 @@ class CodexAuthError(CodexError):
 AUTH_FAIL = re.compile(r"\b401\b|unauthori[sz]ed|not (signed|logged) in|log ?in again|refresh token|codex login", re.I)
 
 
+# The GitHub writer's passphrase for the encrypted ChatGPT login: Codex reads web quotes, so it never gets it.
+NEVER = {"CODEX_AUTH_KEY"}
+
+
 def codex_env() -> dict:
-    return {k: v for k, v in os.environ.items()
-            if k.upper() in CODEX_OWN or k.upper().startswith("CODEX_") or not SECRET_NAME.search(k)}
+    return {k: v for k, v in os.environ.items() if k.upper() not in NEVER
+            and (k.upper() in CODEX_OWN or k.upper().startswith("CODEX_") or not SECRET_NAME.search(k))}
 
 
 def build_prompt(brief: dict, research: list, previous: dict | None = None, problems: list[str] | None = None) -> str:
