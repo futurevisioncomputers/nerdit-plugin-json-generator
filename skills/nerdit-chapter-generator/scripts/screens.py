@@ -174,7 +174,8 @@ class _Visible(HTMLParser):
         # A drawing (data-screen) or an inserted image block (data-nerdit-img) is written from its
         # spec, so it never counts as lesson text for that spec.
         if self.skip_at is None and (tag in ("script", "style")
-                                     or any(k in ("data-screen", "data-nerdit-img") for k, _ in attrs)):
+                                     or any(k in ("data-screen", "data-nerdit-img", "data-picture")
+                                            for k, _ in attrs)):
             self.skip_at = len(self.stack)
 
     def handle_endtag(self, tag):
