@@ -245,3 +245,16 @@ def test_no_mode_may_add_or_change_a_picture():
         found = compare(p(before), p(after), modes)
         assert any("pictures are for new courses only" in x for x in found), modes
     assert compare(p(after), p(after), {"figures"}) == []
+
+
+def test_a_figures_refresh_may_redraw_a_picture_but_never_change_its_spec():
+    from render_pictures import render_lesson
+    from test_pictures import ROLES, ROLES_TEXT, block
+    drawn, problems = render_lesson(BASE.replace("<p>Spaces hide inside text.</p>",
+                                                 f"<p>Spaces hide inside text.</p><p>{ROLES_TEXT}</p>{block(ROLES)}"))
+    assert problems == []
+    redrawn = drawn.replace('data-picture-v="1"', 'data-picture-v="2"')
+    assert compare(p(drawn), p(redrawn), {"figures"}) == []
+    assert any("needs the 'figures' mode" in x for x in compare(p(drawn), p(redrawn), set()))
+    respec = drawn.replace('"caption": "Four roles use it daily."', '"caption": "Four roles."')
+    assert any("pictures are for new courses only" in x for x in compare(p(drawn), p(respec), {"figures"}))

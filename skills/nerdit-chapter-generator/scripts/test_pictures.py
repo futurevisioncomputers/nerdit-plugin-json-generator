@@ -181,3 +181,32 @@ def test_icon_list_is_the_article_ten_plus_eight():
                                     "target", "filter", "database", "file", "user", "cloud", "terminal",
                                     "globe", "lock", "mail"])
     assert all("fill=" not in markup and "stroke=" not in markup for markup in ICONS.values())
+
+
+def test_number_does_not_match_inside_a_decimal_or_grouping():
+    spec = copy.deepcopy(TIMES)
+    spec["items"][1].update(low=2, high=8)
+    assert "query-times: '2' is not in the lesson" in validate_pictures(lesson(TIMES_TEXT, spec))
+    spec = copy.deepcopy(TIMES)
+    spec["items"][0]["low"] = 4
+    text = TIMES_TEXT.replace("4 to 9", "4.5 to 9 or 4,00,000")
+    assert "query-times: '4' is not in the lesson" in validate_pictures(lesson(text, spec))
+
+
+def test_symbol_units_and_labels_match():
+    pct = {"id": "pass-rates", "type": "ranges", "unit": "%", "alt": "Pass rates", "caption": "Pass rates rose.",
+           "items": [{"label": "Before", "low": 40, "high": 55}, {"label": "After", "low": 80, "high": 90}]}
+    assert validate_pictures(lesson("Before: 40 to 55%. After: 80 to 90%.", pct)) == []
+    rupee = changed(pct, unit="₹ lakh")
+    assert validate_pictures(lesson("Before: 40 to 55 ₹ lakh. After: 80 to 90 ₹ lakh.", rupee)) == []
+    spec = copy.deepcopy(ROLES)
+    spec["items"][0]["label"] = "C#"
+    assert validate_pictures(lesson(ROLES_TEXT.replace("MIS executive", "C# developer"), spec)) == []
+
+
+def test_wrong_types_give_lines_not_crashes():
+    spec = copy.deepcopy(ROLES)
+    spec["items"][0]["icon"] = ["table"]
+    assert "excel-roles: icon '['table']' is not in the icon list (figures.md §19)" in \
+        validate_pictures(lesson(ROLES_TEXT, spec))
+    assert "?: id must be a slug" in validate_pictures(lesson(ROLES_TEXT, changed(ROLES, id=["x"])))

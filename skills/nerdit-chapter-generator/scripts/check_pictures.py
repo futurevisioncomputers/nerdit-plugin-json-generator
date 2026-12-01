@@ -24,7 +24,9 @@ from render_pictures import RENDER_VERSION, drawn_blocks, figure_block, layout_p
 GAP = re.compile(r">\s+<")
 
 
-def check_lesson(html: str, new_course: bool = False) -> tuple[list[str], list[str]]:
+def check_lesson(html: str, new_course: bool = False, need_drawing: bool = True) -> tuple[list[str], list[str]]:
+    """`need_drawing=False` is the writer's gate (Step 2b): the drawing comes later, in Step 3b, so a
+    valid spec with no drawing passes there; Step 4c checks with the default and needs every drawing."""
     specs = read_pictures(html)
     if not new_course:
         return [f"{s.get('id') or '?'}: pictures are for new courses only (owner 2026-12-01); "
@@ -38,14 +40,15 @@ def check_lesson(html: str, new_course: bool = False) -> tuple[list[str], list[s
             if problems:
                 fails += problems
             elif pid not in drawn:
-                fails.append(f"{pid}: no drawn picture; run render_pictures.py")
+                if need_drawing:
+                    fails.append(f"{pid}: no drawn picture; run render_pictures.py")
             elif drawn[pid][2] != RENDER_VERSION:
                 fails.append(f"{pid}: drawn by an older renderer; run render_pictures.py")
             elif html[spec["_offset"]:drawn[pid][1]].strip():
                 fails.append(f"{pid}: the drawing is not right after its spec; run render_pictures.py")
             elif GAP.sub("><", drawn[pid][0]) != GAP.sub("><", figure_block(spec, render_svg(spec))):
                 fails.append(f"{pid}: drawn picture is out of date; run render_pictures.py")
-    ids = {s.get("id") for s in specs}
+    ids = {s.get("id") for s in specs if isinstance(s.get("id"), str)}
     fails += [f"{pid}: a drawn picture has no spec; run render_pictures.py" for pid in drawn if pid not in ids]
     counts: dict[str, int] = {}
     for pid, *_ in blocks:

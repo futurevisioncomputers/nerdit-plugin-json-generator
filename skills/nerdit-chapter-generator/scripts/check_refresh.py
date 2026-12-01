@@ -12,8 +12,8 @@ Compares <id>.html, <id>.quiz.json and <id>.concepts.json between the two folder
                tables and rows into the seed, never a view, trigger or computed table
   concise    - prose and run-line leads may change (shorter text, code walks, Go deeper boxes);
                every code block, output and seed stays exactly as it was (owner, 2026-10-26)
-Without 'concise', prose never changes. Picture specs and their drawings (figures.md §19–20)
-never change: they are for new courses only. The quiz and the concept manifest (except its `visuals`
+Without 'concise', prose never changes. Picture specs (figures.md §19–20) never change: they are for new
+courses only. Their drawings count as figures, so a 'figures' refresh may redraw them. The quiz and the concept manifest (except its `visuals`
 list) never change.
 Exit 0 = only allowed changes, 1 = something else changed, 2 = bad mode or missing file. Stdlib only.
 """
@@ -84,7 +84,7 @@ def parts(html: str) -> dict[str, list[str]]:
             cls = item.classes
             if "nerdit-program" in cls or "nerdit-walk-full" in cls:   # a whole program and its full walk
                 out["programs"].append(dump(item))
-            elif "nerdit-picture" in cls or "data-picture" in item.attrs:   # new courses only, never in a refresh
+            elif "nerdit-picture" in cls:   # a picture spec: new courses only, never changed in a refresh
                 out["pictures"].append(dump(item))
             elif "nerdit-figure" in cls or "data-nerdit-img" in item.attrs or _visual_slot(item):
                 out["figures"].append(dump(item))

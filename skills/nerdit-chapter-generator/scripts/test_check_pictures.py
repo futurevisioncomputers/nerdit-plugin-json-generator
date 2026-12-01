@@ -85,3 +85,20 @@ def test_cli_checks_every_lesson(tmp_path, capsys):
     assert "OK: 0 picture failure(s) in 1 lesson(s)" in capsys.readouterr().out
     assert main(["--course", str(path)]) == 1
     assert f"l1: FAIL {NEW_ONLY}" in capsys.readouterr().out
+
+
+def test_the_writer_gate_accepts_a_valid_picture_not_drawn_yet():
+    html = lesson(ROLES_TEXT, ROLES)
+    assert check_lesson(html, new_course=True, need_drawing=False) == ([], [])
+    assert check_lesson(html, new_course=True) == (["excel-roles: no drawn picture; run render_pictures.py"], [])
+    stale = rendered(ROLES_TEXT, ROLES).replace('"caption": "Four roles use it daily."',
+                                                '"caption": "Four roles use it every day."')
+    assert check_lesson(stale, new_course=True, need_drawing=False)[0] == [
+        "excel-roles: drawn picture is out of date; run render_pictures.py"]
+
+
+def test_a_list_id_gives_a_line_not_a_crash():
+    spec = json.loads(json.dumps(ROLES))
+    spec["id"] = {"x": 1}
+    fails, _ = check_lesson(lesson(ROLES_TEXT, spec), new_course=True)
+    assert "?: id must be a slug" in fails

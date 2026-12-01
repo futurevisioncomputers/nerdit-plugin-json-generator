@@ -310,3 +310,12 @@ def test_gate_checks_pictures_for_new_courses_only(tmp_path):
     fails, _ = gate(inp, d, "c-01")
     assert ("picture: excel-roles: pictures are for new courses only (owner 2026-12-01); "
             "pass --new-course for a new course") in fails
+
+
+def test_gate_accepts_a_picture_the_writer_has_not_drawn_yet(tmp_path):
+    from test_pictures import ROLES, ROLES_TEXT, block
+    undrawn = LESSON.replace("<p>You count rows with one query.</p>",
+                             f"<p>You count rows with one query.</p><p>{ROLES_TEXT}</p>{block(ROLES)}")
+    inp, d = setup(tmp_path, undrawn)
+    fails, _ = gate(inp, d, "c-01", new_course=True)
+    assert fails == []

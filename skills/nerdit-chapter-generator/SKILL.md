@@ -451,7 +451,8 @@ Then draw every icon row and range bar (figures.md §19–20, new courses only) 
 
 Same exit codes: 1 lists each problem (a label or number the lesson does not contain, an icon
 outside the list, a label too long for its card) and writes nothing. `scripts/check_pictures.py`
-is the same check, run by `gate_lesson.py`.
+is the same check. `gate_lesson.py` runs it too but accepts a picture that is not drawn yet (the
+writer never draws); Step 4c needs every drawing.
 
 Exit 1 lists each spec problem: a word the lesson does not contain, a view too wide for a phone,
 a formula the Excel engine cannot compute. Nothing is written until every lesson is clean. Fix

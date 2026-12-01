@@ -83,6 +83,19 @@ def drawn_strings(spec: dict) -> list[str]:
     return out
 
 
+def found_in(needle: str, hay: str, number: bool = False) -> bool:
+    """Whole-word match. A number never matches inside another number ("2" is not in "0.2",
+    "4" is not in "2024", "4.5" or "4,00,000"). A word edge is required only where the needle
+    has a word character, so "%", "₹ lakh" and "C#" match as written."""
+    if number:
+        pattern = rf"(?<![\w.,]){re.escape(needle)}(?!\w|[.,]\d)"
+    else:
+        head = r"(?<!\w)" if re.match(r"\w", needle) else ""
+        tail = r"(?!\w)" if re.search(r"\w$", needle) else ""
+        pattern = head + re.escape(needle) + tail
+    return re.search(pattern, hay) is not None
+
+
 def validate_picture(spec: dict, text: str) -> list[str]:
     """Problems with one picture spec; empty when it is ready to draw."""
     if "_error" in spec:
@@ -113,8 +126,9 @@ def validate_picture(spec: dict, text: str) -> list[str]:
             bad("every item needs a label")
     if kind == "icons":
         for item in items:
-            if item.get("icon") not in ICONS:
-                bad(f"icon '{item.get('icon')}' is not in the icon list (figures.md §19)")
+            icon = item.get("icon")
+            if not (isinstance(icon, str) and icon in ICONS):
+                bad(f"icon '{icon}' is not in the icon list (figures.md §19)")
     else:
         unit = spec.get("unit")
         if not _text(unit) or len(unit) > MAX_UNIT:
@@ -136,10 +150,9 @@ def validate_picture(spec: dict, text: str) -> list[str]:
         if sum(1 for i in items if i.get("spot") is True) > 1:
             bad("only one item may be the spot")
     hay = _norm(text).casefold()
+    numbers = {number_text(i[k]) for i in items for k in ("low", "high") if _is_number(i.get(k))}
     for s in drawn_strings(spec):
-        n = _norm(s).casefold()
-        # Whole words only: "4" is not in "2024", and "analyst" is not "analysts".
-        if not re.search(rf"(?<!\w){re.escape(n)}(?!\w)", hay):
+        if not found_in(_norm(s).casefold(), hay, number=kind == "ranges" and s in numbers):
             bad(f"'{s}' is not in the lesson")
     return problems
 

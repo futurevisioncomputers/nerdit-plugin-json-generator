@@ -176,7 +176,7 @@ def gate(input_path: Path, lesson_dir: Path, lid: str, contract: str = "v11",
     s_fails, s_warns = check_screens(html)
     fails += [f"screen: {f}" for f in s_fails]
     warns += [f"screen: {w}" for w in s_warns]
-    p_fails, p_warns = check_pictures(html, new_course)
+    p_fails, p_warns = check_pictures(html, new_course, need_drawing=False)  # drawn in Step 3b
     fails += [f"picture: {f}" for f in p_fails]
     warns += [f"picture: {w}" for w in p_warns]
 
