@@ -312,6 +312,20 @@ Gate it (`gate_lesson.py`), preview it (Previewing a course) and run its video p
 their OK. A pattern they reject is then fixed once, in the rules or the prompt, not in 28 lessons
 after a full run. Skip only when the owner says so.
 
+**After the owner's OK: run to the end.** (owner, 2026-12-01: a run stopped after the pilot and the
+practice pack and video waited for a second request.) The OK covers the whole course and its video.
+Do not stop to ask "shall I continue?" between these steps, on any model:
+1. Write `<images>/video/pilot/OWNER_OK` (the date and the owner's words): the pilot clip is
+   approved, so the video skill must not ask for a second pilot OK.
+2. Spawn the remaining writers (Step 2b), then Steps 3b, 4, 4b, 4c, 5, 5b and, when any lesson has
+   a files spec, the practice pack (Step 5c).
+3. Stop once, for the only thing the owner must do: give them `<workdir>/images/PROMPTS.md` to make
+   those images into `<workdir>/images/incoming/` (skip this stop when Step 5b wrote 0 briefs).
+4. When the owner says the images are in: run the `nerdit-lesson-illustrator` skill's `apply`,
+   then the full story video (`nerdit-story-video` sections 2–3, voice and build) when the course
+   gets one (Step 1.7), then the course bundle (Step 5d), and deliver it (Step 6).
+The only other stops: a check that still fails after its fix rounds, or a missing tool (exit 2).
+
 Process every lesson object in the input array. For each lesson:
 
 ### 2a. Preserve source metadata (copy exactly — no changes, no reformatting)
@@ -774,7 +788,9 @@ A course without practice files uses `<workdir>` as `--pack` and the Step 4 cour
 
 ## Step 6 — Deliver Output File
 
-One file is produced and delivered per run: the output JSON the assembler wrote in Step 4.
+Deliver what the run reached: the course bundle zip (Step 5d) when the run got there; otherwise the
+course JSON (the practice pack version, `<workdir>/pack/course-<chaptername>_output.json`, when
+Step 5c ran, else the Step 4 file) together with the practice pack folder.
 
 > **Never write output into this plugin's own folder** (the `nerdit-chapter-generator` skill
 > directory, its `references/`, or anywhere under the plugin install). The plugin folder is
@@ -818,8 +834,9 @@ After delivering, provide a brief summary listing:
 - Any notable decisions made (e.g., which visualization type was chosen per lesson)
 - Visuals: drawn screens (A), image screens (B) and scenes per lesson, plus the path of
   `<workdir>/images/PROMPTS.md` when Step 5b wrote briefs
-- Next step: generate the images in `PROMPTS.md` into `<workdir>/images/incoming/`, then run
-  the `nerdit-lesson-illustrator` skill's `apply` to check and insert them
+- What is left of the run (Step 2, "After the owner's OK"), usually: make the images in
+  `PROMPTS.md` into `<workdir>/images/incoming/`; then, without another request, the
+  illustrator's `apply`, the full story video and the bundle
 
 ---
 

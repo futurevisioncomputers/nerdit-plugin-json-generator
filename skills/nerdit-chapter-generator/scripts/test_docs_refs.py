@@ -172,3 +172,18 @@ def test_picture_docs_match_the_code():
     assert "always pass `--new-course` for a new course" in skill
     writer = (ROOT / "agents" / "nerdit-lesson-writer.md").read_text(encoding="utf-8")
     assert "figures.md §19" in writer and "§20" in writer
+
+
+def test_the_pilot_ok_runs_the_course_to_the_end():
+    # Owner 2026-12-01: after the pilot OK, a run (on any model) stopped at the course JSON and
+    # never made the practice pack, the video or the bundle until asked again.
+    skill = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+    after = re.search(r"\*\*After the owner's OK: run to the end\.\*\*(.*?)\n\n(?=\S)", skill, re.S)
+    assert after, "the pilot paragraph must say what happens after the OK"
+    steps = after.group(1)
+    for must in ("video/pilot/OWNER_OK", "Step 5c", "PROMPTS.md", "nerdit-lesson-illustrator", "apply",
+                 "nerdit-story-video", "Step 5d", "Do not stop to ask"):
+        assert must in steps, must
+    assert "One file is produced and delivered per run" not in skill
+    deliver = skill[skill.index("## Step 6"):skill.index("## Multi-Lesson Handling")]
+    assert "bundle" in deliver and "practice pack" in deliver
