@@ -232,3 +232,16 @@ def test_video_only_is_a_known_mode_that_keeps_every_file(tmp_path):
     assert check(before, after, "x", {"video-only"}) == []
     _files(after, quiz='{"lessonQuestions": [1], "assessmentQuestions": []}')
     assert check(before, after, "x", {"video-only"})
+
+
+def test_no_mode_may_add_or_change_a_picture():
+    from render_pictures import render_lesson
+    from test_pictures import ROLES, ROLES_TEXT, block
+    text = f"<p>{ROLES_TEXT}</p>"
+    before = BASE.replace("<p>Spaces hide inside text.</p>", "<p>Spaces hide inside text.</p>" + text)
+    after, problems = render_lesson(before.replace(text, text + block(ROLES)))
+    assert problems == []
+    for modes in ({"figures"}, {"concise"}, {"figures", "concise", "trim"}):
+        found = compare(p(before), p(after), modes)
+        assert any("pictures are for new courses only" in x for x in found), modes
+    assert compare(p(after), p(after), {"figures"}) == []

@@ -265,3 +265,8 @@ def test_v10_ignores_dataset_blocks():
 
 def test_screen_is_a_known_visual():
     assert not any("needs data-visual" in f for f in run(fig("screen")).failures)
+
+
+def test_v11_accepts_the_picture_visuals():
+    for kind in ("icon-row", "ranges"):
+        assert not any("needs data-visual" in f for f in run(fig(kind)).failures), kind

@@ -295,3 +295,18 @@ def test_gate_counts_setup_shown_in_an_earlier_lesson_on_disk(tmp_path):
                    encoding="utf-8")
     fails, _ = gate(inp, d, "c-01", new_course=True)
     assert not any("pip install" in f for f in fails)
+
+
+def test_gate_checks_pictures_for_new_courses_only(tmp_path):
+    from render_pictures import render_lesson
+    from test_pictures import ROLES, ROLES_TEXT, block
+    with_picture = LESSON.replace("<p>You count rows with one query.</p>",
+                                  f"<p>You count rows with one query.</p><p>{ROLES_TEXT}</p>{block(ROLES)}")
+    drawn, problems = render_lesson(with_picture)
+    assert problems == []
+    inp, d = setup(tmp_path, drawn)
+    fails, _ = gate(inp, d, "c-01", new_course=True)
+    assert fails == []
+    fails, _ = gate(inp, d, "c-01")
+    assert ("picture: excel-roles: pictures are for new courses only (owner 2026-12-01); "
+            "pass --new-course for a new course") in fails

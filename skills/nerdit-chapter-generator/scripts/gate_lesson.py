@@ -10,7 +10,7 @@ lesson has an `outline`) -> check_world (with --world; without one, its SVG
 number check) -> check_sql_outputs -> check_python_outputs (only
 when the lesson has Python, every answer included; a missing engine fails it) -> deprecated code
 (check_modern_code) -> prose names only code the page has (check_code_prose) -> computable quiz
-answers (check_quiz) -> practice file names (files spec) -> SVG checks -> check_screens ->
+answers (check_quiz) -> practice file names (files spec) -> SVG checks -> check_screens -> check_pictures ->
 check_prose -> check_refresh (only with --before-dir). Offline examples and the practice pack
 need a venv; they are course-level steps (SKILL.md Step 4c and 5c). Replaces the course-specific rollout/gate.py.
 Exit 0 = pass, 1 = a check failed, 2 = a file or the lesson id is missing. Stdlib only.
@@ -39,6 +39,7 @@ from check_python_outputs import check_lesson as check_python, has_python  # noq
 from pyodide_engine import EngineError, engine_available  # noqa: E402
 from check_refresh import check as check_refresh  # noqa: E402
 from check_screens import check_lesson as check_screens  # noqa: E402
+from check_pictures import check_lesson as check_pictures  # noqa: E402
 from check_sql_outputs import check_lesson as check_sql  # noqa: E402
 from check_world import check_lesson as check_world, svg_label_failures  # noqa: E402
 from check_offline_outputs import is_capstone  # noqa: E402
@@ -175,6 +176,9 @@ def gate(input_path: Path, lesson_dir: Path, lid: str, contract: str = "v11",
     s_fails, s_warns = check_screens(html)
     fails += [f"screen: {f}" for f in s_fails]
     warns += [f"screen: {w}" for w in s_warns]
+    p_fails, p_warns = check_pictures(html, new_course)
+    fails += [f"picture: {f}" for f in p_fails]
+    warns += [f"picture: {w}" for w in p_warns]
 
     patterns = banned_patterns()
     v_fails, v_warns = check_voice(html, patterns)
