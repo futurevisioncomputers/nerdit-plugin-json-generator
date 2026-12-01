@@ -1,8 +1,9 @@
 ---
 name: nerdit-article-studio
 description: >
-  Writes the week's sourced NerdIT blog article for Article Studio (nerdit.in/blog): a salary and skills guide or a
-  career roadmap for one NerdIT course, for the next free Claude slot in the admin's schedule. Codex CLI drafts it,
+  Writes the next sourced NerdIT blog article for Article Studio (nerdit.in/blog): a how-to guide, beginner explainer,
+  course spotlight, salary and skills guide or career roadmap for one NerdIT course, for the next free slot in the
+  admin's schedule. Also runs every night on GitHub (nerdit-cloud-poster, Article writer). Codex CLI drafts it,
   Claude (Sonnet) fixes or rewrites it when Codex fails, a checker gates it, and the result is a pack the owner imports
   in the admin (Articles -> Schedule -> Import article pack); the server then draws its pictures and cover in the
   slot's look. Use when the owner says "make an article", "write this week's article", "article studio" or
@@ -23,15 +24,18 @@ into `~/.nerdit-social/article-studio/new/` first, then rename that folder once 
 ## Steps
 
 1. **Brief.** `python scripts/fetch_brief.py --out <work>` writes `<work>/brief.json`: the slot (date, look), the
-   topic (course and kind), the course's lessons and page URL, the owner's facts list and the keyword.
+   topic (course and kind), the course's lessons and page URL and the keyword. Kinds: how-to guide, beginner
+   explainer, course spotlight (taught from the course; outside numbers only from research quotes), salary and skills
+   guide, career roadmap.
    - When the owner names a course or a kind ("make a career roadmap for SQL"), add `--course <id or slug>` and / or
-     `--kind "career roadmap"` (or `"salary and skills guide"`). If the server says it is not allowed (already
+     `--kind "career roadmap"` (or any of the five kinds). If the server says it is not allowed (already
      written, within 14 days of another article, not a live course), tell the owner the reason and stop.
-   - `No Claude article this week: ...` means nothing to write: tell the owner the reason and stop.
+   - `No Claude article this week: ...` (exit 2) means nothing to write: tell the owner the reason and stop.
    - `NERDIT_MCP_TOKEN is not set` or `MCP 401`: the nerdit MCP token is missing or wrong (it is read from the
      environment or the `nerdit` server in `~/.claude.json`). Tell the owner; never ask for the token in chat.
 2. **Research.** Search the web for the kind and the course's skills in India (salary pages, job boards, official
-   reports). Save 3-8 sources as `<work>/research.json`: `[{"url": "...", "quote": "..."}]`, each quote copied
+   reports). A course kind (how-to guide, beginner explainer, course spotlight) that uses no outside numbers may save
+   `[]`. Otherwise save 3-8 sources as `<work>/research.json`: `[{"url": "...", "quote": "..."}]`, each quote copied
    **exactly** from the page and holding the fact it backs. Salary figures need 2 or more independent sources.
    Prefer pages from the last 2 years. Never write a quote you did not read on the page.
 3. **Codex draft.** `python scripts/codex_write.py --brief <work>/brief.json --research <work>/research.json --out <work>/article.json`
@@ -50,5 +54,23 @@ into `~/.nerdit-social/article-studio/new/` first, then rename that folder once 
    the slot, the look, who wrote it (Codex or Sonnet) and the sources used.
 
 Nothing here publishes: the schedule's Auto-publish switch and the owner decide when it goes live.
+
+## Cloud run (GitHub)
+
+The private repo `nerdit-cloud-poster` runs these steps every night at 00:30 IST (`.github/workflows/article-writer.yml`),
+each step with only its own secret; a Claude step never has the MCP token, the writer key or the Codex login:
+
+1. `fetch_brief.py --out work --scheduled` (NERDIT_MCP_TOKEN). exit 2: nothing to write, report `nothing` and stop.
+   exit 3: Auto-write is off, stop without a report.
+2. Claude (Sonnet) does step 2 only: it reads `work/brief.json` and `references/article-rules.md`, researches, and
+   writes `work/research.json` (verbatim quotes, `[]` allowed for a course kind). No other files.
+3. `codex_write.py`, `article_check.py`, one `--problems` retry (CODEX_AUTH_KEY decrypts the ChatGPT login just for this
+   step). `codex_write.py` exit 5 means the Codex sign-in expired: Claude writes instead and the report says so.
+4. Only when Codex failed or the second check still fails, Claude (Sonnet) does the Sonnet part of step 4: it writes or
+   fixes `work/article.json` and runs `article_check.py` until it prints `OK`, at most 3 rounds.
+5. `make_pack.py`, then `import_pack.py --pack work/pack/article.json` (NERDIT_WRITER_KEY): the server places, draws
+   and checks it, Ready or Held.
+6. `writer_report.py` (NERDIT_WRITER_KEY) always: wrote, nothing or failed, the Codex state and who wrote it. The admin's
+   Cloud writer line and the 20:00 email show it.
 
 Tests: `cd skills/nerdit-article-studio/scripts && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q`

@@ -23,3 +23,14 @@ def test_rules_carry_the_picture_schema_and_the_number_rule():
 
 def test_the_plugin_description_names_the_skill():
     assert "nerdit-article-studio" in json.loads(PLUGIN.read_text(encoding="utf-8"))["description"]
+
+
+def test_cloud_run_section_and_no_facts_list_in_the_steps():
+    full = SKILL.read_text(encoding="utf-8")
+    assert "## Cloud run (GitHub)" in full
+    cloud = full.split("## Cloud run (GitHub)", 1)[1]
+    for s in ["--scheduled", "exit 2", "exit 3", "exit 5", "import_pack.py", "writer_report.py", "research.json"]:
+        assert s in cloud
+    assert "facts list" not in full.split("## Steps", 1)[1].split("## Cloud run (GitHub)", 1)[0]
+    for kind in ["how-to guide", "beginner explainer", "course spotlight", "salary and skills guide", "career roadmap"]:
+        assert kind in full
