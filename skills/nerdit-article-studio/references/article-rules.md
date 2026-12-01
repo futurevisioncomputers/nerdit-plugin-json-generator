@@ -6,8 +6,14 @@ writing or fixing a draft.
 ## Who and what
 
 - Readers: Indian students and early-career professionals. Plain, friendly, practical English.
-- The article is the brief's kind (`topic.kind`) built on the brief's course: a **salary and skills guide** (pay by
-  role, the skills that raise it, how to get there) or a **career roadmap** (stages, skills per stage, first job).
+- The article is the brief's kind (`topic.kind`) built on the brief's course:
+  - **how-to guide**: one practical task from the course, step by step;
+  - **beginner explainer**: what the course's main idea is and why it matters, for someone new;
+  - **course spotlight**: what the course teaches, lesson by lesson, and who it is for;
+  - **salary and skills guide**: pay by role, the skills that raise it, how to get there;
+  - **career roadmap**: stages, skills per stage, first job.
+  The three course kinds need no outside numbers: teach from the course and leave numbers out unless a research
+  quote holds them.
 - Teach from the course's lessons and outcomes. Never invent course features, student results, placement numbers
   or salaries.
 - NerdIT courses are free; verified certificates are optional and paid.
@@ -27,8 +33,8 @@ writing or fixing a draft.
 ## Numbers
 
 - Every salary, money (₹, Rs, INR, lakh, crore, LPA), percentage, year and count of people, jobs or companies must
-  be copied from a research quote (`research.json`) or from the brief's `facts` list. The number must appear in that
-  quote with the same unit: "₹4–9 lakh" needs a quote holding "₹4 lakh ... ₹9 lakh" or "4 to 9 lakh".
+  be copied from a research quote (`research.json`) or from the course's own text in the brief (its description,
+  outcomes, lessons, duration). The number must appear in that quote with the same unit: "₹4–9 lakh" needs a quote holding "₹4 lakh ... ₹9 lakh" or "4 to 9 lakh".
 - Any money or percentage figure needs a `## Sources` section at the end with 2 or more outside links (the research
   URLs).
 - When no quote holds a number, leave the number out. Never round, convert or combine numbers.
@@ -44,6 +50,10 @@ in the slot's look:
 - compare: `{"type":"compare","title","left":{"name","points":[...]},"right":{"name","points":[...]}}`
 - icons: `{"type":"icons","title","items":[{"icon","label"}]}` with icon one of table, chart, bolt, check, book, code,
   briefcase, clock, target, filter
+
+By kind: a **salary and skills guide** needs at least one `bars` or `ranges` chart of its sourced pay figures (the
+numbers as the text says them, with their unit, such as "4.5 LPA"); a **career roadmap** needs a `steps` picture
+of its stages. Other kinds: any 2 or 3 types that fit.
 
 Every picture also has `anchor` (one whole paragraph line of the markdown, copied exactly: the picture goes after
 it), `alt` (one sentence) and `caption` (one short line).

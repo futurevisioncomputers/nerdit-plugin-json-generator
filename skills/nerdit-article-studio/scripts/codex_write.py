@@ -8,6 +8,8 @@ Runs `codex exec --sandbox read-only --skip-git-repo-check -` in a new, empty te
 draft instead of starting again.
 
 Errors, exit 1, nothing written: `codex not found`, `codex exit <n>`, `codex timed out`, `no JSON in codex answer`.
+Exit 5, nothing written: `codex sign-in expired` (the ChatGPT login needs `codex login` again; the GitHub writer then
+lets Claude write and reports it).
 Timeout 600 s; CODEX_TIMEOUT_S overrides it (tests).
 """
 import argparse
@@ -36,6 +38,14 @@ CODEX_OWN = {"OPENAI_API_KEY", "CODEX_API_KEY"}
 
 class CodexError(Exception):
     pass
+
+
+class CodexAuthError(CodexError):
+    pass
+
+
+# What Codex prints when its ChatGPT sign-in is missing, expired or its refresh token was rotated away.
+AUTH_FAIL = re.compile(r"\b401\b|unauthori[sz]ed|not (signed|logged) in|log ?in again|refresh token|codex login", re.I)
 
 
 def codex_env() -> dict:
@@ -110,6 +120,8 @@ def run_codex(prompt: str, timeout: float) -> str:
                 pass
             raise CodexError(f"codex timed out after {timeout:g} s") from None
         if p.returncode != 0:
+            if AUTH_FAIL.search(f"{stderr}\n{stdout}"):
+                raise CodexAuthError("codex sign-in expired")
             tail = (stderr or "").strip().splitlines()[-1:] or [""]
             raise CodexError(f"codex exit {p.returncode}: {tail[0][:200]}")
         answer = last.read_text(encoding="utf-8", errors="replace") if last.exists() and last.stat().st_size else ""
@@ -137,6 +149,9 @@ def main(argv: list[str]) -> int:
     timeout = float(os.environ.get("CODEX_TIMEOUT_S") or TIMEOUT_S)
     try:
         draft = last_json(run_codex(build_prompt(brief, research, previous, problems), timeout))
+    except CodexAuthError as e:
+        say(f"codex_write: {e}")
+        return 5
     except CodexError as e:
         say(f"codex_write: {e}")
         return 1

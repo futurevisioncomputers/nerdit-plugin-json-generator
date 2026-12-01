@@ -1,6 +1,6 @@
-"""Fetches the Claude writer's brief from the nerdit MCP server (read-only tool `article_brief`) into <out>/brief.json.
+"""Fetches the writer's brief from the nerdit MCP server (read-only tool `article_brief`) into <out>/brief.json.
 
-  python fetch_brief.py --out <dir> [--course <id or slug>] [--kind "career roadmap"]
+  python fetch_brief.py --out <dir> [--course <id or slug>] [--kind "career roadmap"] [--scheduled]
 
 --course / --kind: the owner's choice ("make a career roadmap for SQL"); the server holds it to the same rules and
 answers with the reason when it is not allowed.
@@ -9,8 +9,9 @@ URL: NERDIT_MCP_URL, else the `nerdit` server in ~/.claude.json, else the produc
 Token: NERDIT_MCP_TOKEN, else that server's X-Nerdit-Token header in ~/.claude.json. It is sent as the
 X-Nerdit-Token header (not Authorization) and never printed.
 
-Errors, exit 1: `NERDIT_MCP_TOKEN is not set`, `MCP <status>: <message>`, `MCP error: <message>`,
-`No Claude article this week: <reason>`.
+Exit 0: brief written. Exit 2: `No Claude article this week: <reason>` (nothing to write). Exit 3, only with
+--scheduled (the nightly GitHub writer): `Auto-write is off` (the brief's autoWrite is not true; nothing written).
+Errors, exit 1: `NERDIT_MCP_TOKEN is not set`, `MCP <status>: <message>`, `MCP error: <message>`.
 """
 import argparse
 import json
@@ -29,6 +30,10 @@ TOKEN_HEADER = "X-Nerdit-Token"
 
 class BriefError(Exception):
     pass
+
+
+class NothingToWrite(BriefError):
+    """The server says there is nothing to write (no free slot, no topic left)."""
 
 
 def _claude_json_server() -> dict:
@@ -98,7 +103,7 @@ def fetch(url: str, token: str, arguments: dict | None = None) -> dict:
     except ValueError:
         raise BriefError("MCP error: article_brief did not return JSON (is the server at version 1.5.0?)") from None
     if "none" in brief:
-        raise BriefError(f"No Claude article this week: {brief['none']}")
+        raise NothingToWrite(f"No Claude article this week: {brief['none']}")
     return brief
 
 
@@ -106,14 +111,21 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True, help="work folder; brief.json goes here")
     ap.add_argument("--course", help="course id or slug the owner named")
-    ap.add_argument("--kind", choices=["salary and skills guide", "career roadmap"], help="kind the owner named")
+    ap.add_argument("--kind", choices=["how-to guide", "beginner explainer", "course spotlight", "salary and skills guide", "career roadmap"], help="kind the owner named")
+    ap.add_argument("--scheduled", action="store_true", help="nightly GitHub writer: stop (exit 3) unless Auto-write is on")
     a = ap.parse_args(argv)
     wanted = {k: v for k, v in (("course", a.course), ("kind", a.kind)) if v}
     try:
         brief = fetch(*endpoint(), wanted)
+    except NothingToWrite as e:
+        say(f"fetch_brief: {e}")
+        return 2
     except BriefError as e:
         say(f"fetch_brief: {e}")
         return 1
+    if a.scheduled and brief.get("autoWrite") is not True:
+        say("fetch_brief: Auto-write is off (turn it on in the admin: Articles -> Schedule)")
+        return 3
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")

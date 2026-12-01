@@ -390,6 +390,13 @@ def problems(article: dict, brief: dict, research: list | None = None) -> list[s
         out.append(f"pictures: {len(pictures)} pictures (needs {PICTURES[0]} or {PICTURES[1]})")
     for i, p in enumerate(pictures, 1):
         out += [f"picture {i}: {e}" for e in picture_problems(p, markdown)]
+    # Charts by kind (cloud writer design 2026-12-01 §6.6): pay needs a chart, a roadmap needs its steps.
+    kinds_drawn = {p.get("type") for p in pictures if isinstance(p, dict)}
+    kind = (brief.get("topic") or {}).get("kind")
+    if kind == "salary and skills guide" and not kinds_drawn & {"bars", "ranges"}:
+        out.append("pictures: a salary and skills guide needs a bars or ranges chart")
+    if kind == "career roadmap" and "steps" not in kinds_drawn:
+        out.append("pictures: a career roadmap needs a steps picture")
 
     # Fact numbers: title, description, body and picture alt / caption (the server checks the text with pictures in).
     extra = [str(p.get(k) or "") for p in pictures if isinstance(p, dict) for k in ("alt", "caption")]

@@ -72,12 +72,12 @@ def test_a_wrong_token_gives_the_server_message_not_a_traceback(tmp_path, monkey
     assert "MCP 401: unauthorized" in capsys.readouterr().out
 
 
-def test_nothing_to_write_this_week(tmp_path, monkeypatch, capsys):
+def test_nothing_to_write_this_week_exits_2(tmp_path, monkeypatch, capsys):
     url, _, srv = serve(200, tool_reply({"none": "No free Claude slot in the next 2 weeks."}))
     monkeypatch.setenv("NERDIT_MCP_URL", url)
     monkeypatch.setenv("NERDIT_MCP_TOKEN", "t0k")
     try:
-        assert main(["--out", str(tmp_path)]) == 1
+        assert main(["--out", str(tmp_path), "--scheduled"]) == 2
     finally:
         srv.shutdown()
     assert "No Claude article this week: No free Claude slot in the next 2 weeks." in capsys.readouterr().out
@@ -115,3 +115,40 @@ def test_a_named_course_and_kind_are_sent_to_the_tool(tmp_path, monkeypatch):
         srv.shutdown()
     assert seen["body"]["params"]["arguments"] == {"course": "sql-basics", "kind": "career roadmap"}
 
+# ---------- cloud writer (design 2026-12-01 §6.1, §6.3): scheduled exits, all five kinds ----------
+def _run(tmp_path, monkeypatch, value, argv):
+    url, seen, srv = serve(200, tool_reply(value))
+    monkeypatch.setenv("NERDIT_MCP_URL", url)
+    monkeypatch.setenv("NERDIT_MCP_TOKEN", "t0k")
+    try:
+        return main(["--out", str(tmp_path), *argv]), seen
+    finally:
+        srv.shutdown()
+
+
+def test_scheduled_stops_when_auto_write_is_off(tmp_path, monkeypatch, capsys):
+    code, _ = _run(tmp_path, monkeypatch, {**BRIEF, "autoWrite": False}, ["--scheduled"])
+    assert code == 3
+    assert "Auto-write is off" in capsys.readouterr().out
+    assert not (tmp_path / "brief.json").exists()
+
+
+def test_scheduled_treats_a_brief_without_auto_write_as_off(tmp_path, monkeypatch):
+    old = {k: v for k, v in BRIEF.items() if k != "autoWrite"}
+    assert _run(tmp_path, monkeypatch, old, ["--scheduled"])[0] == 3
+
+
+def test_scheduled_writes_the_brief_when_auto_write_is_on(tmp_path, monkeypatch):
+    assert _run(tmp_path, monkeypatch, BRIEF, ["--scheduled"])[0] == 0
+    assert (tmp_path / "brief.json").exists()
+
+
+def test_a_manual_run_ignores_auto_write(tmp_path, monkeypatch):
+    assert _run(tmp_path, monkeypatch, {**BRIEF, "autoWrite": False}, [])[0] == 0
+    assert (tmp_path / "brief.json").exists()
+
+
+def test_kind_accepts_the_course_kinds(tmp_path, monkeypatch):
+    code, seen = _run(tmp_path, monkeypatch, BRIEF, ["--kind", "how-to guide"])
+    assert code == 0
+    assert seen["body"]["params"]["arguments"] == {"kind": "how-to guide"}

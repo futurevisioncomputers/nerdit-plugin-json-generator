@@ -56,7 +56,7 @@ def test_a_json_answer_becomes_article_json(tmp_path, monkeypatch, inputs, capsy
 
 
 def test_codex_exit_code_is_reported_and_nothing_written(tmp_path, monkeypatch, inputs, capsys):
-    fake_codex(tmp_path, monkeypatch, "print('not signed in', file=sys.stderr)\nsys.exit(3)\n")
+    fake_codex(tmp_path, monkeypatch, "print('model overloaded, try later', file=sys.stderr)\nsys.exit(3)\n")
     assert main(inputs) == 1
     assert "codex exit 3" in capsys.readouterr().out
     assert not (tmp_path / "article.json").exists()
@@ -124,3 +124,11 @@ def test_codex_does_not_inherit_tokens_or_keys(tmp_path, monkeypatch, inputs):
     assert not {"NERDIT_MCP_TOKEN", "SOME_SERVICE_API_KEY", "GITHUB_TOKEN"} & set(env)
     assert "OPENAI_API_KEY" in env and "PATH" in {e.upper() for e in env}
 
+# ---------- cloud writer (design 2026-12-01 §6.4): an expired ChatGPT sign-in exits 5 ----------
+@pytest.mark.parametrize("err", ["Error: 401 Unauthorized. Please log in again.", "You are not signed in. Run codex login.",
+                                 "token refresh failed: refresh token was already used"])
+def test_a_sign_in_failure_exits_5_and_writes_nothing(tmp_path, monkeypatch, inputs, capsys, err):
+    fake_codex(tmp_path, monkeypatch, f"print({err!r}, file=sys.stderr)\nsys.exit(1)\n")
+    assert main(inputs) == 5
+    assert "codex sign-in expired" in capsys.readouterr().out
+    assert not (tmp_path / "article.json").exists()

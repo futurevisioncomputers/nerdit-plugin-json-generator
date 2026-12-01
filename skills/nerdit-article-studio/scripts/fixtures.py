@@ -13,14 +13,15 @@ BRIEF = {
         "lessonTitles": ["Power Query basics", "PivotTables in practice", "Automation with VBA"],
         "url": COURSE_URL,
     },
-    "facts": ["Excel / reporting analyst: ₹3–6 lakh per year"],
     "keyword": "Advanced Microsoft Excel",
-    "kinds": ["salary and skills guide", "career roadmap"],
+    "kinds": ["how-to guide", "beginner explainer", "course spotlight", "salary and skills guide", "career roadmap"],
+    "autoWrite": True,
 }
 
 RESEARCH = [
     {"url": "https://www.naukri.com/data-analyst-jobs", "quote": "Data analyst salaries range from ₹4 lakh to ₹9 lakh per year."},
     {"url": "https://www.ambitionbox.com/mis-executive-salary", "quote": "MIS executives earn ₹3.5 lakh a year on average."},
+    {"url": "https://www.indeed.com/career/mis-executive/salaries", "quote": "MIS executive roles pay ₹3–6 lakh in most cities."},
 ]
 
 FILLER = ("Practice on a real sheet each evening and write down what changed. "

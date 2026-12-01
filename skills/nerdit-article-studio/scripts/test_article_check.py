@@ -64,9 +64,10 @@ def test_a_salary_figure_not_in_any_quote_fails_and_names_it():
     assert any(p.startswith("fact") and "7 lakh" in p for p in found)
 
 
-def test_the_owner_facts_list_backs_a_figure():
-    md = article()["markdown"] + "\n\nReporting analysts start at ₹3–6 lakh per year."
-    assert problems(article(markdown=md), BRIEF, RESEARCH) == []
+def test_an_older_brief_with_a_facts_list_still_backs_a_figure():
+    md = article()["markdown"] + "\n\nReporting analysts start at ₹2–5 lakh per year."
+    assert any(p.startswith("fact") for p in problems(article(markdown=md), BRIEF, RESEARCH))
+    assert problems(article(markdown=md), brief(facts=["Reporting analyst: ₹2–5 lakh per year"]), RESEARCH) == []
 
 
 def test_money_figures_need_a_sources_section_with_two_outside_links():
@@ -156,3 +157,34 @@ def test_a_draft_holding_the_mcp_token_is_refused_without_printing_it(monkeypatc
     assert any(p.startswith("secret") for p in found)
     assert not any("sekret-token-123" in p for p in found)
 
+# ---------- cloud writer (design 2026-12-01 §6.6): charts by kind, course kinds without research ----------
+from fixtures import PAY_ANCHOR, SKILL_ANCHOR  # noqa: E402
+
+STEPS = {"type": "steps", "title": "Skills to learn", "anchor": SKILL_ANCHOR, "steps": ["Power Query", "PivotTables", "VBA"],
+         "alt": "Three skills in order", "caption": "Learn them in this order."}
+ICONS = {"type": "icons", "title": "Pay by role", "anchor": PAY_ANCHOR,
+         "items": [{"icon": "table", "label": "Data analyst"}, {"icon": "chart", "label": "MIS executive"}],
+         "alt": "Two Excel roles", "caption": "Two roles that hire for these skills."}
+RANGES = article()["pictures"][0]
+HOWTO = {"courseId": "c1", "kind": "how-to guide", "category": "How-to"}
+ROADMAP = {"courseId": "c1", "kind": "career roadmap", "category": "Roadmap"}
+
+
+def test_a_salary_guide_needs_a_bars_or_ranges_chart():
+    found = problems(article(pictures=[STEPS, ICONS]), BRIEF, RESEARCH)
+    assert "pictures: a salary and skills guide needs a bars or ranges chart" in found
+    assert problems(article(), BRIEF, RESEARCH) == []
+
+
+def test_a_career_roadmap_needs_a_steps_picture():
+    found = problems(article(pictures=[RANGES, ICONS]), brief(topic=ROADMAP), RESEARCH)
+    assert "pictures: a career roadmap needs a steps picture" in found
+    assert not any("career roadmap needs" in p for p in problems(article(pictures=[RANGES, STEPS]), brief(topic=ROADMAP), RESEARCH))
+
+
+def test_a_course_kind_with_no_research_and_no_outside_numbers_passes():
+    md = article()["markdown"].replace(PAY_ANCHOR, "Data analysts and MIS executives both use these skills every day.")
+    md = md.replace("MIS executives earn ₹3.5 lakh a year on average when they start.", "MIS executives build the weekly reports.")
+    icons = {**ICONS, "title": "Skills to learn", "anchor": "Data analysts and MIS executives both use these skills every day.",
+             "items": [{"icon": "table", "label": "Data analysts"}, {"icon": "chart", "label": "MIS executives"}]}
+    assert problems(article(markdown=md, pictures=[STEPS, icons]), brief(topic=HOWTO), []) == []
