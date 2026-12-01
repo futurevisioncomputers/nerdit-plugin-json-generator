@@ -105,6 +105,10 @@ def test_ranges_draw_only_spec_numbers():
 def test_spot_bar_has_class_and_no_inline_orange():
     svg = render_svg(TIMES)
     assert svg.count('class="nerdit-spot"') == 1 and "var(--orange)" not in svg
+    # The spot style (light fill, blue edge) would hollow out a bar, so it marks the row's track:
+    # the whole row is highlighted and the bar stays solid navy.
+    spot = re.search(r'<rect class="nerdit-spot"[^>]*>', svg).group(0)
+    assert 'width="380"' in spot
 
 
 def test_special_characters_are_escaped():

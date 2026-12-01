@@ -112,12 +112,14 @@ def _ranges(spec: dict) -> tuple[list[str], float]:
     for item in items:
         parts.append(_text(PAD, y + 14, item["label"], LABEL, "var(--tx)", True))
         parts.append(_text(W - PAD, y + 14, _values(item), 13, "var(--tx-m)", anchor="end"))
-        parts.append(f'<rect x="{PAD}" y="{y + 22:g}" width="{INNER}" height="{BAR}" rx="7" '
+        # The spot style (light fill, blue edge) would hollow out a bar, so it marks the row's
+        # track: the whole row is highlighted and the bar stays solid.
+        spot = ' class="nerdit-spot"' if item.get("spot") is True else ""
+        parts.append(f'<rect{spot} x="{PAD}" y="{y + 22:g}" width="{INNER}" height="{BAR}" rx="7" '
                      f'fill="var(--bg-soft)" stroke="none"/>')
         x1 = PAD + INNER * item["low"] / top
         width = max(INNER * (item["high"] - item["low"]) / top, 4)
-        spot = ' class="nerdit-spot"' if item.get("spot") is True else ""
-        parts.append(f'<rect{spot} x="{x1:g}" y="{y + 22:g}" width="{width:g}" height="{BAR}" rx="7" '
+        parts.append(f'<rect x="{x1:g}" y="{y + 22:g}" width="{width:g}" height="{BAR}" rx="7" '
                      f'fill="var(--nb)" stroke="none"/>')
         y += ROW
     parts.append(f'<line x1="{PAD}" y1="{y + 4:g}" x2="{W - PAD}" y2="{y + 4:g}" stroke="var(--bd)"/>')
