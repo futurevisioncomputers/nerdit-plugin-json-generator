@@ -339,6 +339,9 @@ context — see below), `HTML_PATH = <workdir>/<id>.html`,
 
     python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/gate_lesson.py" --input <input.json> --dir <workdir> --id <id> [--world <world.json>] [--new-course] --run-dir <workdir>/gate-run --requirements <course requirements.txt> [--capstone <workdir>/capstone]
 
+The orchestrator must always pass `--new-course` for a new course: it turns on the new-course
+rules, and icon rows and range bars (figures.md §19–20) fail the gate without it.
+
 The writer runs it before returning and fixes what it prints, while the lesson is still in hand;
 `--run-dir` also runs the lesson's offline examples and practice answers in real Python (one
 venv per course, cached in `gate-run/venv`). Omit `--run-dir`/`--requirements` for a course with
@@ -442,6 +445,14 @@ Before assembling, draw every complex screen (type A) in the app's own colours:
 
     python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/render_screens.py" --dir <workdir>
 
+Then draw every icon row and range bar (figures.md §19–20, new courses only) in the course colours:
+
+    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/render_pictures.py" --dir <workdir>
+
+Same exit codes: 1 lists each problem (a label or number the lesson does not contain, an icon
+outside the list, a label too long for its card) and writes nothing. `scripts/check_pictures.py`
+is the same check, run by `gate_lesson.py`.
+
 Exit 1 lists each spec problem: a word the lesson does not contain, a view too wide for a phone,
 a formula the Excel engine cannot compute. Nothing is written until every lesson is clean. Fix
 it with the lesson's writer (it counts toward the regeneration budget), then run it again.
@@ -533,6 +544,10 @@ after Step 3b fails here until its screens are drawn again:
     python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/check_screens.py" --course <workdir>/course-<chaptername>_output.json
 
 Exit 1 lists each failure with its lesson id. Re-run Step 3b, then Step 4, and check again.
+
+For a new course, check its pictures the same way:
+
+    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/check_pictures.py" --course <workdir>/course-<chaptername>_output.json --new-course
 
 **This step exists to stop needless regeneration.** Roughly three quarters of the Step 5
 checklist is decidable by reading the JSON or walking the DOM — field literals, id formats,

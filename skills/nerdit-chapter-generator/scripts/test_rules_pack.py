@@ -146,3 +146,9 @@ def test_runner_none_packs_only_voice_and_unknown_runner_is_refused(tmp_path):
 def test_no_runner_flag_keeps_the_old_pack(tmp_path):
     text = rp.build(tmp_path, "code", False, core=CORE, figures=FIGURES).read_text(encoding="utf-8")
     assert "Included in full" not in text
+
+
+def test_the_real_figures_ship_the_picture_templates():
+    _, templates = rp.split_figures(rp.FIGURES.read_text(encoding="utf-8"))
+    names = [name for name, _ in templates]
+    assert "19-icon-row" in names and "20-range-bars" in names

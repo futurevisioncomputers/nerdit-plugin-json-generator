@@ -188,6 +188,9 @@ The rulebook is authoritative; these are the spine (violating any = rejected by 
 - **Sequencing:** the learner has seen only `PRIOR_TOPICS` plus this lesson — nothing
   else. No code anywhere (examples, syntax boxes, Try It, practice tasks, quiz options)
   may use a construct owned by an `UPCOMING_TOPICS` lesson. See the Sequencing section.
+- **Icon rows and range bars are specs too** (figures.md §19 and §20, new courses only). Where the
+  text names 3–6 things of one kind, or states low–high numbers to compare, write one
+  `nerdit-picture` spec right after that paragraph. Never draw them: `render_pictures.py` does.
 - **Screens and scenes are specs, not pictures** (figures.md §16–17, every course and preset).
   Wherever the lesson teaches a click-path in an app (Excel, Power BI, VS Code, a terminal,
   WordPress, an ads manager, a chat tool), write one `<script type="application/json"

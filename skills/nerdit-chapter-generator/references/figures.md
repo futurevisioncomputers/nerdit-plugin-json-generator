@@ -8,8 +8,9 @@ shape. Copy a template, swap the labels, ship it.
 in stroke weight, corner radius, font size and padding from one lesson to the next, so a
 course reads as eight different hands. It also drifts off the token palette the moment a
 hex feels convenient. Fifteen fixed shapes cover the concept structures a lesson actually
-has; picking one is a decision, drawing one is not. Templates 16 (app screens) and 17 (scenes)
-are specs, not SVG: the plugin draws or briefs them from the lesson's own words.
+has; picking one is a decision, drawing one is not. Templates 16 (app screens), 17 (scenes),
+19 (icon rows) and 20 (range bars) are specs, not SVG: the plugin draws or briefs them from the
+lesson's own words.
 
 ---
 
@@ -61,8 +62,8 @@ are specs, not SVG: the plugin draws or briefs them from the lesson's own words.
     labels again. When a figure covers it, drop the map. One exception: A screen may picture the
     worked example beside it (template 16), because it shows where to click and type.
 14. **Every figure names its visual.** `data-visual` on each `nerdit-figure`: `diagram`,
-    `value-table`, `decision-grid`, `time-window`, `unit-tiles`, `chart`, `course-map` or
-    `illustration`. `CORE.md` §7 decides which; v11 fails a figure without it.
+    `value-table`, `decision-grid`, `time-window`, `unit-tiles`, `chart`, `course-map`,
+    `illustration`, `screen`, `icon-row` or `ranges`. `CORE.md` §7 decides which; v11 fails a figure without it.
 15. **Spotlight one record.** The record the lesson follows carries `nerdit-spot` (a table row,
     a cell or an SVG shape) in every figure where it appears.
 
@@ -656,6 +657,84 @@ Set each part's start with `style="--d:2.5s"`. Pace: one step every 1–1.5 s, w
   <div class="nerdit-figure-caption">The model learns from the training pile only.</div>
 </div>
 ```
+
+---
+
+## 19 · Icon row — a few named things with no order
+
+**New courses only (owner, 2026-12-01).** The gate fails a picture spec when it runs without
+`--new-course`, and no refresh may add one.
+
+For: 3–6 named things of the same kind, in no order, that the section's text names: the job
+roles that use a skill, the tools a course uses, the file types a step produces. Not for: steps
+in an order (template 1, sequence), parts that add up to a total (template 13, unit tiles), or
+two options compared on fixed criteria (template 3, comparison).
+
+**You write a spec, never the picture. Never hand-draw it.** Write one JSON block right after the
+paragraph that names the things:
+
+```html
+<script type="application/json" class="nerdit-picture">
+{"id": "excel-roles", "type": "icons",
+ "alt": "Four jobs that use advanced Excel every day",
+ "caption": "Advanced Excel is the daily tool of these four roles.",
+ "items": [{"icon": "table", "label": "MIS executive"},
+           {"icon": "chart", "label": "Reporting analyst"},
+           {"icon": "briefcase", "label": "Business analyst"},
+           {"icon": "filter", "label": "Supply chain analyst"}]}
+</script>
+```
+
+`render_pictures.py` draws it in the course colours (3 items in one row, 4 as two by two, 5–6 in
+two columns) with each label under its icon, at most two lines.
+
+**Icons:** `table` `chart` `bolt` `check` `book` `code` `briefcase` `clock` `target` `filter` `database` `file` `user` `cloud` `terminal` `globe` `lock` `mail`
+
+No other icon. The icon only helps the eye; the label carries the meaning.
+
+**Limits:** 3–6 items; `id` a slug unique in the lesson; `alt` ≤ 90 characters (what the
+picture teaches); `caption` ≤ 140 characters (the lesson in one sentence); a label must fit two
+lines of its card (the renderer fails a longer one, or a single word wider than the card).
+
+**The sync rule (`check_pictures.py` fails the lesson otherwise):** every label appears in the
+lesson's visible text, matched without case but word for word ("Business analyst" does not match
+"Business analysts"). No title inside the drawing: the section heading and the caption say it.
+The drawing is regenerated, never edited: change the spec or the lesson, then run
+`render_pictures.py` again.
+
+---
+
+## 20 · Range bars — low-to-high numbers on one scale
+
+**New courses only (owner, 2026-12-01).** Same rule as template 19.
+
+For: 2–6 low–high pairs the section's text states, compared on one shared scale: salary bands,
+run times before and after a fix, price bands. Not for: single measured values (template 9,
+chart) or values that change row by row under a rule (template 11, value table).
+
+**You write a spec, never the picture. Never hand-draw it.**
+
+```html
+<script type="application/json" class="nerdit-picture">
+{"id": "query-times", "type": "ranges", "unit": "seconds",
+ "alt": "An index cuts the lookup time from seconds to under one",
+ "caption": "With the index, the same lookup takes under a second.",
+ "items": [{"label": "No index", "low": 4, "high": 9},
+           {"label": "With index", "low": 0.2, "high": 0.8, "spot": true}]}
+</script>
+```
+
+`render_pictures.py` draws one row per item: the label, its "low – high" numbers and a bar on a
+scale that starts at 0 and ends at the largest `high`, with the unit under it. The scale has no
+tick numbers. `"spot": true` marks the item the lesson follows (rule 15); at most one.
+
+**Limits:** 2–6 items; `low` and `high` are plain numbers (no quotes, no commas), 0 or more,
+`low` below `high`; `unit` ≤ 16 characters; a label ≤ 30 characters, and the label with its
+numbers must fit one line; `id`, `alt` and `caption` as in template 19.
+
+**The sync rule:** every label, the unit and every number appears in the lesson's visible text.
+Numbers match as whole numbers written the same way: write `4` in the spec when the text says
+"4" (4.0 also matches), and never `400000` when the text says "4,00,000".
 
 ---
 

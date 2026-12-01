@@ -765,6 +765,8 @@ reads its image slots from here.
 | Concept: case | events in time, a window | `time-window` (§14) | writer |
 | Concept: case | parts that add up to a total | `unit-tiles` (§13) | writer |
 | Concept: case | real measured numbers to compare | `chart` (§9, Chart.js) | writer |
+| Concept: meaning | 3–6 named things with no order (roles, tools, file types); new courses only | `icon-row` (figures.md §19) | writer spec; `render_pictures.py` |
+| Concept: case | low–high numbers the text states, on one scale; new courses only | `ranges` (figures.md §20) | writer spec; `render_pictures.py` |
 | Worked example | code → result | run line with a result table | writer |
 | Worked example | a click-path in an app | `screen` (figures.md §16) | writer spec; A drawn by `render_screens.py`, B by the illustrator |
 | Practice | — | Try It (predict, run or decide) | writer |
@@ -785,6 +787,8 @@ Nothing matches after honestly trying: **no visual**. Prose is the answer.
   example beside it: it shows where to click and type, which the text cannot.
 - 0–3 illustrations per lesson, only where the text has a scene or analogy.
 - Charts only for real measured numbers.
+- Icon rows and range bars only in new courses, and only where the text names the things or
+  states the numbers (figures.md §19–20).
 - Not the same `data-visual` in every section.
 - Icons in tables come from the closed list in figures.md, always with a legend.
 

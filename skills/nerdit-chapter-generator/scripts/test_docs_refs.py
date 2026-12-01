@@ -155,3 +155,20 @@ def test_every_skill_says_how_any_model_runs_it():
     for name in ("check_modern_code.py", "check_quiz.py", "check_offline_outputs.py", "practice_files.py",
                  "check_files.py"):
         assert f"scripts/{name}" in main
+
+
+def test_picture_docs_match_the_code():
+    from pictures import ICONS
+    refs = HERE.parent / "references"
+    figures = (refs / "figures.md").read_text(encoding="utf-8")
+    s19 = re.search(r"^## 19 · .*?(?=^## |\Z)", figures, re.S | re.M).group(0)
+    icon_line = next(line for line in s19.splitlines() if line.startswith("**Icons:**"))
+    assert set(re.findall(r"`([a-z]+)`", icon_line)) == set(ICONS)
+    assert "`icon-row`" in figures and "`ranges`" in figures  # rule 14's data-visual list
+    core = (refs / "CORE.md").read_text(encoding="utf-8")
+    assert "`icon-row` (figures.md §19)" in core and "`ranges` (figures.md §20)" in core
+    skill = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+    assert "scripts/render_pictures.py" in skill and "scripts/check_pictures.py" in skill
+    assert "always pass `--new-course` for a new course" in skill
+    writer = (ROOT / "agents" / "nerdit-lesson-writer.md").read_text(encoding="utf-8")
+    assert "figures.md §19" in writer and "§20" in writer

@@ -201,9 +201,10 @@ These override anything above that says otherwise.
 3. **New-course signal.** Reuse `gate_lesson.py --new-course`: every course started now is made
    after 2026-10-23, so a new course already passes it. SKILL.md Step 2b says plainly: always
    pass `--new-course` for a new course.
-4. **Refresh and reform runs.** Add `nerdit-picture` to `check_refresh.py`'s figures scope next to
-   `nerdit-screen` and `nerdit-scene`, so a refresh cannot add pictures to an old course. The gate
-   rule (no `--new-course`, no pictures) is the second guard.
+4. **Refresh and reform runs.** `check_refresh.py` keeps picture specs and their drawings in a part
+   of their own that no refresh mode may change (corrected while building: putting them in the
+   "figures" scope would have allowed them in a figures refresh). The gate rule (no
+   `--new-course`, no pictures) is the second guard.
 5. **Downstream.** The spec block stays in the published lesson, exactly like `nerdit-screen`
    (the apps render lesson HTML as is; a JSON script is inert). Pictures have no
    `nerdit-visual-read` list. The builder confirms that `verify_course.py`, the illustrator and

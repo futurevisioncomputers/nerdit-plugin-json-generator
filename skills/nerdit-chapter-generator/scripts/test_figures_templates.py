@@ -33,3 +33,10 @@ def test_v11_templates_pass_the_v11_figure_checks():
             bad = [f for f in rep.failures
                    if any(k in f for k in ("data-visual", "packs a table row", "viewBox", "hex", "caption", "aria"))]
             assert not bad, (n, bad)
+
+
+def test_picture_templates_are_specs_never_svg():
+    blocks = template_blocks()
+    for n in (19, 20):
+        assert blocks.get(n), f"template {n} missing"
+        assert all('class="nerdit-picture"' in b and "<svg" not in b for b in blocks[n]), n
