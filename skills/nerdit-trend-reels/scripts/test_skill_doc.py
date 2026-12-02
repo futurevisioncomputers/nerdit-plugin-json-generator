@@ -33,3 +33,35 @@ def test_scenes_come_only_from_spare_credits_and_the_scheduled_run_may_make_them
     assert "5b. **Scenes, only from spare credits" in skill and "runs.py credits <N> --scenes 2" in skill
     assert "Exit 1 → skip this step" in skill
     assert "'scenes.py'" in RUNNER.read_text(encoding="utf-8")
+
+
+def _runner_prompt():
+    return next(line for line in RUNNER.read_text(encoding="utf-8").splitlines() if line.strip().startswith("$fullPrompt"))
+
+
+def test_scheduled_prompt_keeps_each_bash_call_one_plain_script():
+    # 2 Dec 2026 run: "cd ... && S=...; python $S/runs.py credits 459; echo ... >> $R/run.log; python $S/collect.py"
+    # matched no allow rule, dontAsk denied it, and Sonnet stopped as if Bash were off. 27 and 30 Nov had the same
+    # denials and only got through because the model happened to retry with the plain command.
+    prompt = _runner_prompt()
+    assert "one script per Bash call" in prompt
+    assert "no cd" in prompt and "no variables" in prompt and "no echo or redirects" in prompt
+    assert "Write and Edit tools" in prompt
+
+
+def test_scheduled_prompt_says_a_denial_means_retry_plain_not_stop():
+    prompt = _runner_prompt()
+    assert "not that Bash is off" in prompt and "send it again as that one plain command" in prompt
+
+
+def test_runner_allowlist_has_no_write_rule():
+    # Claude Code ignores Write(path) in --allowedTools (only Edit(path) rules cover file writes) and warned about it
+    # at the top of every run log; the Edit rule is the one that lets the run write its files.
+    runner = RUNNER.read_text(encoding="utf-8")
+    assert "'Write(" not in runner and "'Edit(~/.nerdit-social/trend-reels/**)'" in runner
+
+
+def test_skill_writes_run_log_with_write_and_edit_and_keeps_bash_plain():
+    skill = " ".join(SKILL.read_text(encoding="utf-8").split())
+    assert "with the Write and Edit tools, never `echo >>` in Bash" in skill
+    assert "one script per Bash call" in skill and "send it again as the plain command" in skill
