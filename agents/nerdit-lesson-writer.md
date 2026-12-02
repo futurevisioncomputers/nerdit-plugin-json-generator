@@ -341,7 +341,8 @@ Rules:
   lesson's seed. `check_quiz.py` fails the quiz when the marked option is not the result, so
   write the options as Python prints them (`250`, not `250.0`), and name an error by its class
   (`IndexError`)
-- Vary what each of the 6 tests: mix conceptual, applied/troubleshooting, and comparative angles
+- Vary what each of the 6 tests: mix conceptual, applied/troubleshooting, and comparative angles. Tag each question with `cognitiveType` (`"recall"`, `"predict"`, `"debug"`, or `"scenario"`) and aim for at least 1 `"debug"` (spot-the-bug) and 1 `"scenario"` item across the 6
+- Add `distractorFeedback`: an array of 4 short one-sentence explanations matching `options[0..3]` — explaining why the correct option works and why each distractor fails (common misconception), so learners get immediate diagnostic feedback after submitting
 - **The checkpoint is not where the learning happens** — the Try It blocks are (CORE.md §6).
   The 6 questions confirm the lesson landed; they are not a substitute for one Try It per
   concept, and a lesson that leans on them instead has been written wrong.
@@ -387,7 +388,14 @@ every question id so one session/batch pair covers the whole file.
 {
   "lessonQuestions": [
     {
+      "cognitiveType": "predict",
       "correctOptionIndex": 0,
+      "distractorFeedback": [
+        "Correct: slicing with step 2 visits every second item starting at index 0.",
+        "This option assumes 1-based indexing; Python slices start at 0.",
+        "Negative steps reverse order, whereas this snippet steps forward.",
+        "Slicing never raises IndexError when the stop bound exceeds length."
+      ],
       "options": ["Correct answer", "Distractor B", "Distractor C", "Distractor D"],
       "text": "Question text ending with a question mark?"
     },
@@ -402,7 +410,7 @@ every question id so one session/batch pair covers the whole file.
 }
 ```
 
-**3. `CONCEPTS_PATH`** — a JSON object, exactly this shape:
+**3. `CONCEPTS_PATH`** — a JSON object, exactly this shape (also exported onto `lesson.tutorContext` for the Classroom "Ask Coach" drawer):
 
 ```json
 {
@@ -410,6 +418,53 @@ every question id so one session/batch pair covers the whole file.
   "uses": ["number", "text"]
 }
 ```
+
+**4. Optional `PRACTICE_PATH`** (`<workdir>/<id>.practice.json`, when coding/technical practice fits the chapter) — powers the **Practice Arena** (`/practice`) without cluttering the lesson reading flow:
+
+```json
+{
+  "challenges": [
+    {
+      "id": "sum-positive",
+      "title": "Sum Positive Orders",
+      "lang": "python",
+      "difficulty": "Easy",
+      "starterCode": "def sum_positive(nums):\n    # your code here\n    return 0\n",
+      "solutionCode": "def sum_positive(nums):\n    return sum(n for n in nums if n > 0)\n",
+      "hints": ["Filter n > 0 before summing.", "Empty list should return 0."],
+      "tests": [
+        {"label": "Mixed values", "assert": "sum_positive([-2, 4, 7]) == 11"},
+        {"label": "Empty list", "assert": "sum_positive([]) == 0"}
+      ],
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "bruteComplexity": "O(n) sort then scan O(n log n)"
+    }
+  ],
+  "traces": [
+    {
+      "title": "Running Total Loop",
+      "lang": "python",
+      "code": "total = 0\nfor n in [4, 7]:\n    total += n\nprint(total)",
+      "steps": [
+        {"line": 1, "vars": {"total": 0}, "note": "Accumulator starts at 0."},
+        {"line": 3, "vars": {"total": 4, "n": 4}, "note": "First positive item added."},
+        {"line": 3, "vars": {"total": 11, "n": 7}, "note": "Second item added; loop ends."}
+      ]
+    }
+  ],
+  "interviewQa": [
+    {
+      "role": "Data Analyst",
+      "question": "Why filter before summing instead of sorting first?",
+      "answer": "Filtering in a single pass keeps time complexity at O(n) and constant O(1) extra space.",
+      "trap": "Candidates often call sorted(nums) unnecessarily, raising runtime to O(n log n)."
+    }
+  ]
+}
+```
+
+Never place dry-run trace steppers, complexity tables, or interview Q&A cards inside `<id>.html`; keep `<id>.html` calm and send them here.
 
 **Gate before you return.** When the prompt has a `GATE:` line, run that command (Bash) after
 writing all three files. It runs every lesson check, plus this lesson's offline examples and its

@@ -297,3 +297,61 @@ def test_assembly_folds_walk_steps_an_earlier_lesson_explained(tmp_path):
     assert "<code>x = 1</code>" in c["lessons"][0]["content"]
     assert "<code>x = 1</code>" not in c["lessons"][1]["content"]
     assert "<code>z = 3</code>" in c["lessons"][1]["content"]
+
+
+def test_build_course_preserves_diagnostic_quiz_fields(tmp_path):
+    (tmp_path / "l1.html").write_text('<div class="nerdit-wrapper nerdit-simple">hi</div>', encoding="utf-8")
+    inp = [{"id": "l1", "title": "Lesson One", "description": "d"}]
+    q_diag = {
+        "text": "Why did filtering fail?",
+        "cognitiveType": "debug",
+        "options": ["A", "B", "C", "D"],
+        "correctOptionIndex": 1,
+        "distractorFeedback": [
+            "A is wrong because ...",
+            "Correct! B fixes precedence.",
+            "C confuses ... ",
+            "D applies only to lists.",
+        ],
+    }
+    meta = [{"id": "l1", "title": "Lesson One", "duration": "8m",
+             "lessonQuestions": [q_diag, _q("lq2"), _q("lq3")],
+             "assessmentQuestions": [_q("aq1"), _q("aq2"), _q("aq3")]}]
+    c = build_course("demo", inp, meta, str(tmp_path), now_ms=1700000000000)
+    first = c["lessons"][0]["questions"][0]
+    second = c["lessons"][0]["questions"][1]
+    assert first["cognitiveType"] == "debug"
+    assert first["distractorFeedback"][1] == "Correct! B fixes precedence."
+    assert first["distractorFeedback"][2] == "C confuses ..."
+    assert "cognitiveType" not in second
+    assert "distractorFeedback" not in second
+
+
+def test_build_course_exports_concepts_and_practice_sidecars(tmp_path):
+    (tmp_path / "l1.html").write_text("<div>x</div>", encoding="utf-8")
+    (tmp_path / "l2.html").write_text("<div>y</div>", encoding="utf-8")
+    (tmp_path / "l1.concepts.json").write_text(
+        json.dumps({"teaches": ["WHERE", "AND"], "uses": ["SELECT"]}), encoding="utf-8")
+    (tmp_path / "l1.practice.json").write_text(
+        json.dumps({
+            "challenges": [{"id": "c1", "title": "Filter rows", "lang": "sql", "tests": [{"label": "ok", "minRows": 1}]}],
+            "trace": {"title": "Filter trace", "code": "SELECT *", "steps": [{"line": 1, "vars": {"rows": 2}, "note": "scan"}]},
+            "interviewQa": [{"question": "NULL trap?", "answer": "Use IS NULL", "trap": "= NULL fails"}],
+        }),
+        encoding="utf-8",
+    )
+    inp = [{"id": "l1", "title": "Filter", "description": "d"}, {"id": "l2", "title": "Sort", "description": "d"}]
+    c = build_course("demo", inp, None, str(tmp_path), now_ms=1700000000000)
+    assert c["lessons"][0]["tutorContext"] == {"teaches": ["WHERE", "AND"], "uses": ["SELECT"]}
+    assert "tutorContext" not in c["lessons"][1]
+    assert c["practiceBank"]["challenges"][0]["lessonId"] == "l1"
+    assert c["practiceBank"]["traces"][0]["lessonId"] == "l1"
+    assert c["practiceBank"]["interviewQa"][0]["lessonId"] == "l1"
+
+
+def test_build_course_omits_practice_bank_when_no_sidecars(tmp_path):
+    _one_lesson_input(tmp_path)
+    inp = [{"id": "l1", "title": "One", "description": "d"}]
+    c = build_course("demo", inp, None, str(tmp_path), now_ms=1700000000000)
+    assert "tutorContext" not in c["lessons"][0]
+    assert "practiceBank" not in c

@@ -26,6 +26,12 @@ Python output (including tracebacks) renders into `.nerdit-tryit-result` as plai
 inside `.nerdit-tryit-output`. Warn the learner in one sentence that the first run takes a
 few seconds while Python loads.
 
+**Optional auto-graded checks (`nerdit-tests`).** When a Try It asks the learner to write or
+fix code with clear pass/fail criteria, add `<script type="application/json" class="nerdit-tests">`
+with `{"hints": ["..."], "tests": [{"label": "...", "assert": "..."}]}` inside `.nerdit-tryit`
+and a `<button class="nerdit-check-btn" onclick="nerditCheckPython(this)">Check ✓</button>` beside
+`Run Python ▶` inside `.nerdit-tryit-bar` — no extra outer card needed.
+
 ## Lesson data: the dataset block
 
 A lesson that works with a table carries a **recipe**, not a file. The runner builds the CSV

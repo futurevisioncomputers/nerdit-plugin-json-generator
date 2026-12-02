@@ -28,6 +28,12 @@ exact data shown on the page. `data-seed` points at the seed block's `id`. sql.j
 (SQLite compiled to WebAssembly) is lazy-loaded from CDN only when the learner first
 clicks Run — zero page-load cost.
 
+**Optional auto-graded checks (`nerdit-tests`).** Add `<script type="application/json" class="nerdit-tests">`
+with `{"hints": ["..."], "tests": [{"label": "...", "expectedColumns": [...], "expectedRows": [[...]]}]}`
+(also supports `expectedValue`, `minRows`, `maxRows`, or `setupSql`) inside `.nerdit-tryit` and a
+`<button class="nerdit-check-btn" onclick="nerditCheckSql(this)">Check ✓</button>` beside `Run SQL ▶`
+inside `.nerdit-tryit-bar`.
+
 **Editor size and colour are the website's job.** The website fits the textarea to its
 code and colours it like the lesson's code blocks, so `rows` is only the no-script
 fallback. Write a query of more than one clause on several lines (`FROM`, `WHERE`,

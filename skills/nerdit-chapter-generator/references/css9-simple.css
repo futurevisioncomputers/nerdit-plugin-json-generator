@@ -1959,3 +1959,29 @@
   color: var(--tx-b);
   background: linear-gradient(transparent 62%, var(--bd-soft) 62%);
 }
+
+/* Auto-graded Try-It test results & hints (nerdit-tests) */
+.nerdit-wrapper .nerdit-test-summary {
+  margin: .6rem 0 .45rem;
+  padding: .5rem .75rem;
+  border-radius: 8px;
+  font-size: .85rem;
+  font-weight: 800;
+  border: 1px solid var(--bd);
+}
+.nerdit-wrapper .nerdit-test-summary.is-pass { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.nerdit-wrapper .nerdit-test-summary.is-fail { background: var(--rose-bg); border-color: var(--rose-bd); color: var(--rose); }
+.nerdit-wrapper .nerdit-test-list { list-style: none; padding: 0; margin: 0 0 .5rem; display: grid; gap: .35rem; }
+.nerdit-wrapper .nerdit-test-row {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem;
+  padding: .4rem .65rem; border-radius: 6px; font-size: .8rem; font-family: var(--font-code);
+  border: 1px solid var(--bd-soft);
+}
+.nerdit-wrapper .nerdit-test-row.is-pass { background: var(--green-bg); color: var(--green); }
+.nerdit-wrapper .nerdit-test-row.is-fail { background: var(--rose-bg); color: var(--rose); }
+.nerdit-wrapper .nerdit-tryit-hints {
+  margin-top: .5rem; padding: .45rem .7rem; border-radius: 8px;
+  border: 1px dashed var(--teal-bd, var(--bd)); background: var(--teal-bg, var(--bg-soft)); font-size: .84rem;
+}
+.nerdit-wrapper .nerdit-tryit-hints summary { cursor: pointer; font-weight: 700; color: var(--teal, var(--tx-s)); }
+.nerdit-wrapper .nerdit-tryit-hints ol { margin: .4rem 0 .15rem; padding-left: 1.2rem; color: var(--tx-b); }

@@ -42,6 +42,44 @@
      --green/--amber and --syn-* are untouched, see header) */
   --teal:    #0D6E63;  --teal-bg:  #EAF8F4;  --teal-bd:  #BFE9E0;
   --blue:    #0B1F3A;  --blue-bg:  #EEF3F9;  --blue-bd:  #CBD5E1;
+  --rose-bg: #FFF1F2;  --rose-bd:  #FDA4AF;
+}
+
+/* Opt-in dark theme preview / surface tokens (keeps legacy light paper
+   classrooms untouched by default so old diagrams retain intended contrast). */
+[data-preview-theme="dark"] .nerdit-wrapper,
+.nd-lesson-dark .nerdit-wrapper {
+  --nb:       #14B8A6;
+  --nb-mid:   #6EE7C8;
+  --nb-soft:  rgba(20, 184, 166, 0.14);
+  --nb-vivid: #6EE7C8;
+
+  --bg:       #071326;
+  --bg-soft:  #142B4F;
+  --bg-code:  rgba(110, 231, 200, 0.14);
+  --white:    #0D1E38;
+
+  --tx:       #EDF4FC;
+  --tx-b:     #EDF4FC;
+  --tx-s:     #B7C7DC;
+  --tx-m:     #899EB8;
+  --tx-inv:   #042522;
+
+  --bd:       rgba(255, 255, 255, 0.14);
+  --bd-soft:  rgba(255, 255, 255, 0.09);
+
+  --teal:     #5EEAD4;  --teal-bg: rgba(20, 184, 166, 0.14); --teal-bd: rgba(94, 234, 212, 0.32);
+  --blue:     #6EE7C8;  --blue-bg: rgba(20, 184, 166, 0.12); --blue-bd: rgba(255, 255, 255, 0.14);
+  --green:    #6EE7C8;  --green-bg: rgba(20, 184, 166, 0.15);
+  --rose:     #FDA4AF;  --rose-bg: rgba(244, 63, 94, 0.14);  --rose-bd: rgba(253, 164, 175, 0.35);
+}
+
+[data-preview-theme="dark"] .nerdit-wrapper p code,
+[data-preview-theme="dark"] .nerdit-wrapper li code,
+.nd-lesson-dark .nerdit-wrapper p code,
+.nd-lesson-dark .nerdit-wrapper li code {
+  background: rgba(20, 184, 166, 0.18);
+  color: #6EE7C8;
 }
 
 /* Inline code: css8's rule hard-codes background/color instead of using

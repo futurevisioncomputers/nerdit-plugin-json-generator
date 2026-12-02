@@ -294,6 +294,14 @@ def verify_schema(rep: Report, out: dict, inp: list):
         rep.check(isinstance(ci, int) and 0 <= ci <= 3,
                   f"{q.get('id')}: correctOptionIndex in 0..3 (got {ci!r})")
         rep.check(bool(str(q.get("text", "")).strip()), f"{q.get('id')}: non-empty text")
+        if "cognitiveType" in q:
+            ct = q["cognitiveType"]
+            rep.check(ct in ("recall", "debug", "predict", "scenario"),
+                      f"{q.get('id')}: cognitiveType valid (got {ct!r})")
+        if "distractorFeedback" in q:
+            df = q["distractorFeedback"]
+            rep.check(isinstance(df, list) and len(df) == 4 and all(isinstance(x, str) and x.strip() for x in df),
+                      f"{q.get('id')}: distractorFeedback must be 4 non-empty strings")
 
     for i, lesson in enumerate(lessons):
         src = inp[i] if i < len(inp) else {}
@@ -494,6 +502,7 @@ def verify_structure(rep: Report, out: dict, contract: str):
                      f"{lid}: every concept section uses the same visual ({', '.join(sorted(only))}); "
                      f"pick each one from the Visual Map")
             verify_dataset(rep, lid, tree)
+        verify_tryit_tests(rep, lid, tree)
 
 
 def verify_dataset(rep: Report, lid: str, tree: Tree) -> None:
@@ -524,6 +533,36 @@ def verify_dataset(rep: Report, lid: str, tree: Tree) -> None:
     except (ValueError, KeyError, TypeError) as exc:
         rep.check(False, f"{lid}: dataset block: {exc}")
 
+
+
+def verify_tryit_tests(rep: Report, lid: str, tree: Tree) -> None:
+    """runners/python.md + sql.md: validate optional <script class="nerdit-tests"> inside .nerdit-tryit."""
+    blocks = [n for n in tree.all if n.tag == "script" and "nerdit-tests" in n.classes]
+    for i, blk in enumerate(blocks, 1):
+        rep.check(ancestor(blk, "nerdit-tryit") is not None,
+                  f"{lid}: nerdit-tests block {i} must sit inside .nerdit-tryit")
+        rep.check(blk.attrs.get("type") == "application/json",
+                  f'{lid}: nerdit-tests block {i} needs type="application/json"')
+        raw = "".join(c for c in blk.content if isinstance(c, str))
+        try:
+            spec = json.loads(raw)
+        except ValueError as exc:
+            rep.check(False, f"{lid}: nerdit-tests block {i} invalid JSON ({exc})")
+            continue
+        tests = spec if isinstance(spec, list) else (spec.get("tests") if isinstance(spec, dict) else None)
+        rep.check(isinstance(tests, list) and len(tests) > 0,
+                  f"{lid}: nerdit-tests block {i} needs a non-empty tests list")
+        if isinstance(tests, list):
+            for ti, t in enumerate(tests, 1):
+                ok = (
+                    isinstance(t, dict)
+                    and bool(str(t.get("label", "")).strip())
+                    and (
+                        bool(str(t.get("assert", "")).strip())
+                        or any(k in t for k in ("expectedColumns", "expectedRows", "expectedValue", "minRows", "maxRows"))
+                    )
+                )
+                rep.check(ok, f"{lid}: nerdit-tests block {i} test {ti} needs label and assertion/expectation")
 
 
 def shown_code_blocks(tree: Tree) -> list[str]:

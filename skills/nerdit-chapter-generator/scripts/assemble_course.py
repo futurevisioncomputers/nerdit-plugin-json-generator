@@ -85,12 +85,34 @@ def estimate_duration(html):
 def with_ids(qs, kind, session, lesson_id, batch):
     out = []
     for i, q in enumerate(qs):
-        out.append({
+        item = {
             "id": f"{kind}-{session}-{lesson_id}-q{i + 1}-{batch}",
             "text": q["text"], "options": q["options"],
             "correctOptionIndex": q["correctOptionIndex"],
-        })
+        }
+        if isinstance(q.get("cognitiveType"), str) and q["cognitiveType"].strip():
+            item["cognitiveType"] = q["cognitiveType"].strip()
+        if isinstance(q.get("distractorFeedback"), list):
+            item["distractorFeedback"] = [str(fb).strip() for fb in q["distractorFeedback"]]
+        out.append(item)
     return out
+
+
+def load_json_sidecar(html_dir, lesson_id, suffix, label):
+    """Read an optional <lesson_id><suffix> JSON object sidecar next to <lesson_id>.html."""
+    path = os.path.join(html_dir, lesson_id + suffix)
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (json.JSONDecodeError, OSError) as e:
+        raise ValueError(f"{lesson_id}: unreadable {label} file {path}: {e}")
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"{lesson_id}: {label} file {path} must contain a JSON object, "
+            f"got {type(data).__name__}")
+    return data
 
 
 def load_quiz(html_dir, lesson_id):
@@ -101,24 +123,69 @@ def load_quiz(html_dir, lesson_id):
     A present-but-broken file raises instead of being skipped: a silently dropped
     question set assembles into a file that looks fine but ships a short assessment
     bank, which QA would only catch as a confusing count mismatch."""
-    path = os.path.join(html_dir, lesson_id + ".quiz.json")
-    if not os.path.exists(path):
+    data = load_json_sidecar(html_dir, lesson_id, ".quiz.json", "quiz")
+    if data is None:
         return None
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-    except (json.JSONDecodeError, OSError) as e:
-        raise ValueError(f"{lesson_id}: unreadable quiz file {path}: {e}")
-    if not isinstance(data, dict):
-        raise ValueError(
-            f"{lesson_id}: quiz file {path} must contain a JSON object, "
-            f"got {type(data).__name__}")
+    path = os.path.join(html_dir, lesson_id + ".quiz.json")
     for key in ("lessonQuestions", "assessmentQuestions"):
         if key in data and not isinstance(data[key], list):
             raise ValueError(
                 f"{lesson_id}: quiz file {path} field {key} must be a list, "
                 f"got {type(data[key]).__name__}")
     return data
+
+
+def _clean_str_list(items):
+    if not isinstance(items, list):
+        return []
+    return [str(x).strip() for x in items if str(x).strip()]
+
+
+def load_concepts(html_dir, lesson_id):
+    """Read optional <lesson_id>.concepts.json into grounded tutorContext ({teaches, uses})."""
+    data = load_json_sidecar(html_dir, lesson_id, ".concepts.json", "concepts")
+    if data is None:
+        return None
+    teaches = _clean_str_list(data.get("teaches"))
+    uses = _clean_str_list(data.get("uses"))
+    if not teaches and not uses:
+        return None
+    return {"teaches": teaches, "uses": uses}
+
+
+def load_practice(html_dir, lesson_id):
+    """Read optional <lesson_id>.practice.json for Practice Arena & Interview prep."""
+    data = load_json_sidecar(html_dir, lesson_id, ".practice.json", "practice")
+    if data is None:
+        return None
+    path = os.path.join(html_dir, lesson_id + ".practice.json")
+
+    def stamp_list(raw, field_name):
+        if raw is None:
+            return []
+        if not isinstance(raw, list):
+            raise ValueError(
+                f"{lesson_id}: practice file {path} field {field_name} must be a list, "
+                f"got {type(raw).__name__}")
+        out = []
+        for idx, item in enumerate(raw, 1):
+            if not isinstance(item, dict):
+                raise ValueError(
+                    f"{lesson_id}: practice file {path} {field_name}[{idx - 1}] must be an object")
+            copy_item = dict(item)
+            copy_item.setdefault("lessonId", lesson_id)
+            out.append(copy_item)
+        return out
+
+    traces_raw = data.get("traces")
+    if traces_raw is None and isinstance(data.get("trace"), dict):
+        traces_raw = [data["trace"]]
+    challenges = stamp_list(data.get("challenges"), "challenges")
+    traces = stamp_list(traces_raw, "traces")
+    interview_qa = stamp_list(data.get("interviewQa"), "interviewQa")
+    if not challenges and not traces and not interview_qa:
+        return None
+    return {"challenges": challenges, "traces": traces, "interviewQa": interview_qa}
 
 
 def course_duration(lesson_durations):
@@ -146,6 +213,7 @@ def build_course(chapter, input_lessons, meta, html_dir, now_ms=None):
     meta_by_id = {m["id"]: m for m in (meta or [])}
 
     lessons, assessment_qs, lesson_ids = [], [], []
+    bank_challenges, bank_traces, bank_qa = [], [], []
     for src in input_lessons:
         lid = src["id"]
         # Per-lesson <id>.quiz.json is the current source; meta.json is the
@@ -165,6 +233,14 @@ def build_course(chapter, input_lessons, meta, html_dir, now_ms=None):
             "duration": m.get("duration") or estimate_duration(content),
             "questions": with_ids(m.get("lessonQuestions", []), "lesson", session, lid, batch),
         }
+        tutor_ctx = load_concepts(html_dir, lid)
+        if tutor_ctx is not None:
+            lesson["tutorContext"] = tutor_ctx
+        practice = load_practice(html_dir, lid)
+        if practice is not None:
+            bank_challenges += practice["challenges"]
+            bank_traces += practice["traces"]
+            bank_qa += practice["interviewQa"]
         assets = detect_assets(content)
         if assets:
             lesson["assets"] = assets
@@ -184,6 +260,12 @@ def build_course(chapter, input_lessons, meta, html_dir, now_ms=None):
     course["duration"] = course_duration([lesson["duration"] for lesson in lessons])
     course["lessons"] = lessons
     course["lessonIds"] = lesson_ids
+    if bank_challenges or bank_traces or bank_qa:
+        course["practiceBank"] = {
+            "challenges": bank_challenges,
+            "traces": bank_traces,
+            "interviewQa": bank_qa,
+        }
     return course
 
 
