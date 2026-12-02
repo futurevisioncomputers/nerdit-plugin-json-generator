@@ -41,7 +41,8 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "wee
 
 1. **Start.** `runs.py new <kind> <short-slug>` prints the run folder (`<run>`). In Flow, open the account menu
    (avatar, top right) and read "N Google Flow credits". `runs.py credits <N>`: exit 1 → write the report "Flow
-   credits run out until <reset date>" and stop. Write `<run>/run.log` lines as you go (credits before, each step).
+   credits run out until <reset date>" and stop. Write `<run>/run.log` lines as you go (credits before, each step)
+   with the Write and Edit tools, never `echo >>` in Bash.
 2. **Collect.** `collect.py --days 2 --out <run>/trends.json` (weekly: `--days 7`).
 3. **Check.** Save the live courses from `mcp__nerdit__catalogue_status` (`state: live`) to `<run>/courses.json` as
    `[{"id", "title", "slug"}]` (course URL `https://nerdit.in/course/<slug>/preview`). Follow
@@ -107,7 +108,10 @@ Every stop also writes `last-report.md` with the reason on the first line.
 `scripts/scheduled_run.ps1` (registered by `scripts/schedule_task.ps1`, Mon/Wed/Fri/Sat 11:30) starts
 `claude -p "Use the nerdit-trend-reels skill: scheduled run, kind <daily|weekly>. ..."`. Follow Run exactly with
 that kind. Nobody is watching: never ask, take the steps' "stop and report" exits, and keep to the pinned script
-paths the prompt gives. The runner shows the first line of `last-report.md` as a desktop notification; the
+paths the prompt gives. The run allows a Bash call only when it is one plain `python <path>/<name>.py <args>`:
+one script per Bash call, no `cd`, variables, `&&`, `;`, pipes, `echo` or redirects. A denied Bash call means the
+command broke that rule, not that Bash is off: send it again as the plain command, and stop only if that is denied
+too (2 Dec 2026 stopped after one chained call). The runner shows the first line of `last-report.md` as a desktop notification; the
 server emails the owner when the pending Reel is created.
 
 ## Files in a run folder

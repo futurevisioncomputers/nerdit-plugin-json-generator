@@ -72,11 +72,15 @@ try {
   $token = & python -c "import json,pathlib;print(json.loads((pathlib.Path.home()/'.claude.json').read_text(encoding='utf-8'))['mcpServers']['nerdit']['headers']['X-Nerdit-Token'])" 2>$null
   if ($LASTEXITCODE -ne 0 -or -not $token) { $token = $null }
 
-  $fullPrompt = "Use the nerdit-trend-reels skill: scheduled run, kind $Kind. Run the scripts exactly as: python $scripts/<name>.py (these paths, forward slashes, no quotes)."
+  # A Bash call passes only when the whole command is one pinned script. On 2 Dec 2026 Sonnet sent
+  # "cd ... && S=...; python $S/runs.py ...; echo ... >> run.log; python $S/collect.py ...", dontAsk denied it and the
+  # run stopped as if Bash were off (27 and 30 Nov hit the same denial and only got through by retrying plain).
+  $fullPrompt = "Use the nerdit-trend-reels skill: scheduled run, kind $Kind. Run the scripts exactly as: python $scripts/<name>.py <args> (these paths, forward slashes, no quotes), one script per Bash call: no cd, no variables, no && or ; chains, no pipes, no echo or redirects. Write run.log, the JSON files and the report with the Write and Edit tools. A denied Bash call means its command broke this rule, not that Bash is off: send it again as that one plain command, and stop only if the plain command is denied too."
   # Only these: Chrome, the skill, the eight pinned scripts, reading the plugin and run folders, writing run files,
   # fetching article pages for the two-outlet check, and the course catalogue. Everything else is denied (dontAsk).
+  # File writes need Edit(path): Claude Code ignores Write(path) in --allowedTools (its Edit rule covers every file tool).
   $allowed = @('mcp__claude-in-chrome', 'Skill') + ($names | ForEach-Object { "Bash(python $scripts/$_ *)" }) + @(
-    'Read(~/.claude/plugins/**)', 'Read(~/.nerdit-social/trend-reels/**)', 'Write(~/.nerdit-social/trend-reels/**)',
+    'Read(~/.claude/plugins/**)', 'Read(~/.nerdit-social/trend-reels/**)',
     'Edit(~/.nerdit-social/trend-reels/**)', 'WebFetch', 'WebSearch', 'mcp__nerdit__catalogue_status')
   # WebSearch: Google News feed links open only an empty "Google News" page (2026-11-26), so the run finds each
   # story's original article by its headline and outlet first.
