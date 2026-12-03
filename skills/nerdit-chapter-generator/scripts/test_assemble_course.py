@@ -355,3 +355,22 @@ def test_build_course_omits_practice_bank_when_no_sidecars(tmp_path):
     c = build_course("demo", inp, None, str(tmp_path), now_ms=1700000000000)
     assert "tutorContext" not in c["lessons"][0]
     assert "practiceBank" not in c
+    assert "trendingQuizSamples" not in c
+
+
+def test_build_course_extracts_trending_quiz_samples_from_lesson_checkpoints(tmp_path):
+    (tmp_path / "l1.html").write_text("<div>a</div>", encoding="utf-8")
+    _quizfile(tmp_path, "l1", [{
+        "text": "Why use & in pandas?",
+        "cognitiveType": "debug",
+        "options": ["A", "Element-wise boolean AND", "C", "D"],
+        "correctOptionIndex": 1,
+        "distractorFeedback": ["A wrong", "Correct: element-wise Series AND.", "C wrong", "D wrong"],
+    }] * 3, [_q("exam-secret")] * 3)
+    c = build_course("demo", [{"id": "l1", "title": "Filter", "description": "d"}], None, str(tmp_path), now_ms=1700000000000)
+    assert len(c["trendingQuizSamples"]) == 1
+    sample = c["trendingQuizSamples"][0]
+    assert sample["question"] == "Why use & in pandas?"
+    assert sample["correctIndex"] == 1
+    assert sample["explanation"] == "Correct: element-wise Series AND."
+    assert sample["cognitiveType"] == "debug"

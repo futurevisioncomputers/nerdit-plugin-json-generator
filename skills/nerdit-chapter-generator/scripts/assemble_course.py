@@ -206,6 +206,44 @@ def course_duration(lesson_durations):
     return f"{hours}h" if hours else f"{rest}m"
 
 
+def extract_trending_quiz_samples(lessons, max_items=3):
+    """Build a compact non-exam MCQ sample (<= 3 items) from lesson checkpoints for /practice & weekly rotation."""
+    samples = []
+    # Pass 1: take 1 diagnostic/best question per lesson first so topics spread evenly.
+    for lesson in lessons:
+        if len(samples) >= max_items:
+            break
+        qs = lesson.get("questions") or []
+        if not qs:
+            continue
+        preferred = sorted(
+            qs,
+            key=lambda q: (0 if q.get("distractorFeedback") else 1, 0 if q.get("cognitiveType") else 1),
+        )
+        q = preferred[0]
+        opts = q.get("options") or []
+        idx = q.get("correctOptionIndex")
+        if len(opts) != 4 or not isinstance(idx, int) or not (0 <= idx < 4):
+            continue
+        fb = q.get("distractorFeedback")
+        explanation = fb[idx].strip() if isinstance(fb, list) and len(fb) == 4 and str(fb[idx]).strip() else (
+            f"Correct answer: {opts[idx]}."
+        )
+        item = {
+            "id": q.get("id") or f"{lesson.get('id', 'lesson')}-sample-{len(samples) + 1}",
+            "question": q.get("text", "").strip(),
+            "options": list(opts),
+            "correctIndex": idx,
+            "explanation": explanation,
+            "lessonId": lesson.get("id"),
+        }
+        if q.get("cognitiveType"):
+            item["cognitiveType"] = q["cognitiveType"]
+        if item["question"]:
+            samples.append(item)
+    return samples
+
+
 def build_course(chapter, input_lessons, meta, html_dir, now_ms=None):
     now_ms = now_ms if now_ms is not None else int(time.time() * 1000)
     session = batch = now_ms
@@ -266,6 +304,9 @@ def build_course(chapter, input_lessons, meta, html_dir, now_ms=None):
             "traces": bank_traces,
             "interviewQa": bank_qa,
         }
+    trending = extract_trending_quiz_samples(lessons)
+    if trending:
+        course["trendingQuizSamples"] = trending
     return course
 
 
