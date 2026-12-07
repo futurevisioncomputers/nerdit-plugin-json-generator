@@ -55,6 +55,11 @@ into `~/.nerdit-social/article-studio/new/` first, then rename that folder once 
 
 Nothing here publishes: the schedule's Auto-publish switch and the owner decide when it goes live.
 
+## Article Design & Logo Rule (Compulsory)
+
+- **Canva templates only (categorize first -> apply category ratios & rotated style):** Follow `../nerdit-social-posts/references/canva-template-catalog.md` whenever creating article covers, promo cards, quizzes, or reels: categorize the visual first (Blog Cover `16:9`, Course Showcase, Feature Breakdown, Multi-Course Collage `4:5`, Quiz Card `4:5`, or Newsflash `4:5`), apply that category's trending visual-to-text ratio (`55:45`–`60:40`), and pick a rotated Canva template in **`Future Vision Computers`**. Never invent new design templates from AI tools (`create-design`, Gemini, etc.).
+- **Font visibility & Official NerdIT logo:** Always keep short/small badges, tags, and subtitles in clearly legible sans-serif fonts (never fancy/script small fonts), and stamp the updated opaque white-right pill NerdIT logo (`skills/nerdit-social-posts/assets/nerdit-logo.png` / Canva asset `MAHcv-kLkA4`).
+
 ## Cloud run (GitHub)
 
 The private repo `nerdit-cloud-poster` runs these steps every night at 00:30 IST (`.github/workflows/article-writer.yml`),

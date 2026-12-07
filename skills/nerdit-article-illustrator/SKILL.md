@@ -49,7 +49,6 @@ Inputs, in one work folder (for example `~/.nerdit-social/articles/<slug>/`):
    drawn that the article does not say. Fix the SVG and re-run on any doubt.
 3. Tell the owner: Articles -> Edit -> **Import images** -> pick `placements.json` and the PNGs together
    -> Preview -> Save. Course figures get a caption link to their course.
-4. Cover: `brand-studio article-cover <work>/article.json [--course <course.json>] --out <work>` (see the
-   brand-studio skill), uploaded in the article's "Cover image" field.
+4. Cover & social/article design visuals (**Canva Templates Only — Categorize First, Then Apply Category Ratios & Rotated Style**): Follow `../nerdit-social-posts/references/canva-template-catalog.md` — categorize the visual first (Blog Article Cover `16:9` / Multi-Course Collage `4:5` / Course Spotlight / Newsflash), apply its trending image ratio & `55:45`–`60:40` visual-to-text split on an existing Canva template in **`Future Vision Computers`** (rotating `DAHcvugIfdw`, `DAHcvjEb53c`, `DAHcvlmiBfs`, `DAHcvoURcbM`, `DAHcvtkAuPQ`), update the article title banner, tag, official **NerdIT logo** (`MAHcv-kLkA4`), and topic image object via `edit-design` → `export-design` with clean geometric sans-serif labels, then upload in "Cover image". **Never generate new article design templates from AI tools or `create-design`.** (In-body conceptual SVG figures matching exact article labels continue using `course_figures.py` / `figures.md`.)
 
 Tests: `cd skills/nerdit-article-illustrator/scripts && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q`

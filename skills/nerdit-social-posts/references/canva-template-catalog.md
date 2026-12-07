@@ -1,0 +1,118 @@
+# NerdIT Canva Template Segregation, Category Ratios & Style Matrix
+
+> **Mandatory Rule:** Every visual deliverable (**Reels, Stories, Carousels, Quiz Cards, Newsflashes, Video Thumbnails, Article Covers, and Promo Posters**) MUST start by copying and customizing an existing template inside Canva's **`Future Vision Computers`** team (`copy-design` -> `edit-design` -> `export-design`). Never invent layouts from scratch via `create-design`, Gemini template prompts, or local HTML/CSS template generators.
+>
+> **Official NerdIT Logo:** Always stamp the updated opaque white-right pill logo (`600×152` RGBA, Canva media asset **`MAHcv-kLkA4`**, local asset `skills/nerdit-social-posts/assets/nerdit-logo.png`), `~16–20%` canvas width with `~4%` outer margin.
+
+Always follow this **two-step sequence** before opening Canva:
+1. **Step 1 — Categorize First:** Classify the request into its exact **Domain × Category** (Courses vs. Quiz vs. Tech Newsflash, plus Reel Intent).
+2. **Step 2 — Apply Trending Category Ratios & Style:** Use that category's calibrated **Image Ratio**, **Text-to-Visual Surface Ratio**, **Geometric Sans-Serif Hierarchy**, and **rotated Style Family** inside the matching Canva template.
+
+---
+
+## Step 1: Categorize First (Course vs. Quiz vs. Newsflash)
+
+Pick ONE exact category before selecting any template:
+
+### A. Course Categories
+1. **Multi-Course Collage & Catalog Showcase:** Showing multiple courses together, comparing tracks (`Data Analytics + SQL + ML`), or curriculum bundles.
+2. **Single-Course Feature, Skills Grid & Curriculum Breakdown:** Deep dive into ONE course across 4 distinct patterns:
+   - *(a) Skills / Stack Bento Grid (`3×3` or `2×4`)* + optional bottom pipeline bar (`Import -> Clean -> Transform -> Analyze -> Visualize`).
+   - *(b) Sequential Tips / Steps S-Curve Roadmap (`01–06` Light Mode flow OR `9:16` animated 5-step connected reel)*.
+   - *(c) Feature Pillars Split (`Light Mode` icon list left + `| LEARN BUILD GROW` top nav, OR `Dark Mode` glowing formula visual + `6`-icon bottom dock)*.
+   - *(d) Multi-slide 4-card or 8-page feature deck* (`DAFF0SZaqck`, `DAF763rFRoc`).
+3. **Course Cover Pages (`16:9` NerdIT Website Course Cards) & New Course Launch:**
+   - *(a) NerdIT Course Cover Page (`16:9`, `1280×720` / `1024×571` — calibrated from `839×468` & `1024×571` course cards):*
+     - **Layout & Visual:Text Ratio:** Full-width rounded translucent colored top banner (**`~22–32%` height**, rotated across **Cobalt Blue, Crimson Rose, Violet Magenta, Emerald Green, Royal Indigo, Warm Amber**) + **`~68–78%` coding workspace scene** (Indian developer at dual monitors showing real topic UI/code/charts, head depth-overlap on banner bottom, **`3–4` floating 3D tool/concept badges**; omit NerdIT pill logo on clean website catalog course covers).
+     - **Title Typography:** UltraBold condensed uppercase sans title (`~8–11%` canvas height, max `2` lines, `#F8FAFC`) + optional crisp regular uppercase sans subtitle (`~3.8–4.5%` height).
+   - *(b) Social Launch Showcase (`4:5` / `9:16`):* Flagship drop or *Decision -> Course CTA* (`PICK ONE -> Learn in our course`) + Seasonal Promo (`Celebrate Today -> Build Your Tomorrow`).
+4. **Editorial, Story & Blog Article Cover:** Blog covers, career roadmaps, salary guides, coding tips, and student stories.
+
+### B. Quiz Categories (Interactive Engagement)
+5. **Quiz — Word Tile Guess (`Guess the Word`):** Short conceptual clue + `5–7` uppercase letter tiles (`S _ A _ _ N G`) inside a high-contrast central card.
+6. **Quiz — Anagram (`Rearrange the Word`):** Scrambled `6–9` letter tile strip (`T G K A N C I S`) + speech-bubble hint card + subtle 3D corner accents.
+7. **Quiz — Minimalist Editorial (`Question of the Day`):** Oversized watermark `QUESTION` background + `OF THE DAY` pill + `3`-option checklist card + comment prompt.
+8. **Quiz — Scenario MCQ + Student Photo (`Dark Navy`, `Light Wave Grid`, or `Cobalt 4-Hands Pop`):** Real learner/problem scene + `2×2` `A / B / C / D` option pills (`#0B1D33` dark cards, `#FFFFFF/#14B8A6` light outline pills, or `4` hands holding white tilted cards on bright Cobalt gradient).
+
+### C. News & Trends Category
+9. **Tech Newsflash / AI Trend Impact Card:** Urgent AI/tech milestone or research finding with sharp visual hook -> bridge into a related NerdIT course.
+
+---
+
+## Step 2: Trending Ratios, Proportions & Text Hierarchy per Category
+
+Calibrated directly from NerdIT's `819×1024`/`818×1024` portrait cards (`4:5` = `1080×1350`), `839×468`/`1024×571` course banners (`16:9` = `1280×720`), and `1080×1920` animated reel (`9:16`):
+
+| Category | Image Aspect Ratio (Trending Default) | Visual : Text Surface Ratio | Text Style & Proportion Hierarchy (`%` of Canvas Height) | Canva Base Templates & Search Keywords (`Future Vision Computers`) |
+|---|---|---|---|---|
+| **1. Multi-Course Collage** | **`4:5`** (`1080×1350`) feed<br>**`9:16`** (`1080×1920`) Story/Reel | **60–65% collage tiles** : **35–40% title & CTA footer** | Bold uppercase sans header (`~4–5%`) + crisp course labels (`~2.2%`) + unified bottom CTA pill (`~2.4%`); zero long prose | **`DAHcvtkAuPQ`** (`4:5`), **`DAHcvjVLfgc`** (`9:16`) |
+| **2. Single-Course Feature, Bento Grid & Roadmap** | **`4:5`** (`1080×1350`) feed<br>*(or native `1:1` `1080×1080`)* | **50–60% Bento grid / S-curve cards / icon dock** : **40–50% clean title & scene** | Headline (`~4.5–5.5%` w/ mint keyword) + concise pill/badge labels (`~2.0–2.4%`, max `2–4` words per Bento card or `10–14` words per S-curve step) | **`DAFF0SZaqck`** (`1:1`), **`DAF763rFRoc`** (`8p`), or Canva `4:5` **Bento grid / infographic / timeline** templates + `MAHcv-kLkA4` |
+| **3. Course Cover Page (`nerdit.in`) & Launch Showcase** | **`16:9`** (`1280×720` / `1024×571`, `1.79`) course cover<br>**`4:5`** feed showcase<br>**`9:16`** Reel | **`16:9` Course Cover:** **68–78% coding desk + `3–4` 3D badges** : **22–32% colored top banner**<br>**`4:5`/`9:16`:** **55–65% scene** : **35–45% copy** | **`16:9` Cover:** UltraBold condensed ALL-CAPS white title (`~8–11%` H, `1–2` lines) + crisp sans subtitle (`~3.8–4.5%` H) in rotated translucent top bar (Blue / Rose / Violet / Emerald / Indigo / Amber; head depth-overlap)<br>**`4:5`:** `~4.5–6.0%` headline (`#2DD4BF` highlight) + CTA pill | **`DAHcvugIfdw`**, **`DAHcvjEb53c`**, **`DAHcvlmiBfs`** (`16:9` Canva covers), **`DAE6pjn6yNs`** (`9:16`) |
+| **4. Editorial / Article Cover** | **`16:9`** (`1280×720`) blog cover<br>**`4:5`** (`1080×1350`) portrait story | **55% clean frame/topic photo** : **45% open breathing typography** | Crisp sans title (`~4.5–5.5%`) + short sans category chip (`~2.4%`), generous negative space; rotate Light/B&W/Pop styles | **`DAHcvoURcbM`** (`4:5`), rotate **`DAHcvugIfdw` / `DAHcvjEb53c` / `DAHcvlmiBfs`** (`16:9`) |
+| **5. Quiz — Guess / Rearrange Word** | **`4:5`** (`1080×1350`) | **55–65% central floating card & letter tiles** : **35–45% gradient + 3D accents** | Eyebrow pill (`~2.6%`) + Bold sans title (`~4.2–5.5%`) + clue (`<= 25` words, `~2.4–2.8%`) + `5–8` tiles (`~10–12%` height, `~5%` letters) | Search Canva **`quiz`**, **`word game`**, **`trivia`** `4:5` -> apply Deep Teal-Navy gradient (`#0A2239` -> `#14B8A6`) & clean sans tiles |
+| **6. Quiz — Question of the Day** | **`4:5`** (`1080×1350`) | **42% glass card** : **58% watermark typography & gradient** | Oversized outlined `QUESTION` backdrop (`~10–12%`) + `OF THE DAY` badge (`~3%`) + `3` concise options (`~2.6%`) + bottom comment prompt | Search Canva **`question of the day`** `4:5` -> mint-glass card (`#A7F3D0` / `#CFFAFE`) + dark navy `#0F172A` copy |
+| **7. Quiz — Scenario MCQ (+ Photo)** | **`4:5`** (`1080×1350`) | **45–50% student/3D chart or tilted card hands** : **45–50% scenario + `2×2` options** | Bold `~3.0–3.5%` scenario hook + clean sans prompt (`~2.3–2.6%`) + `2×2` `A/B/C/D` pills (`#0B1D33` dark navy, `#14B8A6` light grid, or yellow/white tilted cards on Cobalt gradient) | Alternate **Dark Teal-Navy**, **Light Wave Grid**, and **Cobalt Pop 4-Hands** Canva `4:5` quiz layouts |
+| **8. Tech Newsflash / Trend Card** | **`4:5`** (`1080×1350`) feed<br>**`9:16`** (`1080×1920`) Reel | **60–65% top AI/tech scene** : **35–40% lower-third news block** | `NEWSFLASH` teal pill (`~3.2%`) + left vertical teal bar + ALL CAPS bold sans headline (`~4.5–5.0%`, `2–3` lines) + `2`-line gradient card (`~2.2%`) | Use **`DAE6pjn6yNs`** (`9:16`) or search Canva **`newsflash` / `tech news`** `4:5` templates in `Future Vision Computers` |
+
+> **Apply Across All Designs:** Carry these calibrated ratios (**`4:5`** feed, **`16:9`** course/blog banners, **`9:16`** Reels/Stories), visual-to-text budgets (**`55:45`–`70:30`** visual priority), and **clean bold/medium geometric sans-serif typography** across every Canva customization — never cram walls of small/fancy text.
+
+---
+
+## Step 3: Reels (`1080×1920`, `9:16`) Intent Segregation
+
+| Reel Intent | Composition Split & Motion Pacing | Canva Base Template / Visual Integration |
+|---|---|---|
+| **A. New Course Launch / Drop Reel** | Top logo + hero visual (`60%`) + starburst/callout badge + bold arrow + bottom CTA pill (`40%`) | **`DAE6pjn6yNs`** (sample `DAHcvzZPTRw`) |
+| **B. Multi-Course Track Collage Reel** | Multi-panel `4–6` frame workspace mosaic (`75%`) + bottom clean pill track CTA (`25%`) | **`DAHcvjVLfgc`** (sample `DAHcv0g9HZU`) |
+| **C. Step-by-Step Tips / Course Curriculum Reel** | Top `~42%` header hero (logo + green course pill + bold white/mint headline + left-bar subtitle + glowing neon tabletop sign) + bottom `~58%` progressively revealing `4–5` alternating teal connector cards + bottom takeaway banner *(calibrated from `1080×1920` `16.6s` reel)* | Combine Canva `9:16` step-timeline / roadmap frame + `MAHcv-kLkA4` + clean progressive connector cards |
+| **D. Single-Course Feature / Code Proof Reel** | Hook headline + topic stack/code demo + Canva course end-card (`55:45` visual:text) | **`DAFF0SZaqck`** visuals + **`DAE6pjn6yNs`** / **`DAHcvjEb53c`** end-card |
+| **E. Trend / AI News Reel** | Presenter hook (`0–3 s`) -> Newsflash lower-third / B-roll (`60:40`) -> Canva course end-card | **`DAHcvugIfdw` / `DAHcvjEb53c` / `DAE6pjn6yNs`** |
+| **F. Quiz / Challenge / Mistake-vs-Fix Reel** | `0–4 s` Scenario MCQ or `Guess the Word` hook -> `4–12 s` animated reveal + comment CTA | Dual-tone contrast **`DAHcvjEb53c`** / **`DAHcvlmiBfs`** or Canva `9:16` quiz template |
+
+---
+
+## Step 4: Top-5 New Canva Templates, Native Style Preservation & Font Rule
+
+1. **Pull Top 5 New Canva-Launched Gallery Templates (Never Reuse Last Campaign's Files):** Do **not** pull copies from our own recently edited/created files inside the account (`DAFF0SZaqck`, `DAHcw...`, etc.) when making fresh social posts. Before creating a new social pack or sample batch, source **5 newly launched, visually distinct templates directly from Canva's live template gallery** (`https://www.canva.com/templates/` -> click **Customize this template** into **`Future Vision Computers`**, using the `browser` tool or user gallery pick), preferring **2026-dated releases** and **Canva AI Templates Lab** functionalist/geometric/editorial drops:
+   - **Active Fresh 5-Template Gallery Set (`2026` Imports in `Future Vision Computers` — ALWAYS `copy-design` before editing):**
+     1. **`DAHdCGtDuag`** (*from template `EAHKodD-b24`*, `1080×1350` **4:5**) — **White + Cobalt Blue + Magenta Pills + Tech Subject Cutout** (clean geometric UI sans + bright stacked feature pills + right subject cutout + cobalt bottom bar)
+     2. **`DAHdCOJQxmM`** (*from template `EAG3O7yvlvg`*, `1080×1350` **4:5**) — **Warm Oatmeal Beige + Pastel Butter-Yellow + Deep Charcoal Editorial Serif & Tilted Pill Collage** (condensed editorial display serif + crisp sans inside tilted rounded-pill cards + starburst accents + dark charcoal footer)
+     3. **`DAHdCBBso5Y`** (*from template `EAHZY9ZzZ_0`*, `1080×1350` **4:5**) — **Hot Pink + Jet Black + Neon Lime + Pastel Lavender 3×2 Dot Matrix** (tight-tracked heavy neo-grotesque typography + asymmetric 70/30 two-zone split + high-voltage neon lime subhead)
+     4. **`DAHdCJb5nBs`** (*from template `EAHZVO8jkK0`*, `1080×1920` **9:16** Story) — **Solid Emerald Green + Pure Crisp Off-White Swiss Functionalist Hairline Grid** (ultra-clean centered Swiss typography bounded by razor-thin horizontal rules)
+     5. **`DAHdCMUvDcc`** (*from template `EAHZsIni_Tk`*, `1200×1200` **1:1** Square / Carousel) — **Pastel Lavender + Electric Ultramarine Blue 2×2 Modular Bento Grid** (bold geometric display header over four uniform numbered `01–04` bento tiles)
+2. **Preserve Native Canva Style & Per-Post Color Uniqueness (No Teal-Navy Clones):** **Every post MUST have a genuinely different color style, typography pairing, and layout structure.** Never delete a Canva template's own color palette, background texture, tilted pills, dot matrix, hairlines, serif/sans display mix, or layout geometry just to force `#0A2239` Deep Teal-Navy + `#2DD4BF` mint rectangles across every post. Keep each copied template's native design DNA intact while updating copy, matching visuals/cutouts cleanly to the template's light/bright/dark tone, and stamping the official NerdIT pill logo (`MAHcv-kLkA4`) in a clean non-clashing spot.
+3. **Strict Font Visibility & Mobile Legibility Rule (`>= 14px` Feed Equivalent):** Display headlines can use the template's distinct creative typography (editorial condensed serif, heavy neo-grotesque, geometric bold, Swiss functionalist), but **short and small text** (tags, pills, bullet lists, lesson/hour counts, A/B/C/D options, handles, CTAs) must **never** use cursive, handwritten, script, or thin ornate fonts (`contrast >= 4.5`). On `1080px`-wide canvases, **bullet text must stay `>= 32–36px` bold** (so it renders `>= 14px` clearly on mobile feeds).
+4. **Website Globe Icon & Stylish Dual-Badge Pricing Shift (Mandatory Across Posts):**
+   - **Always place a crisp globe icon right before the website URL (`nerdit.in`):** Stamp `MAHdCXRfeSM` (white), `MAHdCfcSHkI` (dark), or `MAHdCQGraaU` (lime) inside a clean URL bar or pill (`[🌐] nerdit.in`).
+   - **Stylish Free-vs-Certificate Shift:** Never dump `"Course free • Cert ₹299"` as flat plain copy. Style two distinct cues so users immediately read the shift: an accent pill (**`COURSE IS FREE`** / **`COURSE IS 100% FREE`**) clearly separated by spacing/contrast/arrow from **`Want Certificate? → ₹299 Optional`** (or an outlined contrasting pill **`Cert → ₹299 Optional`**).
+   - **Visual-First Bento Boxes:** Inside `2×2` or grid tiles (`DAHdCMUvDcc`), pair crisp relevant 3D illustrations/icons (`MAHdCXTH2IQ`, `MAHdCbPSuH8`, `MAHdCbQKN1I`, `MAHdCerDtOU`) with each box's label instead of plain text-only blocks.
+5. **Factual Truth & Visual QA:** Lesson counts, hours, tool names, and certificate policy (`Course FREE; Optional Certificate ₹299`; never `"free certificate"`) must match course JSON. Keep top spacing balanced (never leave oversized blank voids above the NerdIT logo). Read back rendered PNGs (`read_file`) before running `finalize: "commit"`.
+
+---
+
+## Step 5: Creativity Engine — Hook × Visual Device × Metaphor × Critique
+
+Avoid generic flat boxes or look-alike palettes by planning a **4-Axis Creative Brief** before editing any fresh Canva template (never repeat the same color style or layout family across posts in a batch):
+
+1. **4-Axis Creative Matrix (Vary Every Post):**
+   - **Hook Angle:** *Dilemma Story* (`"Your ML model hits 99% train, 61% test..."`), *Challenge Puzzle* (Word Tiles / Anagram / `2×2` MCQ), *Contrarian Myth*, *Research Newsflash*, *Step Roadmap*, or *Outcome Proof*.
+   - **Visual Device:** Preserve the chosen Canva template's native centerpiece — *2×2 Numbered Bento Grid* (`DAHdCMUvDcc`), *Tilted Layered Pill Collage + Starbursts* (`DAHdCOJQxmM`), *Asymmetric Geometric Block Split + Dot Matrix* (`DAHdCBBso5Y`), *Feature Pill Stack + Subject Cutout* (`DAHdCGtDuag`), or *Swiss Functionalist Hairline Frame* (`DAHdCJb5nBs`).
+   - **Background & Color Style (Mandatory Per-Post Change):** Every post in a pack must shift cleanly to a distinct palette family — e.g. **White/Cobalt/Magenta** -> **Oatmeal Beige/Butter Yellow/Charcoal** -> **Hot Pink/Black/Neon Lime** -> **Emerald Green/Off-White** -> **Pastel Lavender/Electric Blue** (only use Deep Teal-Navy sparingly as 1 slot, never the default!).
+   - **Depth & Motion Cues:** Head-over-banner layering, tilted pill angles, dot-matrix accents, starburst stickers, and hairline rules — **preserve native Canva curves, shadows, and illustrations** instead of flattening into uniform rectangles.
+
+2. **Multi-Slide Narrative Arc (For Carousels — Every Slide Has a Distinct Visual Role):**
+   - **Slide 1 (Scroll-Stopper Cover):** Bold hero hook + expressive student/metaphor visual + glowing tag badge + directional arrow.
+   - **Slide 2 (Visual System / Bento Breakdown):** `2×2` or asymmetrical Bento grid (`1` hero concept + `2–3` concise cards, max `8–12` words each) or `01 -> 04` connected path.
+   - **Slide 3 (Tactile Code / Workspace Proof):** Close-up real IDE, Jupyter regression/loss plot, or architecture mockup proving practical hands-on output.
+   - **Slide 4 (Clean Conversion Breather):** High-contrast summary separating *Free Study* vs *Optional ₹299 Certificate* + bottom-centered CTA & `MAHcv-kLkA4`.
+
+3. **Tech Concept -> Visual Metaphor Mapping:**
+   - **APIs / HTTP (`GET`, `POST`):** Live Login/App UI modal + `4` hand-held option cards or client-to-server glowing route paths.
+   - **Data Cleaning / ETL:** Glowing 3D folder overflowing with data charts / sorting bins into structured warehouse shelves.
+   - **Model Tuning / Overfitting:** U-shaped training vs validation loss curve float, speedometer vs warning indicator, or parameter dial.
+   - **Roadmaps / Study Habits:** Tilted pill hack cards, Swiss grid steps, or `01–04` ultramarine bento milestones.
+
+4. **`1.5s` Thumb-Stop Self-Critique Gate:**
+   - **Distinctness & Focal Point Check:** Does this post look unmistakably different in color palette, typography feel, and layout from the adjacent post, with one clear focal point grabbing attention in `< 1.5s`?
+   - **Ratio Check:** `4:5` feed (`16:9` covers, `9:16` reels/stories, `1:1` grids), clear visual breathing room, readable headline hierarchy, and crisp legible sans-serif across every small element.
+   - **Fresh Gallery Template Refresh:** Periodically import the **top 5 newest Canva-launched templates** from `canva.com/templates` into **`Future Vision Computers`**, tag them here (`Template ID -> Saved ID | Aspect | Palette | Typography | Layout`), and always `copy-design` -> `edit-design`.

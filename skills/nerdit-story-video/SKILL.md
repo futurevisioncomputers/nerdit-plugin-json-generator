@@ -250,17 +250,7 @@ again. Check in this order, and stop at the first step the owner is not happy wi
 Pexels credits) to `<images>/video/`. It re-runs the plan check first. `stage.html` draws every
 frame; open it and call `renderAt(seconds)` to inspect a moment.
 
-**Thumbnail (owner, 2026-11-04; brand-studio look 2026-11-20):** the course has one story video, so
-one thumbnail, drawn by the brand-studio plugin in the course's own look (the same look as its social
-intro carousel): the course title on a band, the first lesson's code when it is short (else its first
-three lesson titles), the key idea (`"thumbnail": {"key_idea": "..."}` in the plan, else the first
-scene's key idea) and a student photo from the brand-studio library, or the course picture when the course has
-one (`<workdir>/images/pictures/`, made with nerdit-social-posts `pictures.py`; the thumbnail takes the style the
-intro carousel did not). To use the owner's own photo
-instead, copy it to `<images>/video/presenter.jpg` and set `"thumbnail": {"photo": "presenter.jpg",
-"facing": "left"}`; its background must be light. `--thumbnail-only` redoes it for an already built
-video. Needs brand-studio installed (`python -m pip install -e <brand-studio-plugin>/engine`); without
-it a full build keeps the scene-frame thumbnail and says so.
+**Course Cover Pages & Thumbnails (`16:9` Compulsory Canva-Only Rule):** Source every **`16:9` (`1280×720` / `1024×571`)** course cover page and video thumbnail strictly from an existing **Canva template** in **`Future Vision Computers`** (`DAHcvugIfdw`, `DAHcvjEb53c`, `DAHcvlmiBfs`) using `../nerdit-social-posts/references/canva-template-catalog.md`: rounded translucent top header (`22–32%` height rotated across Blue, Crimson Rose, Violet, Emerald, Indigo, Amber), bold condensed uppercase white title (`8–11%` H) + crisp sans subtitle (`3.8–4.5%` H), `68–78%` developer desk scene with dual monitors + head depth-overlap + `3–4` 3D topic badges (omit NerdIT pill logo on clean catalog course covers; include `MAHcv-kLkA4` on social promos/reels). *(Legacy fallback note: `--thumbnail-only` / `build_video.py` frame output still exists for automated topic-clip packaging.)*
 
 Rendering takes about 1.5× the video's length with 3 workers (a 2-hour course took 3 hours).
 Run it in the background, with its output in a log; it prints a line per worker every 5 video

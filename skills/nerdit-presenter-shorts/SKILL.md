@@ -89,3 +89,4 @@ it over.
 - Type code into a plan, or show a number or claim the course does not contain.
 - Put Hindi on screen, or an API key in a file.
 - Upload, publish or share a short.
+- Create new end-card, frame, thumbnail, or banner templates using own AI design tools: follow `../nerdit-social-posts/references/canva-template-catalog.md` and take **Canva templates only** from **`Future Vision Computers`** matched to the Short/Reel intent (Launch Hero `DAE6pjn6yNs`, Multi-Course Collage `DAHcvjVLfgc`, Feature Proof `DAFF0SZaqck`, or Monochrome/Pop contrast), customized with updated official **NerdIT logo** (`MAHcv-kLkA4`) and clean, clearly visible non-fancy sans-serif typography for all short/small labels.

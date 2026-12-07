@@ -100,3 +100,4 @@ Tell the user:
 - Invent numbers, names, prices or results the section does not contain.
 - Ask Veo to draw code, tables, numbers or any words; those go on overlays.
 - Call a video API, upload, or publish anything.
+- Invent new social/thumbnail/end-card design templates from AI tools: follow `../nerdit-social-posts/references/canva-template-catalog.md` so any reel, story, thumbnail, or banner visual template comes strictly from Canva (`Future Vision Computers`) segregated by design category & rotated style, with clearly visible non-fancy sans-serif small fonts and the official NerdIT logo (`MAHcv-kLkA4`).

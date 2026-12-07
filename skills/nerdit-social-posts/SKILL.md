@@ -29,17 +29,10 @@ without Reels.
 
 ## Steps
 
-0. **Trend refresh** (whenever `plan` says "No fresh looks left", and at least once a month). Owner's
-   rule: never the same design twice, always new inspiration. Each course takes one brand-studio look
-   for all its posts (intro, carousels, Stories, LinkedIn cards, Reels, video thumbnail), and no other
-   course may use it; NERDIT has 13 looks today. Look at every image in `~/.nerdit-social/inspiration/`
-   (posts the owner saved because they liked them) and, if you can browse, at current design-trend
-   round-ups for social posts. From the general ideas only (colour mood, type feel, motif) write a new
-   look JSON for brand-studio (`name`, `inspiration`, `palette`, `fonts`, `motif`; shape and rules in
-   brand-studio's SKILL.md) and add it with `brand-studio refresh nerdit <look.json>`; it prints
-   `checks passed` or the problems to fix. Never copy a creator's layout, art, characters, text or
-   brand. Pages are light (owner, 2026-11-20: no dark backgrounds; code panels stay dark); the checker
-   refuses a dark page. New looks appear in the next pilot for the owner's OK.
+0. **Top-5 New Canva-Launched Templates Only — Per-Post Distinct Color Style, Native Styling & Crisp Fonts.** Always follow `references/canva-template-catalog.md` inside Canva's **`Future Vision Computers`** workspace (`https://www.canva.com/templates/` -> open 5 newest distinct templates -> `copy-design` → `edit-design` → `export-design`):
+   - **Step 1 — Categorize & Pick Fresh Canva-Launched Templates (Never Reuse Previous Batch Files):** Classify the request (*Course Cover `16:9`*, *Feature/Bento `4:5` or `1:1`*, *Editorial/Tips Collage*, *Quiz*, *Tech Newsflash*, *Intent Reel `9:16`*), and pull from the **top 5 newly launched, visually distinct templates from Canva's template gallery** (currently `DAHdCGtDuag` White/Cobalt/Magenta, `DAHdCOJQxmM` Oatmeal Beige/Butter Yellow/Charcoal Editorial, `DAHdCBBso5Y` Hot Pink/Black/Neon Lime Geometric, `DAHdCJb5nBs` Emerald Green/White Swiss Functionalist Story, `DAHdCMUvDcc` Pastel Lavender/Electric Blue `2×2` Bento Grid — refresh directly from `canva.com/templates` via `browser`/owner for new batches). Never copy/re-skin the prior batch's created files.
+   - **Step 2 — Mandatory Per-Post Color Style & Native Typography Preservation:** **Every social post MUST use a genuinely different color combination, font feel, and layout.** Never overwrite every template with `#0A2239` Deep Teal-Navy + `#2DD4BF` mint rectangles. Keep each template's own palette, shapes, tilted pills, dot grids, hairlines, and display-font contrast (condensed editorial serif, heavy neo-grotesque, Swiss functionalist, geometric UI sans) intact while defaulting to **`4:5` (`1080×1350`)** feed, **`9:16`** Story/Reel, **`1:1`** grid, or **`16:9`** Cover (`55:45`–`60:40` visual-to-text budget).
+   - **Creativity Engine (`references/canva-template-catalog.md` Step 5):** Pick a non-repeating **4-Axis Creative Brief** (`Hook Angle × Visual Device × Color/Background Style × Depth/Motion Cue`), match swapped photos/cutouts to the template's light/bright/dark canvas, run the **`1.5s` Thumb-Stop Critique**, stamp the official NerdIT logo (`assets/nerdit-logo.png`, `600×152` opaque white-right pill; Canva asset `MAHcv-kLkA4`), and keep **all short/small text** crisp readable sans-serif (no tiny cursive/script/thin fonts). Never invent new templates via `create-design`, Gemini template prompts, or `brand-studio refresh`. *(Legacy local `brand-studio` rendering rules remain below only for compatibility with existing test scripts.)*
 1. **Plan.** `python scripts/build_pack.py plan <workdir> --url COURSE_PAGE [--course-id ID] [--start YYYY-MM-DD] [--days 10]`
    `--url` is the live course page, `https://nerdit.in/course/<slug>/preview`. The admin import gives
    a course a new id and slug, so never build it from the JSON: ask the owner, or find the course's
@@ -93,9 +86,7 @@ without Reels.
   (`<n> — Title`), and the pack has no Reels (stories, carousels and LinkedIn cards keep their days). Get the
   course JSON from the admin (Data manager, View all courses, Export JSON) and save it as
   `course-<name>_output.json` in the workdir.
-- **Intro carousel.** A course's first pack opens with item `d01-intro` (format carousel, `"kind": "intro"`) in
-  day 1's carousel slot: six slides (why learn, real questions, what you'll learn, real project, skills, call
-  to action) drawn by the brand-studio plugin in the course's own look, the same look as its video thumbnail.
+- **Intro carousel (Canva Template Only).** Duplicate a multi-page carousel template in **`Future Vision Computers`** on Canva (`copy-design`) covering why learn, real questions, what you'll learn, real project, skills, and call to action, with the updated official **NerdIT logo** (`assets/nerdit-logo.png` / Canva `MAHcv-kLkA4`). Populate words from the course JSON only (no invented numbers, claims, or "free certificate"). *(Note: legacy `brand-studio` intro fields in `pack-plan.json` are kept below for script validation compatibility.)*
   Fill its `intro` words in `pack-plan.json` from the lessons only (shape and rules: brand-studio's SKILL.md):
   hook headline and subline, 3 question cards (text + keyword), project text, 4 skill cards, cta subline (drawn
   as a card; say what the course covers in plain words, e.g. "9 lessons: logistic regression, decision trees ...
@@ -105,10 +96,9 @@ without Reels.
   intro's Instagram and LinkedIn captions like any carousel's. Needs brand-studio installed
   (`python -m pip install -e <brand-studio-plugin>/engine`).
 
-## Course pictures (owner 2026-11-28)
+## Course pictures (Image objects inside Canva templates)
 
-The intro carousel's cover and closing page, and the story video's thumbnail, show a course picture made in the
-owner's Gemini app (subscription, no API). One set per course, in `<workdir>/images/pictures/`:
+Keep real or Gemini-generated course photos strictly as **replaceable image objects** inserted inside a copied **Canva template** (`update_fill` / `insert_fill` alongside official NerdIT logo `assets/nerdit-logo.png` / Canva `MAHcv-kLkA4`), never as standalone AI-generated templates. Never invent a design layout outside Canva. For photo objects generated in `~/.nerdit-social/` / `<workdir>/images/pictures/`:
 
 1. `python scripts/pictures.py prompts <workdir> --look "<the course look's colours, e.g. soft lilac and white>"`
    writes `prompts.md` with two prompts: **card** (a bright desk scene, framed on the page, the page keeps the course
