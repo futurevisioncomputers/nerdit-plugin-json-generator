@@ -124,3 +124,24 @@ Avoid generic flat boxes or look-alike palettes by planning a **4-Axis Creative 
    - **Distinctness & Focal Point Check:** Does this post look unmistakably different in color palette, typography feel, and layout from the adjacent post, with one clear focal point grabbing attention in `< 1.5s`?
    - **Ratio Check:** `4:5` feed (`16:9` covers, `9:16` reels/stories, `1:1` grids), clear visual breathing room, readable headline hierarchy, and crisp legible sans-serif across every small element.
    - **Fresh Gallery Template Refresh:** Periodically import the **top 5 newest Canva-launched templates** from `canva.com/templates` into **`Future Vision Computers`**, tag them here (`Template ID -> Saved ID | Aspect | Palette | Typography | Layout`), and always `copy-design` -> `edit-design`.
+
+## 6. Live Reel Music Trends, Hooks & Coding/Workspace Stock Inspiration (Pre-Reel Check)
+
+Before generating or packaging any **Instagram Reel (`9:16`)**, always fetch live music velocity, trending Reels formats, and real tech/workspace visual inspiration across these reference sources rather than exporting silent video (`Audio: False`) or reusing stale static layouts:
+
+1. **Three-Tier Trending Music Pipeline (Mandatory On Every Standalone Reel):**
+   - **Tier 1 — Direct Streamable Daily Top 50 (`https://instagram-trending.snaplytics.io/`):** Fetch the SSR HTML and parse Next.js Flight stream entries (`instagram.fccu*.fna.fbcdn.net/o1/v/t2/f2/m69/*.mp4`) alongside song rank, title, and artist to grab real current trending audio previews.
+   - **Tier 2 — Rising & Breakout Velocity (`https://virlo.ai/data/trending-songs-on-instagram`):** Check 7-day new-Reel adoption counts and *"Breakout sounds that just took off"* to catch **Rising** sounds early instead of late saturated hits.
+   - **Tier 3 — Weekly Context & Business-Account Check (`https://www.socialpilot.co/blog/instagram-reels-trends`):** Verify lifecycle stage (*Rising* vs *Peak*), mood alignment, and **Business Account restriction safety** (prefer clean trending instrumentals, synth/electronic drops, or unrestricted tracks suited to coding/career topics).
+   - **Audio Mix Standard:** Never ship a silent standalone Reel (`Audio: False`). For visual/animated showcase Reels, scan frame RMS energy to slice directly at the **peak-energy chorus/drop window**, apply `afade` in/out, normalize to `-14 LUFS` (`loudnorm=I=-14:TP=-1.5:LRA=11`), and encode stereo AAC `48 kHz @ 192 kbps` (verified via `ffmpeg -af volumedetect`). For voiceover Reels, duck the trending bed to `5–10%` (~`-18 dB` to `-22 dB`) underneath clear speech.
+
+2. **High-Reach Reel Hooks & Formats (`SocialPilot` / `Virlo`):**
+   - **Catch Rising Formats Early:** Rotate *Split-Screen Contrasts* (*Beginner vs Pro* / *Old Way vs AI Stack*), *Fast-Cut Code Build Beat-Sync*, *Saveable 4-Step Roadmap Listicle*, and *Curiosity Challenge / POV*.
+   - **First `1–3s` Scroll-Stop + Mute-First Clarity:** Open immediately with a Curiosity Gap, Call-Out, or Direct Challenge hook; keep bold sans-serif on-screen copy scannable without sound, and structure capstone/project takeaways to earn **Shares + Saves** (Instagram's top non-follower & Trial Reels ranking signals).
+
+3. **Real Coding & Workspace Stock Photography Layering (`Pexels` Pattern):**
+   - Supplement Canva foreground cutouts and flat color canvases with authentic high-craft coding/workspace photography from stock libraries like **Pexels** (`https://www.pexels.com/photo/...` / Canva Stock):
+     - **Active Multi-Monitor Coding (`pexels.com/photo/...-7988086/`):** Person actively programming across laptop + external code display — ideal atmospheric backdrop for *AI Engineer / Forward Deployed AI* builds.
+     - **Warm Tactile Code Desk (`pexels.com/photo/...-574073/`):** Turned-on laptop displaying code editor beside a notebook & pen on warm wood — ideal for *Oatmeal Beige / Editorial / Bootcamp* cards.
+     - **Bright Modern Code Workspace (`pexels.com/photo/...-34804001/`):** Open laptop showing code in a clean modern studio — ideal for *Swiss Grid / Emerald / Lavender Bento* layouts.
+   - **Composite Rule:** Blend Pexels/Canva coding scenes softly as atmospheric background depth (`10–35%` subtle gradient-masked layers) or crisp framed workspace cards alongside foreground hero cutouts so Reels look grounded in real software engineering workspaces.
