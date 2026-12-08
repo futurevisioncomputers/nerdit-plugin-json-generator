@@ -1,6 +1,12 @@
 # Course Autopilot: one command from input JSON to a published, promoted course
 
 Date: 2026-12-02. Status: design, awaiting owner approval.
+
+> **Change 2026-12-08 (owner):** no social posts in this chain. "Remove the social post part from automation
+> completely from this lesson generation because we already developed a different social post app for this." The
+> owner makes a course's posts separately with Brand Studio and fresh Canva templates (those Reels differ from the
+> course video). The pilot is the lesson and its video clip only. Every social pack, pack import and auto-post step
+> below is struck; where this note and the text differ, this note wins.
 Related: `skills/nerdit-chapter-generator/SKILL.md` ("Pilot lesson first", "After the owner's OK: run to the end"),
 `skills/nerdit-story-video`, `skills/nerdit-lesson-illustrator`, `skills/nerdit-social-posts`,
 `skills/nerdit-article-poster/scripts/scheduled_run.ps1` (the unattended Claude run this copies),
@@ -19,8 +25,9 @@ finished course waiting for one Publish tap, after which the posts, Shorts, Reel
 - Runs **from the owner's PCs**, by command, not on GitHub ("i want to command to generate courses from my pcs").
 - **Writer mode is chosen per run**: Claude, or Gemini ("hydrogen", Antigravity `agy`). Codex is added as a third mode
   (my proposal: it is already proven as the first writer in Article Studio).
-- **Pilot first**, then after the owner's OK: all lessons, the AI lesson pictures, the story video, the social pack and
-  auto-posting, the YouTube upload of `story.mp4`, Shorts and Reels, and an article.
+- **Pilot first**, then after the owner's OK: all lessons, the AI lesson pictures, the story video, the YouTube upload
+  of `story.mp4`, and an article. ~~The social pack and auto-posting, Shorts and Reels~~ (struck 2026-12-08: social
+  posts are made separately with Brand Studio).
 - Scope is the full course (option "B"): text plus AI pictures plus the story video.
 - **Voice spend limit**: warn and mail the admin at 50 %, 70 % and 90 % of a monthly limit; after 90 %, new voice
   stops automatically.
@@ -41,7 +48,7 @@ Non-goals
 - Running course generation on GitHub Actions (rejected: the owner wants the PC; lesson pictures need Chrome anyway).
 - Rotating several accounts of one service to get past its limits (not built; see §11).
 - Making the course live automatically.
-- New social post types: the existing social pack is used as it is.
+- Any social post (2026-12-08): the owner makes them separately with Brand Studio.
 - An admin page for voice use (mails plus a `status` command are enough for now).
 
 Anti-goals (a failure even if everything "works")
@@ -133,14 +140,11 @@ Stage 2, full (starts at `ok`):
     **Stop: waits for the owner's Publish** (the tick checks whether `isDraft` turned false).
 
 Stage 3, promote (starts when the course is live):
-12. Social pack for the live course URL (`nerdit-social-posts`, Claude + scripts). Its pilot OWNER_OK is written by
-    the conductor citing the course pilot OK and the Publish date (the owner's one OK covers the posts; Publish is the
-    second look). The existing auto-post then posts pack items (Reels, YouTube Shorts, carousels, cards) unless the
-    owner skips them, with the existing 20:00 warning mail.
-13. Social pack import in the admin (Chrome, the same page the owner uses today).
+12. ~~Social pack for the live course URL~~ (struck 2026-12-08: no social posts in this chain).
+13. ~~Social pack import in the admin~~ (struck 2026-12-08).
 14. Article: nothing to run on the PC. Article Studio's server-side topic picker gives a course published in the last
     14 days with no article first place, as a course spotlight (small nerdit change, §6.9).
-15. Done: mail "Course <title> is live, N posts booked, article planned for <date>".
+15. Done: mail "Course <title> is live, article planned for <date>".
 
 ### 6.3 State, ticks, locks, failures
 
@@ -240,7 +244,7 @@ The key never appears in logs, files or prompts; `claude -p` runs do not receive
 1. **Voice meter** (§6.6, §6.10 voice and notify actions). Protects every video run, manual ones included.
 2. **Conductor**: commands, state, hourly tick, pilot stop, `ok`/`fix`, resume, toasts and mails, Claude writer mode,
    running the chapter generator and video steps.
-3. **Admin import as Draft by Chrome + Publish watch + social pack import + article picker change.**
+3. **Admin import as Draft by Chrome + Publish watch + article picker change.** (Social pack import struck 2026-12-08.)
 4. **YouTube upload of story.mp4.**
 5. **Lesson pictures in Gemini (Chrome)**, removing the last owner stop; then the **Codex** mode; then the **Gemini**
    mode spike and, if it passes, the Gemini mode.
@@ -274,9 +278,8 @@ deploy only with the owner's OK).
 
 ## 11. Settled after the builder check (overrides anything above that differs)
 
-1. **Social pack OK.** The owner's own words (2026-12-01): "after ok it generate all lessons, videos, social post and
-   autopost". So the conductor writes the pack's `pilot/OWNER_OK` itself, holding the date, the owner's words from the
-   course `ok` command, that sentence, and the Publish date. The hook checks the file exists; Stage 3 is unattended.
+1. ~~**Social pack OK.**~~ Struck 2026-12-08: the owner removed social posts from this chain ("we already developed a
+   different social post app for this"). The conductor never writes a pack's `pilot/OWNER_OK`.
 2. **Unlisted link in a draft course** is fine: it is today's manual flow (an unlisted video is not listed or searched).
    **First post timing:** the admin's pack import moves day 1 to the first free day after the import, items post in
    their planned hour unless skipped, and the 20:00 mail warns the evening before. No extra delay is added.

@@ -326,6 +326,10 @@ Do not stop to ask "shall I continue?" between these steps, on any model:
    gets one (Step 1.7), then the course bundle (Step 5d), and deliver it (Step 6).
 The only other stops: a check that still fails after its fix rounds, or a missing tool (exit 2).
 
+**No social posts** (owner, 2026-12-08). This run and its pilot make no social post, Reel, carousel,
+story card or pack, and never ask whether to make one. The owner makes a course's social posts
+separately, with Brand Studio and fresh Canva templates; those Reels differ from the course video.
+
 Process every lesson object in the input array. For each lesson:
 
 ### 2a. Preserve source metadata (copy exactly — no changes, no reformatting)

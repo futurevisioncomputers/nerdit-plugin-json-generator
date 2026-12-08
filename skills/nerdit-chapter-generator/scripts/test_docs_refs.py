@@ -187,3 +187,10 @@ def test_the_pilot_ok_runs_the_course_to_the_end():
     assert "One file is produced and delivered per run" not in skill
     deliver = skill[skill.index("## Step 6"):skill.index("## Multi-Lesson Handling")]
     assert "bundle" in deliver and "practice pack" in deliver
+
+
+def test_course_run_makes_no_social_posts():
+    # owner 2026-12-08: social posts are made separately with Brand Studio, never by a course run or its pilot.
+    skill = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+    assert "nerdit-social-posts" not in skill and "build_pack.py" not in skill
+    assert "No social posts" in skill and "Brand Studio" in skill
