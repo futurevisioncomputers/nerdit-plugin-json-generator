@@ -42,8 +42,8 @@ def add_intro(items: list[dict], src: dict, first_pack: bool) -> None:
     first = src["clips"][0] if src.get("clips") else {"lessonId": items[0]["lessonId"], "topic": 1}
     items.append({"id": "d01-intro", "date": day1, "time": "13:00", "format": "carousel", "kind": "intro",
                   "title": (src.get("course") or {}).get("title") or "Course intro",
-                  "platforms": ["instagram", "linkedin", "pinterest"], "lessonId": first["lessonId"], "topic": first["topic"],
-                  "intro": copy.deepcopy(WORDS_SKELETON), "captions": {"instagram": "", "linkedin": "", "pinterest": ""}})
+                  "platforms": ["linkedin"], "lessonId": first["lessonId"], "topic": first["topic"],   # pictures: LinkedIn only
+                  "intro": copy.deepcopy(WORDS_SKELETON), "captions": {"linkedin": ""}})
     items.sort(key=lambda it: (it["date"], it["time"]))
 
 

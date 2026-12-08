@@ -53,7 +53,7 @@ def test_themes_layouts_and_platform_tables():
     for fmt in FORMATS:
         assert set(PLATFORMS[fmt]) <= set(ALLOWED_PLATFORMS[fmt])
     assert ALLOWED_PLATFORMS["reel"] == ["instagram", "facebook", "pinterest", "youtube"]
-    assert all("pinterest" in PLATFORMS[f] and "pinterest" in ALLOWED_PLATFORMS[f] for f in PLATFORMS)   # every pack image pins
+    assert all("pinterest" in PLATFORMS[f] for f in ("reel", "story"))   # the Reel and the Story pin
 
 
 def test_topics_used_by_an_earlier_pack_are_skipped():
@@ -83,3 +83,11 @@ def test_skill_doc_agrees_that_reels_reach_youtube():
     doc = (Path(__file__).resolve().parent.parent / "SKILL.md").read_text(encoding="utf-8")
     assert "the server never sees it" not in doc          # Reels list youtube now; the admin uploads them
     assert "Reels list `youtube` in `platforms`" in doc
+
+
+def test_carousels_and_feed_cards_go_to_linkedin_only():
+    # Owner, 2026-12-08: Instagram, Facebook and Pinterest get the Reel and the Story; picture posts go to LinkedIn.
+    assert PLATFORMS["carousel"] == ["linkedin"] and PLATFORMS["feed"] == ["linkedin"]
+    assert PLATFORMS["story"] == ["instagram", "facebook", "pinterest"]
+    items = day_plan(src_with_topics(12), date(2026, 11, 18), 10)
+    assert all(i["platforms"] == ["linkedin"] for i in items if i["format"] in ("carousel", "feed"))

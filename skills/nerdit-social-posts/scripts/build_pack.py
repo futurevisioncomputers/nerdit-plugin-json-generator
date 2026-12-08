@@ -32,8 +32,8 @@ import openers
 from dayplan import day_plan
 
 IST = timezone(timedelta(hours=5, minutes=30))
-ITEM_KEYS = ("id", "date", "time", "format", "platforms", "title", "media", "cover", "captions", "pinterestMedia", "lessonId", "topic",
-             "style", "layout")
+ITEM_KEYS = ("id", "date", "time", "format", "platforms", "title", "media", "cover", "video", "captions", "pinterestMedia",
+             "lessonId", "topic", "style", "layout")
 
 
 def _clip_title(src: dict, item: dict) -> str:
@@ -184,8 +184,19 @@ def render_items(src: dict, plan: dict, items: list[dict], out_dir: Path) -> lis
             if len(picks) >= 2:                  # fewer: the server pins the first slide as an image
                 entry["pinterestMedia"] = picks
         made.append({k: entry[k] for k in ITEM_KEYS if k in entry})
+    add_story_videos(made, out_dir)
     shutil.rmtree(out_dir / "_work", ignore_errors=True)
     return made
+
+
+def add_story_videos(made: list[dict], out_dir: Path) -> None:
+    """Each Story carries its day's Reel as `video` (reel.story_video: cut to a Story's length when longer). Its picture
+    card stays in `media`: Pinterest pins it, and the server posts it when a video Story fails. A day without a Reel
+    (a course without video, or a pilot that drew no Reel that day) keeps the picture Story."""
+    reels = {m["date"]: m["media"][0] for m in made if m["format"] == "reel" and m.get("media")}
+    for m in made:
+        if m["format"] == "story" and m.get("date") in reels:
+            m["video"] = reel.story_video(out_dir / reels[m["date"]], out_dir).name
 
 
 def _read_plan(packdir: Path) -> dict:

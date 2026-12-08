@@ -43,18 +43,22 @@ without Reels.
    (owner's rules: a pack is made and uploaded on different days; courses do not share a day). It writes
    `<workdir>/social-pack/<name>-<start>/pack-plan.json` (`<packdir>`) and refuses to replace an
    existing one (`--force` replaces it).
-   Per day: a Reel (19:00) and a Story card (10:00) on Instagram + Facebook; Tuesday and Friday a
-   carousel (13:00, Instagram + LinkedIn); Monday, Wednesday, Thursday a LinkedIn feed card (09:30).
-   Every item also goes to Pinterest (owner 2026-11-22: reach all of India and nearby countries); a
-   carousel's pin takes at most 5 slides, which `build` picks (`pinterestMedia`).
+   Per day: a Reel (19:00) on Instagram, Facebook, Pinterest and YouTube, and a Story (10:00) on
+   Instagram, Facebook and Pinterest. The Story shows that day's Reel as video (`video`: the Reel's MP4,
+   or its first 60 s with a fade when the Reel is longer); its picture card stays in `media`, because
+   Pinterest pins it and the server posts it when a video Story fails. A day without a Reel keeps the
+   picture Story. Tuesday and Friday a carousel (13:00) and Monday, Wednesday, Thursday a feed card
+   (09:30) go to **LinkedIn only** (owner 2026-12-08: picture posts get almost no reach on Instagram,
+   Facebook and Pinterest; those get Reels).
    One topic per day, in course order, never repeated; a later pack for the same course skips the
    topics earlier packs used, so it continues the course. Times are IST. Reels carry the clip's
    narration with a soft background pad that ducks under the voice; `--no-pad` (or `"pad": false`
    in `pack-plan.json`) leaves the narration alone.
 2. **Write the words** in `pack-plan.json`. Change only `hook`, `slides[].text`/`hook`, and
    `captions`. Leave ids, dates, times, formats and themes as they are. `platforms` may only change
-   when the owner asks (reel and story: instagram, facebook, pinterest; carousel and feed: any of
-   instagram, facebook, linkedin, pinterest).
+   when the owner asks (reel: instagram, facebook, pinterest, youtube; story: instagram, facebook,
+   pinterest; carousel and feed: any of instagram, facebook, linkedin, pinterest, but the plan sends them
+   to LinkedIn only). Never remove a Story's `video`.
    - Reel `hook`: drawn above the video. English, one idea, at most 2 lines (about 28 characters a
      line). The plan fills it with the topic's key idea; sharpen it into a claim or a named mistake.
      First read `~/.nerdit-social/audit.md` and `swipe.md` when they exist (social-craft research) and lean
@@ -93,7 +97,7 @@ without Reels.
   and a full project", not lesson jargon) and its `keyword` (a few words of it, e.g. "9 lessons", marked).
   Lesson titles and the project title come from the course JSON; numbers in headlines, the hook and the cta
   only from lesson counts, durations and titles. `pilot` and `build` stop on empty or untrue words. Write the
-  intro's Instagram and LinkedIn captions like any carousel's. Needs brand-studio installed
+  intro's LinkedIn caption like any carousel's (the intro goes to LinkedIn only). Needs brand-studio installed
   (`python -m pip install -e <brand-studio-plugin>/engine`).
 
 ## Course pictures (Image objects inside Canva templates)

@@ -168,6 +168,11 @@ def _file_problems(it: dict, packdir: Path) -> list[str]:
     iid, fmt = it["id"], it["format"]
     out = []
     names = [(n, fmt) for n in it.get("media") or []] + ([(it["cover"], "cover")] if it.get("cover") else [])
+    if it.get("video"):
+        if fmt == "story":
+            names.append((it["video"], "story-video"))
+        else:
+            out.append(f"{iid}: only a story takes a video")
     for name, kind in names:
         path = packdir / name
         if not path.is_file():
@@ -184,6 +189,16 @@ def _file_problems(it: dict, packdir: Path) -> list[str]:
                 out.append(f"{iid}: {name} is {info['seconds']:.1f} s; at most {source.MAX_REEL:.0f}")
             if not info["audio"]:
                 out.append(f"{iid}: {name} has no audio")
+            continue
+        if kind == "story-video":             # the day's Reel (or its cut) shown in the Story
+            if path.suffix.lower() != ".mp4":
+                out.append(f"{iid}: {name} must be .mp4")
+                continue
+            info = reel.probe(path)
+            if info["size"] != (1080, 1920):
+                out.append(f"{iid}: {name} is {info['size'][0]}x{info['size'][1]}; expected 1080x1920")
+            if info["seconds"] > reel.STORY_MAX:
+                out.append(f"{iid}: {name} is {info['seconds']:.1f} s; a Story video is at most {reel.STORY_MAX:.0f} s")
             continue
         if path.suffix.lower() not in IMAGE_EXT:
             out.append(f"{iid}: {name} must be JPEG or PNG")

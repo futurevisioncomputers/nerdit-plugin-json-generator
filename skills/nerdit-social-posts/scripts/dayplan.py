@@ -24,7 +24,9 @@ LAYOUTS = ("stack", "split")
 
 TIMES = {"story": "10:00", "carousel": "13:00", "reel": "19:00", "feed": "09:30"}   # IST
 PLATFORMS = {"reel": ["instagram", "facebook", "pinterest", "youtube"], "story": ["instagram", "facebook", "pinterest"],
-             "carousel": ["instagram", "linkedin", "pinterest"], "feed": ["linkedin", "pinterest"]}   # every pack image pins; Reels are Shorts too
+             "carousel": ["linkedin"], "feed": ["linkedin"]}
+# Owner, 2026-12-08: picture posts get almost no reach on Instagram, Facebook and Pinterest, so they get the
+# Reel (also a YouTube Short) and the Story (the day's Reel as video); carousels and feed cards go to LinkedIn.
 # What the owner may pick for each format; equals the server's PACK_FORMAT_PLATFORMS.
 ALLOWED_PLATFORMS = {"reel": ["instagram", "facebook", "pinterest", "youtube"], "story": ["instagram", "facebook", "pinterest"],
                      "carousel": ["instagram", "facebook", "linkedin", "pinterest"],

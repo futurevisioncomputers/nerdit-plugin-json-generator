@@ -88,3 +88,21 @@ def test_idea_cue_that_repeats_the_hook_is_dropped():
             {"kind": "idea", "text": "Too late", "start": 72.0, "end": 80.0}]
     kept = reel_cues(cues, " A request goes in. ", 72.0)
     assert [c["text"] for c in kept] == ["request", "The dict becomes JSON"]
+
+
+def test_story_video_is_the_reel_itself_when_it_fits_a_story(tmp_path):
+    import reel
+    from conftest import synthetic_mp4
+    mp4 = synthetic_mp4(tmp_path / "d01-reel.mp4", 1080, 1920, 2)
+    assert reel.story_video(mp4, tmp_path) == mp4 and reel.STORY_MAX == 60.0
+
+
+def test_story_video_cuts_a_long_reel_to_the_story_limit(tmp_path, monkeypatch):
+    import reel
+    from conftest import synthetic_mp4
+    mp4 = synthetic_mp4(tmp_path / "d01-reel.mp4", 1080, 1920, 4)
+    monkeypatch.setattr(reel, "STORY_MAX", 3.0)
+    out = reel.story_video(mp4, tmp_path)
+    info = probe(out)
+    assert out.name == "d01-reel-story.mp4" and info["size"] == (1080, 1920) and info["audio"]
+    assert 2.5 <= info["seconds"] <= 3.05

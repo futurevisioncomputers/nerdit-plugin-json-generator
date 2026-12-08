@@ -13,6 +13,8 @@ import source
 
 FPS = 30
 CTA_SECONDS = 2.0
+STORY_MAX = 60.0        # seconds: the longest video a Story takes (a longer Reel is cut for the Story)
+STORY_FADE = 1.0        # the cut Story fades out over its last second
 OPENER_FADE = 0.4       # the course opener fades into the topic clip over its last 0.4 s
 # A soft generated chord under the voice (owner, 2026-11-19: music under the narration; no licensed track).
 # One chord per theme, so the sound changes with the look.
@@ -147,3 +149,19 @@ def make_reel(src: dict, item: dict, hook: str, out_dir: Path, tl: dict | None =
                                 work / "cta.png", length, mp4, pad_for(look["name"]) if pad else None,
                                 opener=opener, opener_seconds=opener_seconds), check=True)
     return mp4, cover
+
+
+def story_video(mp4: Path, out_dir: Path) -> Path:
+    """The day's Reel as the Story's video (owner, 2026-12-08: the 10:00 Story shows that day's Reel). A Reel that
+    fits a Story is used as it is (the same file, uploaded once); a longer one is cut to STORY_MAX seconds with a
+    fade out, as <reel id>-story.mp4."""
+    import imageio_ffmpeg
+    if probe(mp4)["seconds"] <= STORY_MAX:
+        return mp4
+    out = Path(out_dir) / f"{mp4.stem}-story.mp4"
+    fade_at = f"{max(STORY_MAX - STORY_FADE, 0.0):.3f}"
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-i", str(mp4), "-t", f"{STORY_MAX:.3f}",
+                    "-vf", f"fade=t=out:st={fade_at}:d={STORY_FADE}", "-af", f"afade=t=out:st={fade_at}:d={STORY_FADE}",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out)], check=True)
+    return out

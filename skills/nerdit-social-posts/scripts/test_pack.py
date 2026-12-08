@@ -382,3 +382,57 @@ def test_render_items_writes_the_carousel_pin_slides(tmp_path, monkeypatch):
     assert made[0]["pinterestMedia"] == [0, 1, 2, 3]
     no_pin = dict(item, id="d05-carousel", platforms=["instagram"], captions={"instagram": "x"})
     assert "pinterestMedia" not in build_pack.render_items(src, {"courseUrl": LIVE_URL, "start": "2026-11-19"}, [no_pin], out)[0]
+
+
+def test_render_items_gives_each_story_its_days_reel_as_video(tmp_path, monkeypatch):
+    import cues
+    import reel
+    import slides
+    from source import load_source
+    src = load_source(write_workdir(tmp_path))
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "pack-plan.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(cues, "checked_timeline", lambda s: {})
+    monkeypatch.setattr(reel, "make_reel", lambda src, it, hook, out_dir, tl=None, pad=True, look=None, opener=None:
+                        (out_dir / f"{it['id']}.mp4", out_dir / f"{it['id']}-cover.jpg"))
+    monkeypatch.setattr(reel, "story_video", lambda mp4, out_dir: out_dir / f"{mp4.stem}-story.mp4")
+    monkeypatch.setattr(slides, "make_card", lambda src, it, h, out_dir, marker, day, turn: out_dir / f"{it['id']}.jpg")
+    story = {"id": "d01-story", "format": "story", "date": "2026-11-19", "time": "10:00",
+             "platforms": ["instagram", "facebook", "pinterest"], "captions": {}}
+    day_reel = {"id": "d01-reel", "format": "reel", "date": "2026-11-19", "time": "19:00", "hook": "h",
+                "platforms": ["instagram"], "captions": {"instagram": "x"}}
+    lone = dict(story, id="d02-story", date="2026-11-20")
+    items = [story, day_reel, lone]
+    made = {m["id"]: m for m in build_pack.render_items(src, {"courseUrl": LIVE_URL, "start": "2026-11-19", "items": items}, items, out)}
+    assert made["d01-story"]["video"] == "d01-reel-story.mp4" and made["d01-story"]["media"] == ["d01-story.jpg"]
+    assert "video" not in made["d02-story"] and "video" not in made["d01-reel"]
+
+
+def _edit(pack: Path, change) -> None:
+    manifest = json.loads((pack / "pack.json").read_text(encoding="utf-8"))
+    change(manifest["items"])
+    (pack / "pack.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def test_a_story_may_carry_its_days_reel_as_video(tmp_path):
+    pack = make_pack(tmp_path)
+    _edit(pack, lambda items: items[1].update(video="d01-reel.mp4"))
+    assert check(pack) == []
+
+
+def test_story_video_problems_are_caught(tmp_path, monkeypatch):
+    import reel
+    pack = make_pack(tmp_path)
+    synthetic_mp4(pack / "small.mp4", 720, 1280, 2)
+    _edit(pack, lambda items: (items[1].update(video="small.mp4"), items[0].update(video="d01-reel.mp4"),
+                               items[2].update(video="gone.mp4")))
+    problems = check(pack)
+    assert "d01-story: small.mp4 is 720x1280; expected 1080x1920" in problems
+    assert "d01-reel: only a story takes a video" in problems
+    assert "d02-carousel: only a story takes a video" in problems
+    monkeypatch.setattr(reel, "STORY_MAX", 1.0)
+    _edit(pack, lambda items: (items[1].update(video="d01-reel.mp4"), items[0].pop("video"), items[2].pop("video")))
+    assert check(pack) == ["d01-story: d01-reel.mp4 is 2.0 s; a Story video is at most 1 s"]
+    _edit(pack, lambda items: items[1].update(video="nope.mp4"))
+    assert check(pack) == ["d01-story: missing nope.mp4"]
