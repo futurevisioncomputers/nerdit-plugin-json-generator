@@ -18,7 +18,8 @@ The owner already has automatic articles, social posts, Trend Reels and video to
 chain of manual requests: run the chapter generator, wait at the pilot, make the lesson pictures by hand from
 `PROMPTS.md`, run apply, build the video, upload `story.mp4` to YouTube, import the bundle in the admin, make the
 social pack, import it. The owner wants to give an input file and a command, approve one pilot, and get back a
-finished course waiting for one Publish tap, after which the posts, Shorts, Reels and an article follow by themselves.
+finished course waiting for one Publish tap, after which an article follows by itself (posts, Shorts and Reels struck
+2026-12-08: made separately with Brand Studio).
 
 ## 2. What the owner decided (2026-12-01 and 2026-12-02)
 
@@ -281,8 +282,7 @@ deploy only with the owner's OK).
 1. ~~**Social pack OK.**~~ Struck 2026-12-08: the owner removed social posts from this chain ("we already developed a
    different social post app for this"). The conductor never writes a pack's `pilot/OWNER_OK`.
 2. **Unlisted link in a draft course** is fine: it is today's manual flow (an unlisted video is not listed or searched).
-   **First post timing:** the admin's pack import moves day 1 to the first free day after the import, items post in
-   their planned hour unless skipped, and the 20:00 mail warns the evening before. No extra delay is added.
+   ~~**First post timing:** the admin's pack import moves day 1 …~~ (struck 2026-12-08: no pack in this chain).
 3. **Admin import page** takes the bundle zip (`CourseImportView.tsx`, zip file input). The Draft switch lives in the
    course details (`CourseDetailsView.tsx`, "Draft (hidden from catalog)") and shows in the publish review
    (`PublishView.tsx`). Chrome's file upload refuses files under `~/.nerdit-social`; the bundle sits in the workdir.
