@@ -5,8 +5,9 @@ Date: 2026-12-02. Status: design, awaiting owner approval.
 > **Change 2026-12-08 (owner):** no social posts in this chain. "Remove the social post part from automation
 > completely from this lesson generation because we already developed a different social post app for this." The
 > owner makes a course's posts separately with Brand Studio and fresh Canva templates (those Reels differ from the
-> course video). The pilot is the lesson and its video clip only. Every social pack, pack import and auto-post step
-> below is struck; where this note and the text differ, this note wins.
+> course video). The pilot is the lesson and its video clip only. Nothing in the chain makes or offers a social post,
+> during the pilot, after it or after delivery, until the owner asks for one. Every social pack, pack import and
+> auto-post step below is struck; where this note and the text differ, this note wins.
 Related: `skills/nerdit-chapter-generator/SKILL.md` ("Pilot lesson first", "After the owner's OK: run to the end"),
 `skills/nerdit-story-video`, `skills/nerdit-lesson-illustrator`, `skills/nerdit-social-posts`,
 `skills/nerdit-article-poster/scripts/scheduled_run.ps1` (the unattended Claude run this copies),

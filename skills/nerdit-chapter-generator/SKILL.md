@@ -327,8 +327,10 @@ Do not stop to ask "shall I continue?" between these steps, on any model:
 The only other stops: a check that still fails after its fix rounds, or a missing tool (exit 2).
 
 **No social posts** (owner, 2026-12-08). This run and its pilot make no social post, Reel, carousel,
-story card or pack, and never ask whether to make one. The owner makes a course's social posts
-separately, with Brand Studio and fresh Canva templates; those Reels differ from the course video.
+story card or pack, and never ask whether to make one. That holds for the pilot, for the run to the end
+after it, and after delivery, until the owner asks for a social post in their own message. The owner
+makes a course's social posts separately, with Brand Studio and fresh Canva templates; those Reels
+differ from the course video.
 
 Process every lesson object in the input array. For each lesson:
 

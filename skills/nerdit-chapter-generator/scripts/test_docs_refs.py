@@ -194,3 +194,5 @@ def test_course_run_makes_no_social_posts():
     skill = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
     assert "nerdit-social-posts" not in skill and "build_pack.py" not in skill
     assert "No social posts" in skill and "Brand Studio" in skill
+    # owner 2026-12-08: none for the pilot or after it, until the owner asks for one.
+    assert "until the owner asks" in skill
