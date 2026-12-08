@@ -76,7 +76,20 @@ Calibrated directly from NerdIT's `819×1024`/`818×1024` portrait cards (`4:5` 
 ## Step 4: Top-5 New Canva Templates, Native Style Preservation & Font Rule
 
 1. **Pull Top 5 New Canva-Launched Gallery Templates (Never Reuse Last Campaign's Files):** Do **not** pull copies from our own recently edited/created files inside the account (`DAFF0SZaqck`, `DAHcw...`, etc.) when making fresh social posts. Before creating a new social pack or sample batch, source **5 newly launched, visually distinct templates directly from Canva's live template gallery** (`https://www.canva.com/templates/` -> click **Customize this template** into **`Future Vision Computers`**, using the `browser` tool or user gallery pick), preferring **2026-dated releases** and **Canva AI Templates Lab** functionalist/geometric/editorial drops:
-   - **Active Fresh 5-Template Gallery Set (`2026` Imports in `Future Vision Computers` — ALWAYS `copy-design` before editing):**
+   - **One fresh template per design, never reused (owner, 2026-12-08).** Every new design concept starts from a different, newly customized gallery template. No template may be used for two designs, not even within one campaign. The Canva connector cannot open the public gallery; Canva confirmed that only "Customize this template" brings a gallery template into the account. So each pack is made like this:
+     1. Count the designs in the pack.
+     2. Customize exactly that many fresh, visually distinct gallery templates in one browser session, one per design. Pick a different palette, font feel and layout for each.
+     3. Close the browser.
+     4. Edit each customized copy directly through the connector (`edit-design`, then `export-design`).
+     5. Record each gallery template ID in the used list below, so it is never picked again.
+   - Publishing copies as team brand templates (`publish-brand-template`) adds nothing when each template is used once, so it is not part of the workflow.
+   - **Used templates (2026-12-08; never pick these gallery IDs again):** The list shows each template's brand template ID, then its gallery ID. Templates 2–5 were customized and published as brand templates; each is reserved for exactly one design and is retired after that design.
+     1. **`EAHdJBA5KeA`** (*gallery `EAHISgFCxyA`*, `1080×1920` **9:16** Reel). Lime + black retro OS window, pixel font, stacked photo frames that play bottom layer first, popup + cursor animation lasting 4.5 s. **USED** for the Linux Reel `DAHdIgJbBRE` (retired). Lesson learned: the popup title animates out after 1 s, so always add a title card that stays on screen.
+     2. **`EAHdJCWr1-0`** (*gallery `EAHUN7Lf1k4`*, **9:16** Story). Cream + black + orange accents, line illustrations of people, editorial date block.
+     3. **`EAHdJAk22Rw`** (*gallery `EAHZKS_5AbQ`*, `1080×1350` **4:5** Carousel). Cream + red + black functionalist grid, large red sans headline, hairline rule.
+     4. **`EAHdJKHR3aI`** (*gallery `EAHbs21CvCw`*, **4:5** Feed). Sky-blue soft gradient + black neo-digital, square frame motif. Its one design copy is `DAHdJDuaeWs`, reserved for the next feed post.
+     5. **`EAHdJCmGKyo`** (*gallery `EAHYgRb5QG4`*, `1280×720` **16:9** Thumbnail/Cover). Yellow + black + white bold tech, laptop hero, "WATCH THIS" tag.
+   - **Previous campaign set (do not reuse for new campaigns; `copy-design` only for edits to that campaign):**
      1. **`DAHdCGtDuag`** (*from template `EAHKodD-b24`*, `1080×1350` **4:5**) — **White + Cobalt Blue + Magenta Pills + Tech Subject Cutout** (clean geometric UI sans + bright stacked feature pills + right subject cutout + cobalt bottom bar)
      2. **`DAHdCOJQxmM`** (*from template `EAG3O7yvlvg`*, `1080×1350` **4:5**) — **Warm Oatmeal Beige + Pastel Butter-Yellow + Deep Charcoal Editorial Serif & Tilted Pill Collage** (condensed editorial display serif + crisp sans inside tilted rounded-pill cards + starburst accents + dark charcoal footer)
      3. **`DAHdCBBso5Y`** (*from template `EAHZY9ZzZ_0`*, `1080×1350` **4:5**) — **Hot Pink + Jet Black + Neon Lime + Pastel Lavender 3×2 Dot Matrix** (tight-tracked heavy neo-grotesque typography + asymmetric 70/30 two-zone split + high-voltage neon lime subhead)
