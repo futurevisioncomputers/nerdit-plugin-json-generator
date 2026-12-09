@@ -404,7 +404,7 @@
 
   // ------------------------------------------------------------------ player
   function Player(block, view, ui) {
-    var m = view.steps.length, index = 0, timer = null, playing = false;
+    var m = view.steps.length, index = 0, timer = null, playing = false, touched = false;
     function render() {
       ui.count.textContent = 'Step ' + index + ' of ' + m;
       ui.back.disabled = index <= 1;
@@ -438,14 +438,16 @@
       render();
       timer = setTimeout(tick, STEP_MS);
     }
-    ui.play.addEventListener('click', function () { if (playing) pause(); else play(); });
+    // Any button press means the learner is driving: autoplay must not take over later.
+    ui.play.addEventListener('click', function () { touched = true; if (playing) pause(); else play(); });
     ui.next.addEventListener('click', function () {
+      touched = true;
       pause();
       if (index < m) { view.steps[index](); index++; render(); }
     });
-    ui.back.addEventListener('click', function () { pause(); if (index > 1) jump(index - 1); });
-    ui.replay.addEventListener('click', function () { jump(1); play(); });
-    return { jump: jump, play: play, stop: stopTimer, last: m };
+    ui.back.addEventListener('click', function () { touched = true; pause(); if (index > 1) jump(index - 1); });
+    ui.replay.addEventListener('click', function () { touched = true; jump(1); play(); });
+    return { jump: jump, play: play, stop: stopTimer, last: m, touched: function () { return touched; } };
   }
 
   function controls() {
@@ -519,11 +521,17 @@
     } else {
       player.jump(1);
       if (typeof IntersectionObserver === 'function') {
+        // Start when 40% of the visual shows, or when it fills half the screen:
+        // a tall visual on a small phone can never reach 40%.
         io = new IntersectionObserver(function (entries) {
           each(entries, function (e) {
-            if (e.isIntersecting && io) { io.disconnect(); io = null; player.play(); }
+            if (!io || !e.isIntersecting) return;
+            var screen = e.rootBounds ? e.rootBounds.height : window.innerHeight;
+            if (e.intersectionRatio < 0.4 && e.intersectionRect.height < 0.5 * screen) return;
+            io.disconnect(); io = null;
+            if (!player.touched()) player.play();
           });
-        }, { threshold: 0.4 });
+        }, { threshold: [0, 0.1, 0.2, 0.3, 0.4] });
         io.observe(block);
       } else {
         player.play();
@@ -554,4 +562,9 @@
 
   window.nerditMotion = { version: '1', icons: Object.keys(ICONS), mount: mount };
   mount(document);
+  // The loader sits after a lesson's first block. In a page the browser is still parsing (not the
+  // classroom, which injects the whole lesson first), later blocks arrive after this line has run.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { mount(document); });
+  }
 })();
