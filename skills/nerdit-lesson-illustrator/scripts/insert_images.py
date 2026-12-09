@@ -43,13 +43,16 @@ def _read_and_predict(slot: dict) -> list[str]:
     vid, steps = slot["id"], slot["explanation"]
     marks = MARKERS[:len(steps)] if len(steps) >= 2 else [""] * len(steps)
     items = "".join(f"<li>{(mk + ' ') if mk else ''}{_esc(st)}</li>" for mk, st in zip(marks, steps))
-    cq = slot["checkQuestion"]
     return [f'\n<ol class="nerdit-visual-read" data-nerdit-img="{vid}" '
-            f'style="list-style:none;padding-left:0">{items}</ol>',
-            f'\n<div class="nerdit-predict" data-nerdit-img="{vid}">'
+            f'style="list-style:none;padding-left:0">{items}</ol>', _predict(slot)]
+
+
+def _predict(slot: dict) -> str:
+    vid, cq = slot["id"], slot["checkQuestion"]
+    return (f'\n<div class="nerdit-predict" data-nerdit-img="{vid}">'
             '<div class="nerdit-predict-head">🤔 Try It — read the figure</div>'
             f'<p>{_esc(cq["question"])}</p><details class="nerdit-predict-answer"><summary>Show answer</summary>'
-            f'<p>{_esc(cq["answer"])} {_esc(cq["reasoning"])}</p></details></div>']
+            f'<p>{_esc(cq["answer"])} {_esc(cq["reasoning"])}</p></details></div>')
 
 
 def blocks_v2(slot: dict, svg: str | None) -> str:
@@ -74,7 +77,7 @@ def blocks_v2(slot: dict, svg: str | None) -> str:
 
 def motion_blocks(slot: dict) -> str:
     """references/motion.md markup: intro, the block (spec, plain-text fallback, caption), and for
-    journey and data the reading steps and check question. "<" in the spec is written \\u003c: the
+    journey and data a check question (no reading steps). "<" in the spec is written \\u003c: the
     admin's sanitizer deletes a script whose text looks like a tag."""
     vid, spec = slot["id"], slot["spec"]
     raw = json.dumps(spec, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
@@ -84,8 +87,8 @@ def motion_blocks(slot: dict) -> str:
            f'<script type="application/json" class="nerdit-motion-spec">{raw}</script>\n'
            f'<ol class="nerdit-motion-fallback">{items}</ol>\n'
            f'<div class="nerdit-figure-caption">{_esc(slot["caption"])}</div>\n</div>']
-    if slot["style"] in mf.MOTION_READ:
-        out += _read_and_predict(slot)
+    if slot["style"] in mf.MOTION_CHECKED:
+        out.append(_predict(slot))
     return "".join(out)
 
 

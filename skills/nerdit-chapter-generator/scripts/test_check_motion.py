@@ -47,7 +47,7 @@ def data(rows=(("Surat", 1200), ("Vesu", 850))):
                                                                     "rows": [[2050]]}]}]}
 
 
-def block(spec, vid, siblings=None, items=None, raw=None):
+def block(spec, vid, siblings=None, items=None, raw=None, read=False):
     style = spec["style"]
     if siblings is None:
         siblings = style in ("journey", "data")
@@ -57,9 +57,10 @@ def block(spec, vid, siblings=None, items=None, raw=None):
            f'  <script type="application/json" class="nerdit-motion-spec">{raw or json.dumps(spec)}</script>\n'
            f'  <ol class="nerdit-motion-fallback">{lis}</ol>\n'
            f'  <div class="nerdit-figure-caption">The interpreter reads the file.</div>\n</div>\n')
+    if read:
+        out += f'<ol class="nerdit-visual-read" data-nerdit-img="{vid}"><li>Follow the token.</li></ol>\n'
     if siblings:
-        out += (f'<ol class="nerdit-visual-read" data-nerdit-img="{vid}"><li>Follow the token.</li></ol>\n'
-                f'<div class="nerdit-predict" data-nerdit-img="{vid}"><div class="nerdit-predict-head">Try It</div>'
+        out += (f'<div class="nerdit-predict" data-nerdit-img="{vid}"><div class="nerdit-predict-head">Try It</div>'
                 f'<p>What runs the file?</p></div>\n')
     return out
 
@@ -161,9 +162,16 @@ def test_spec_over_4096_bytes_fails():
 
 def test_siblings():
     errors = cm.check_lesson(lesson(s1_extra=block(journey(), "py01-m1", siblings=False)))
-    assert any("reading steps" in e for e in errors)
+    assert any("check question" in e for e in errors)
     errors = cm.check_lesson(lesson(block(story(), "py01-m0", siblings=True)))
     assert any("check question" in e for e in errors)
+
+
+def test_motion_visual_carries_no_reading_steps():
+    # The animation steps through the process itself; a numbered list under it repeats it.
+    for spec, vid in ((journey(), "py01-m1"), (story(), "py01-m0")):
+        errors = cm.check_lesson(lesson(s1_extra=block(spec, vid, read=True)))
+        assert any("no reading steps" in e for e in errors), errors
 
 
 def test_style_attribute_must_match_spec():

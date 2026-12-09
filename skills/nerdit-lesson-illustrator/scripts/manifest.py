@@ -35,11 +35,12 @@ STYLE_FILE = Path(__file__).resolve().parent.parent / "references" / "style.md"
 PLAN_KEYS = ("lessonId", "section", "heading", "position", "reason", "subject", "alt", "caption")
 KINDS = ("diagram", "illustration", "screen", "process", "motion")
 # A motion visual is drawn on the page by /nerdit-motion.js from its spec: no file, prompt or drawing,
-# and it is not one of the MAX_ANIMATED diagrams. journey and data carry reading steps and a check
-# question; story and bands carry only the intro and caption (references/motion.md).
+# and it is not one of the MAX_ANIMATED diagrams. It steps through the process itself, so it never
+# carries reading steps (explanation); journey and data add a check question, story and bands carry
+# only the intro and caption (references/motion.md).
 MOTION_KEYS = ("lessonId", "section", "heading", "position", "kind", "style", "spec", "question", "objective",
                "takeaway", "misconception", "intro", "caption")
-MOTION_READ = ("journey", "data")
+MOTION_CHECKED = ("journey", "data")
 # AI-drawn kinds whose prompt comes from build_prompt; "process" pictures a process or data flow.
 PROMPTED = ("illustration", "screen", "process")
 MARKERS = "①②③④⑤"
@@ -255,8 +256,14 @@ def _validate_v2(s: dict) -> list[str]:
             errors.append(f"{where}: style {s.get('style')} does not match the spec's style {spec.get('style')}")
         if s.get("position") == "replace-figure" and not s.get("replaces"):
             errors.append(f"{where}: replace-figure needs replaces (the old figure's aria-label start)")
-        if s.get("style") not in MOTION_READ:
-            return errors
+        if s.get("explanation"):
+            errors.append(f"{where}: a motion visual steps through the process itself: no explanation "
+                          "(reading steps)")
+        if s.get("style") in MOTION_CHECKED:
+            cq = s.get("checkQuestion") or {}
+            if not all(str(cq.get(k) or "").strip() for k in ("question", "answer", "reasoning")):
+                errors.append(f"{where}: checkQuestion needs question, answer and reasoning")
+        return errors
     elif s.get("position") in MOTION_ONLY_POSITIONS:
         errors.append(f"{where}: position {s.get('position')} is for motion items only")
     if not 1 <= len(s.get("explanation") or []) <= len(MARKERS):
@@ -338,8 +345,8 @@ def add_slots_v2(m: dict, course: dict, plan: dict, replan: str | None = None) -
         motion = p.get("kind") == "motion"
         if motion:
             missing = [k for k in MOTION_KEYS if p.get(k) in (None, "", [], {})]
-            if p.get("style") in MOTION_READ:
-                missing += [k for k in ("explanation", "checkQuestion") if p.get(k) in (None, "", [], {})]
+            if p.get("style") in MOTION_CHECKED and p.get("checkQuestion") in (None, "", [], {}):
+                missing.append("checkQuestion")
             if p.get("position") == "replace-figure" and not p.get("replaces"):
                 missing.append("replaces")
         else:

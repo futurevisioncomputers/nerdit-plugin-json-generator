@@ -8,7 +8,7 @@ description: >
   brief per slot, draws the diagrams, and writes a prompt sheet and placements for illustrations
   the user generates in their own tool (Codex CLI or any other); `apply` converts the generated
   images to small WebP files, checks each visual against its brief, inserts it with an intro,
-  reading steps and a check question, and produces a JSON plus image folder for the admin's
+  reading steps (none for animated visuals) and a check question, and produces a JSON plus image folder for the admin's
   "Import JSON + Images" page.
   Works for new courses (the chapter generator's output JSON) and existing courses (a JSON
   exported from the admin). Never calls an image API.
@@ -56,7 +56,8 @@ planning and before checking.
    changes), `story` (one comic opener before §1 that says why the lesson matters), `bands` (the
    lesson or course in stages). Item: `lessonId, section, heading, position, kind, style, spec,
    question, objective, takeaway, misconception, intro, caption`; `journey`/`data` add
-   `explanation` and `checkQuestion`. `position` may be `before-section` (story, course map) or
+   `checkQuestion`. Motion items never carry `explanation`: the animation steps through the process
+   itself, and reading steps under it are refused. `position` may be `before-section` (story, course map) or
    `replace-figure` with `replaces`: the start of the old figure's `aria-label`, which is removed
    and the motion visual goes in its place. Every number, code fragment, file name and table value
    in the spec must be in the lesson. Motion items need no file, prompt or drawing, and are not

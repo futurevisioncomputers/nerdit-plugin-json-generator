@@ -53,12 +53,10 @@ def _check_motion_slot(lesson_content: str, slot: dict) -> list[str]:
         errors.append(f"{where}: missing intro paragraph")
     if "nerdit-motion" not in by:
         return errors + [f"{where}: missing motion block"]
-    if slot["style"] in ("journey", "data"):
-        shown = (by.get("nerdit-visual-read") or "").count("<li")
-        if shown != len(slot["explanation"]):
-            errors.append(f"{where}: {shown} reading steps shown, {len(slot['explanation'])} expected")
-        if "nerdit-predict" not in by:
-            errors.append(f"{where}: missing check question")
+    if "nerdit-visual-read" in by:
+        errors.append(f"{where}: a motion visual steps through the process itself: no reading steps")
+    if slot["style"] in ("journey", "data") and "nerdit-predict" not in by:
+        errors.append(f"{where}: missing check question")
     return errors
 
 

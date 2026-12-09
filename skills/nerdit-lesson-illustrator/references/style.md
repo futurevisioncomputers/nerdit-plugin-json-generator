@@ -76,7 +76,8 @@ shows each section's planned `visual` and suggested `illustration`; plan from th
   | why the lesson matters, as a short scene with the course's people (once, before §1) | `story` |
   | the lesson or course at a glance, in stages; an architecture | `bands` |
 
-  A story or course map adds no reading steps or check question; a journey or data visual does.
+  No motion visual adds reading steps: the animation steps through the process itself. A journey
+  or data visual adds a check question; a story or course map does not.
   An old hand-drawn process figure is replaced, not doubled (`position: "replace-figure"`).
 - One objective per visual; split a crowded figure into two.
 - Diagrams use the lesson's own names, keys, dates and amounts — never invented ones.

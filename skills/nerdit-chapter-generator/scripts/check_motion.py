@@ -95,12 +95,15 @@ def _siblings(html: str, mo: Motion) -> list[str]:
     problems = []
     if "nerdit-visual-intro" not in classes:
         problems.append(f"{mo.id}: needs a one-line intro (nerdit-visual-intro)")
-    teaching = mo.spec.get("style") in ("journey", "data")
-    for cls, name in (("nerdit-visual-read", "reading steps"), ("nerdit-predict", "check question")):
-        if teaching and cls not in classes:
-            problems.append(f"{mo.id}: a {mo.spec['style']} visual needs {name} ({cls})")
-        if not teaching and cls in classes:
-            problems.append(f"{mo.id}: a {mo.spec['style']} visual gets only intro and caption, no {name}")
+    style = mo.spec.get("style")
+    checked = style in ("journey", "data")
+    if checked and "nerdit-predict" not in classes:
+        problems.append(f"{mo.id}: a {style} visual needs a check question (nerdit-predict)")
+    if not checked and "nerdit-predict" in classes:
+        problems.append(f"{mo.id}: a {style} visual gets only intro and caption, no check question")
+    # The animation steps through the process itself; a numbered list under it says it twice.
+    if "nerdit-visual-read" in classes:
+        problems.append(f"{mo.id}: a motion visual shows its own steps: no reading steps (nerdit-visual-read)")
     return problems
 
 

@@ -46,9 +46,10 @@ The finished frame must teach on its own: learners who reduce motion, and screen
 </div>
 ```
 
-- `journey` and `data` then get the illustrator's reading steps (`<ol class="nerdit-visual-read">`)
-  and check question (`<div class="nerdit-predict">`), tagged with the same `data-nerdit-img`.
-  `story` and `bands` get only the intro and the caption.
+- `journey` and `data` then get a check question (`<div class="nerdit-predict">`), tagged with the
+  same `data-nerdit-img`. `story` and `bands` get only the intro and the caption.
+- No visual gets reading steps (`<ol class="nerdit-visual-read">`): the animation steps through the
+  process itself, so a numbered list under it says the same thing twice. The checker refuses one.
 - The fallback list is exactly `fallback_items(spec)`: bands `"{stage}: {step}"` per step, journey
   `"{label}: {note}"` per station, data each step's caption, story `"{name}: {says}"` per panel.
 - The lesson illustrator writes this markup (`kind: "motion"` plan items, ids `<lessonId>-motion<n>`),

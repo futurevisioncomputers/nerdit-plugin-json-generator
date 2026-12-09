@@ -59,16 +59,18 @@ TEACH = {"question": "What happens to the file?", "objective": "See the file go 
          "takeaway": "The interpreter reads the file.", "misconception": "The file runs by itself.",
          "intro": "Follow the file from your editor to the screen.",
          "caption": "You write the file. The interpreter reads it and shows the result."}
-READ = {"explanation": ["The file is saved.", "The interpreter reads it.", "The output appears."],
-        "checkQuestion": {"question": "Who reads the file?", "answer": "The interpreter.",
-                          "reasoning": "It is the middle station."}}
+CHECK = {"checkQuestion": {"question": "Who reads the file?", "answer": "The interpreter.",
+                           "reasoning": "It is the middle station."}}
+READ = {"explanation": ["The file is saved.", "The interpreter reads it.", "The output appears."], **CHECK}
 
 
 def item(spec, position, section=1, heading=S1, **extra):
+    # A motion visual steps through the process itself: journey and data add only a check question.
     it = {"lessonId": LID, "section": section, "heading": heading, "position": position, "kind": "motion",
-          "style": spec["style"], "spec": spec, **TEACH, **extra}
+          "style": spec["style"], "spec": spec, **TEACH}
     if spec["style"] in ("journey", "data"):
-        it.update(READ)
+        it.update(CHECK)
+    it.update(extra)
     return it
 
 
@@ -100,6 +102,12 @@ def test_motion_item_validates_spec():
         assert any(problem in e for e in errors), errors
 
 
+def test_motion_item_with_reading_steps_is_refused():
+    m, errors = planned(dict(journey_item(), explanation=READ["explanation"]))
+    assert m["images"] == []
+    assert any("no explanation" in e for e in errors), errors
+
+
 def test_motion_not_counted_as_animated():
     diagram = {"lessonId": LID, "section": 2, "heading": S2, "position": "before-practice", "kind": "diagram",
                "animated": True, "labels": ["2050"], "sourceRefs": ["print(1200 + 850)"],
@@ -118,9 +126,10 @@ def test_insert_journey_with_siblings_and_loader():
     content = course["lessons"][0]["content"]
     vid = m["images"][0]["id"]
     assert vid == f"{LID}-motion1"
-    for cls in ("nerdit-visual-intro", "nerdit-motion", "nerdit-visual-read", "nerdit-predict"):
+    for cls in ("nerdit-visual-intro", "nerdit-motion", "nerdit-predict"):
         assert f'class="{cls}" data-nerdit-img="{vid}"' in content or \
             f'class="{cls}" data-style="journey" data-nerdit-img="{vid}"' in content, cls
+    assert "nerdit-visual-read" not in content
     assert content.count(LOADER) == 1
     assert content.index(LOADER) > content.index(f'<div class="nerdit-predict" data-nerdit-img="{vid}"')
     for line in mo.fallback_items(JOURNEY):
