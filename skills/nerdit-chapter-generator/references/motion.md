@@ -38,8 +38,8 @@ The finished frame must teach on its own: learners who reduce motion, and screen
 ## Markup
 
 ```html
-<p class="nerdit-visual-intro" data-nerdit-img="py01-m1">…one line…</p>
-<div class="nerdit-motion" data-style="journey" data-nerdit-img="py01-m1">
+<p class="nerdit-visual-intro" data-nerdit-img="python-setup-and-first-script-01-motion1">…one line…</p>
+<div class="nerdit-motion" data-style="journey" data-nerdit-img="python-setup-and-first-script-01-motion1">
   <script type="application/json" class="nerdit-motion-spec">{ …spec… }</script>
   <ol class="nerdit-motion-fallback"><li>Your file: sales_report.py</li>…</ol>
   <div class="nerdit-figure-caption">You write the file. The interpreter reads it and shows the result.</div>
@@ -51,9 +51,12 @@ The finished frame must teach on its own: learners who reduce motion, and screen
   `story` and `bands` get only the intro and the caption.
 - The fallback list is exactly `fallback_items(spec)`: bands `"{stage}: {step}"` per step, journey
   `"{label}: {note}"` per station, data each step's caption, story `"{name}: {says}"` per panel.
+- The lesson illustrator writes this markup (`kind: "motion"` plan items, ids `<lessonId>-motion<n>`),
+  places a story or course map with `position: "before-section"`, and puts a visual where an old
+  figure was with `position: "replace-figure"` + `replaces` (the start of that figure's `aria-label`).
 - Load the engine **once per lesson**, after the first motion block and its siblings:
   `<script src="/nerdit-motion.js"></script>`.
-- Write the spec raw, except `<` before a letter, `/` or `!`: write it `<` (the admin's
+- Write the spec raw, except `<` before a letter, `/` or `!`: write it `\u003c` (the admin's
   sanitizer deletes a script whose text looks like a tag). At most 4096 bytes per spec.
 
 ## Spec

@@ -123,3 +123,16 @@ def test_verify_structure_validates_nerdit_tests_blocks():
     bad_failures = "\n".join(failures({"lessons": [{"id": "l2", "content": bad_html}]}))
     assert "must sit inside .nerdit-tryit" in bad_failures
     assert "non-empty tests list" in bad_failures
+
+
+def test_a_motion_block_counts_as_the_lessons_visual():
+    # references/motion.md: a motion visual may replace a lesson's only figure (Lesson 1 pilot, 2026-12-09).
+    block = ('<div class="nerdit-motion" data-style="journey" data-nerdit-img="x-motion1">'
+             '<script type="application/json" class="nerdit-motion-spec">{"v":1}</script>'
+             '<ol class="nerdit-motion-fallback"><li>a</li></ol>'
+             '<div class="nerdit-figure-caption">Cap.</div></div>')
+    bare = {"lessons": [{"id": "x", "content": '<div class="nerdit-wrapper nerdit-simple"><p>Text.</p></div>'}]}
+    moving = {"lessons": [{"id": "x", "content": f'<div class="nerdit-wrapper nerdit-simple">{block}</div>'}]}
+    assert any("no nerdit-figure" in f for f in failures(bare))
+    assert not any("no nerdit-figure" in f for f in failures(moving))
+    assert not any("no nerdit-figure" in f for f in failures(moving, "v11"))

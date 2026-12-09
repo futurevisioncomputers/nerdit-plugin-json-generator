@@ -50,6 +50,17 @@ planning and before checking.
    Optional per item: `layout` (`single` or `contrast`) for illustration and process items;
    `animated: true` on a diagram whose idea is a sequence (at most two per course; draw it with
    figures.md template 18).
+   **Motion visuals** (`kind: "motion"`, contract `../nerdit-chapter-generator/references/motion.md`):
+   a process the learner watches happen, drawn on the page from a spec. Pick the style by what the
+   section shows: `journey` (one thing travels through steps, decisions or a loop), `data` (a table
+   changes), `story` (one comic opener before §1 that says why the lesson matters), `bands` (the
+   lesson or course in stages). Item: `lessonId, section, heading, position, kind, style, spec,
+   question, objective, takeaway, misconception, intro, caption`; `journey`/`data` add
+   `explanation` and `checkQuestion`. `position` may be `before-section` (story, course map) or
+   `replace-figure` with `replaces`: the start of the old figure's `aria-label`, which is removed
+   and the motion visual goes in its place. Every number, code fragment, file name and table value
+   in the spec must be in the lesson. Motion items need no file, prompt or drawing, and are not
+   counted as animated diagrams.
    Plan-level, from the course world: `props` (the course's own objects) and `characters`
    [{name, look}] for character sheets. `position` may also be `before-code`.
    Labels are copied exactly from the section or fixture. `explanation` is the visible reading
@@ -82,7 +93,12 @@ planning and before checking.
 4. `python scripts/insert_images.py --course <course.json> --images-dir <images>`. It also
    re-encodes heavy images already in the lessons (`--no-optimise` skips that). If it reports
    problems, nothing is written: fix them (usually `--replan <lesson-id>` for a moved paragraph)
-   and run again.
+   and run again. For a lesson with motion visuals, also run
+   `python ../nerdit-chapter-generator/scripts/check_motion.py --course <out.json> --lesson <lesson-id>`.
+   For an **existing course**, prove nothing else changed before the upload:
+   `python scripts/compare_courses.py --before <export.json> --after <out.json> --allow <lesson-id> [--allow ...]`
+   (same lessons in the same order, only allowed lessons' content changed, questions untouched,
+   course under 1,000,000 bytes — one Firestore document).
 5. Tell the user what was inserted, what is still waiting or failed (see "Regenerate" in
    `PROMPTS.md`), and the upload step:
    Admin → Import JSON + Images → `course-<chapter>_output.with-images.json` + folder `<images>/upload/`

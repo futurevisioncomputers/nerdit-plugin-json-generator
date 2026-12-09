@@ -238,6 +238,9 @@ def sql_code_blocks(tree: "Tree") -> list[tuple[str, str]]:
                 out.append(("try-it editor", text_of(n)))
     return out
 
+MOTION_VISUAL = {"story": "illustration", "bands": "course-map"}
+
+
 class Report:
     def __init__(self):
         self.passed = 0
@@ -417,7 +420,9 @@ def verify_structure(rep: Report, out: dict, contract: str):
         # code gives a learner nothing to anchor a concept to, and the decision table is
         # wide enough that almost every concept has an honest answer in it.
         figures = [n for n in tree.all if "nerdit-figure" in n.classes]
-        rep.check(bool(figures), f"{lid}: no nerdit-figure - every lesson needs at least one")
+        # A motion visual (references/motion.md) is a lesson figure drawn as steps; it may replace one.
+        motions = [n for n in tree.all if "nerdit-motion" in n.classes]
+        rep.check(bool(figures) or bool(motions), f"{lid}: no nerdit-figure - every lesson needs at least one")
 
         for i, fig in enumerate(figures, 1):
             where = f"{lid}: figure {i}"
@@ -491,6 +496,9 @@ def verify_structure(rep: Report, out: dict, contract: str):
                 # A figure missing data-visual is already a failure above; it still counts as
                 # the section's visual, so it must not also raise "no main visual".
                 kinds = {n.attrs.get("data-visual") or "unnamed" for n in walk(sec) if "nerdit-figure" in n.classes}
+                # A story is an illustration and bands a course map; a journey or data visual teaches.
+                kinds |= {MOTION_VISUAL.get(n.attrs.get("data-style"), "motion")
+                          for n in walk(sec) if "nerdit-motion" in n.classes}
                 if any("nerdit-chart-wrap" in n.classes for n in walk(sec)):
                     kinds.add("chart")
                 main = kinds - {"illustration", "course-map"}

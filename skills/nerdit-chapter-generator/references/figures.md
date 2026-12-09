@@ -619,6 +619,9 @@ figure template (1–15) instead.
 
 ## 18 · Animated diagram — a sequence the learner watches happen
 
+> For a process the learner should step through (a journey, a table changing, a lesson-opening
+> story or course map), use a motion visual instead: `references/motion.md`.
+
 For: a process whose meaning *is* its order or change — a split, folds taking turns, a pipeline,
 records being matched or removed. At most **two per course** (`manifest.py` refuses a third);
 everything else stays static. Only kind `diagram` can be animated (`"animated": true`).

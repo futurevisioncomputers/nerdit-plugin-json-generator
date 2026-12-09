@@ -17,11 +17,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-chapter-generator" / "scripts"))
 from titlecase import title_case  # noqa: E402  (shared with the lessons and the video)
 
-from lessonhtml import (AnchorNotFound, find_section, fixture_text, locate, remove_visual_blocks,
+import motion as mo  # noqa: E402  (chapter generator: the motion spec contract, references/motion.md)
+from lessonhtml import (AnchorNotFound, figure_span, find_section, fixture_text, locate, remove_visual_blocks,
                         section_fingerprint, section_text)
 
 STATUSES = ("planned", "converted", "passed", "failed", "inserted")
-POSITIONS = ("after-explanation", "before-practice", "before-code")
+# "before-section" opens a section (a story or course map before §1); "replace-figure" puts a motion
+# visual where the old figure named by `replaces` was (motion items only).
+POSITIONS = ("after-explanation", "before-practice", "before-code", "before-section", "replace-figure")
+MOTION_ONLY_POSITIONS = ("before-section", "replace-figure")
 # "contrast" draws the misconception (left, ✗) beside the correct way (right, ✓).
 LAYOUTS = ("single", "contrast")
 # Motion helps only a sequence or a change; keep it to the hardest one or two per course.
@@ -29,7 +33,13 @@ MAX_ANIMATED = 2
 MAX_PER_LESSON = 3
 STYLE_FILE = Path(__file__).resolve().parent.parent / "references" / "style.md"
 PLAN_KEYS = ("lessonId", "section", "heading", "position", "reason", "subject", "alt", "caption")
-KINDS = ("diagram", "illustration", "screen", "process")
+KINDS = ("diagram", "illustration", "screen", "process", "motion")
+# A motion visual is drawn on the page by /nerdit-motion.js from its spec: no file, prompt or drawing,
+# and it is not one of the MAX_ANIMATED diagrams. journey and data carry reading steps and a check
+# question; story and bands carry only the intro and caption (references/motion.md).
+MOTION_KEYS = ("lessonId", "section", "heading", "position", "kind", "style", "spec", "question", "objective",
+               "takeaway", "misconception", "intro", "caption")
+MOTION_READ = ("journey", "data")
 # AI-drawn kinds whose prompt comes from build_prompt; "process" pictures a process or data flow.
 PROMPTED = ("illustration", "screen", "process")
 MARKERS = "①②③④⑤"
@@ -238,6 +248,17 @@ def _validate_v2(s: dict) -> list[str]:
             errors.append(f"{where}: empty {key}")
     if len(s.get("alt") or "") > 150:
         errors.append(f"{where}: alt is over 150 characters")
+    if s.get("kind") == "motion":
+        spec = s.get("spec") if isinstance(s.get("spec"), dict) else {}
+        errors += [f"{where}: spec: {p}" for p in mo.validate_spec(spec)]
+        if spec.get("style") != s.get("style"):
+            errors.append(f"{where}: style {s.get('style')} does not match the spec's style {spec.get('style')}")
+        if s.get("position") == "replace-figure" and not s.get("replaces"):
+            errors.append(f"{where}: replace-figure needs replaces (the old figure's aria-label start)")
+        if s.get("style") not in MOTION_READ:
+            return errors
+    elif s.get("position") in MOTION_ONLY_POSITIONS:
+        errors.append(f"{where}: position {s.get('position')} is for motion items only")
     if not 1 <= len(s.get("explanation") or []) <= len(MARKERS):
         errors.append(f"{where}: explanation needs 1-{len(MARKERS)} steps")
     if s.get("kind") == "process":
@@ -254,6 +275,52 @@ def _validate_v2(s: dict) -> list[str]:
     return errors
 
 
+def motion_offset(content: str, slot: dict) -> int:
+    """Offset where a motion block goes in `content` (for replace-figure: where the old figure starts).
+    Raises AnchorNotFound instead of guessing."""
+    number, heading = slot["section"]["number"], slot["section"]["heading"]
+    if slot["position"] == "before-section":
+        return find_section(content, number, heading).start
+    if slot["position"] == "replace-figure":
+        return figure_span(content, number, heading, slot["replaces"])[0]
+    return locate(content, number, heading, slot["position"], slot.get("anchor") or None)
+
+
+def _motion_slot(m: dict, lesson: dict, p: dict, where: str) -> tuple[dict | None, list[str]]:
+    spec = p["spec"] if isinstance(p["spec"], dict) else {}
+    problems = [f"{where}: spec: {e}" for e in mo.validate_spec(spec)]
+    if spec.get("style") != p["style"]:
+        problems.append(f"{where}: style {p['style']} does not match the spec's style {spec.get('style')}")
+    if problems:
+        return None, problems
+    lid = p["lessonId"]
+    content = remove_visual_blocks(lesson.get("content") or "")
+    image_id = f"{lid}-motion{1 + sum(1 for s in m['images'] if s['lessonId'] == lid and s.get('kind') == 'motion')}"
+    slot = {
+        "version": 2, "id": image_id, "lessonId": lid, "lessonTitle": lesson.get("title", ""),
+        "section": {"number": p["section"], "heading": p["heading"]},
+        "position": p["position"], "anchor": p.get("anchor") or "", "replaces": p.get("replaces") or "",
+        "kind": "motion", "style": p["style"], "spec": spec,
+        "question": p["question"], "objective": p["objective"], "reason": p["objective"],
+        "sourceRefs": [], "knownTerms": list(p.get("knownTerms") or []), "newTerms": list(p.get("newTerms") or []),
+        "labels": [], "takeaway": p["takeaway"], "misconception": p["misconception"], "intro": p["intro"],
+        "caption": p["caption"], "alt": spec.get("label", ""),
+        "explanation": list(p.get("explanation") or []), "checkQuestion": dict(p.get("checkQuestion") or {}),
+        "subject": "", "app": "", "layout": "single", "animated": False,
+        "requestFile": "", "outputFile": f"{image_id}.motion", "aspect": "fit", "prompt": "",
+        # Nothing to generate or convert: the spec was checked above, so the slot is ready to insert.
+        "status": "passed", "check": {"result": "pass", "reason": "spec checked by motion.validate_spec"},
+        "sourceSha256": None, "bytes": None, "width": None, "height": None,
+    }
+    try:
+        motion_offset(content, slot)
+        slot["sourceFingerprint"] = section_fingerprint(content, p["section"], p["heading"])
+    except AnchorNotFound as e:
+        return None, [f"{where}: {e}"]
+    problems = _validate_v2(slot)
+    return (None, problems) if problems else (slot, [])
+
+
 def add_slots_v2(m: dict, course: dict, plan: dict, replan: str | None = None) -> list[str]:
     lessons = {l["id"]: l for l in course.get("lessons", [])}
     if plan.get("cast") is not None:
@@ -268,7 +335,15 @@ def add_slots_v2(m: dict, course: dict, plan: dict, replan: str | None = None) -
     errors, added = [], set()
     for i, p in enumerate(plan.get("items", []), 1):
         where = f"plan item {i}"
-        missing = [k for k in V2_KEYS if p.get(k) in (None, "", [], {})]
+        motion = p.get("kind") == "motion"
+        if motion:
+            missing = [k for k in MOTION_KEYS if p.get(k) in (None, "", [], {})]
+            if p.get("style") in MOTION_READ:
+                missing += [k for k in ("explanation", "checkQuestion") if p.get(k) in (None, "", [], {})]
+            if p.get("position") == "replace-figure" and not p.get("replaces"):
+                missing.append("replaces")
+        else:
+            missing = [k for k in V2_KEYS if p.get(k) in (None, "", [], {})]
         if p.get("position") == "after-explanation" and not p.get("anchor"):
             missing.append("anchor")
         if p.get("kind") == "diagram":
@@ -289,6 +364,16 @@ def add_slots_v2(m: dict, course: dict, plan: dict, replan: str | None = None) -
             continue
         if p["position"] not in POSITIONS or p["kind"] not in KINDS:
             errors.append(f"{where}: unknown position or kind")
+            continue
+        if motion:
+            slot, problems = _motion_slot(m, lessons[lid], p, where)
+            errors += problems
+            if slot is not None:
+                m["images"].append(slot)
+                added.add(lid)
+            continue
+        if p["position"] in MOTION_ONLY_POSITIONS:
+            errors.append(f"{where}: position {p['position']} is for motion items only")
             continue
         if p.get("animated") and p["kind"] != "diagram":
             errors.append(f"{where}: only a diagram can be animated")

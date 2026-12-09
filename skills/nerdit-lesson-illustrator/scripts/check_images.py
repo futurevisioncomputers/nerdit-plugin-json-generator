@@ -15,6 +15,9 @@ from lessonhtml import (IMG, SRC, AnchorNotFound, find_section, fixture_text, re
                         section_fingerprint, section_text, text, visual_elements)
 from svgcheck import check_svg, foreign_tokens
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-chapter-generator" / "scripts"))
+from check_motion import check_lesson as check_motion_lesson  # noqa: E402  (references/motion.md)
+
 TARGET = 150_000
 HARD = 250_000
 JSON_LIMIT = 1_048_576
@@ -38,7 +41,30 @@ def _host_ok(src: str) -> bool:
     return any(host == h or host.endswith("." + h) for h in ALLOWED_HOSTS)
 
 
+def _check_motion_slot(lesson_content: str, slot: dict) -> list[str]:
+    """A motion visual has no file to check; the lesson-wide rules (siblings, loader, traceability)
+    are check_motion's. Its section was compared with the plan before insertion (insert_images)."""
+    where, errors = f"{slot['lessonId']}: {slot['id']}", []
+    by = {}
+    for tag, el in visual_elements(lesson_content, slot["id"]):
+        cls = re.search(r'class="([^"]*)"', el)
+        by[(cls.group(1) if cls else tag)] = el
+    if not text(by.get("nerdit-visual-intro") or ""):
+        errors.append(f"{where}: missing intro paragraph")
+    if "nerdit-motion" not in by:
+        return errors + [f"{where}: missing motion block"]
+    if slot["style"] in ("journey", "data"):
+        shown = (by.get("nerdit-visual-read") or "").count("<li")
+        if shown != len(slot["explanation"]):
+            errors.append(f"{where}: {shown} reading steps shown, {len(slot['explanation'])} expected")
+        if "nerdit-predict" not in by:
+            errors.append(f"{where}: missing check question")
+    return errors
+
+
 def _check_v2(lesson_content: str, slot: dict, upload_dir: Path) -> list[str]:
+    if slot.get("kind") == "motion":
+        return _check_motion_slot(lesson_content, slot)
     where, errors = f"{slot['lessonId']}: {slot['id']}", []
     parts = visual_elements(lesson_content, slot["id"])
     by = {}
@@ -147,6 +173,8 @@ def check(course: dict, m: dict, upload_dir: Path) -> tuple[list[str], list[str]
             if s.get("version") == 2 and s["lessonId"] == lid and s["status"] == "inserted":
                 seen.add(s["id"])
                 errors += _check_v2(content, s, upload_dir)
+        if 'class="nerdit-motion"' in content:
+            errors += [f"{lid}: motion: {p}" for p in check_motion_lesson(content)]
     for s in m.get("images", []):
         if s["status"] == "inserted" and s["id"] not in seen:
             errors.append(f"{s['id']}: marked inserted but not found in any lesson")

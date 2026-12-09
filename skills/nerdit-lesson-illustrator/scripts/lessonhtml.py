@@ -115,8 +115,12 @@ def img_sources(content: str) -> list[str]:
 
 
 VISUAL_ATTR = re.compile(r'<(p|div|ol)\b[^>]*\bdata-nerdit-img="([^"]+)"[^>]*>', re.I)
-# manifest.py names every slot "<lessonId>-img<n>" or "<lessonId>-fig<n>".
-OWN_ID = re.compile(r"-(?:img|fig)\d+$")
+# manifest.py names every slot "<lessonId>-img<n>", "<lessonId>-fig<n>" or "<lessonId>-motion<n>".
+OWN_ID = re.compile(r"-(?:img|fig|motion)\d+$")
+# The motion engine loader the illustrator adds once per lesson (chapter-generator check_motion.LOADER).
+MOTION_LOADER = re.compile(r'\n?<script src="/nerdit-motion\.js"></script>')
+FIGURE_OPEN = re.compile(r'<div\b[^>]*\bclass="[^"]*\bnerdit-figure(?![\w-])[^"]*"[^>]*>', re.I)
+SVG_LABEL = re.compile(r'<svg\b[^>]*\baria-label="([^"]*)"', re.I)
 _TOKENS = {
     "div": re.compile(r"<div\b|</div\s*>", re.I),
     "p": re.compile(r"<p\b|</p\s*>", re.I),
@@ -146,7 +150,7 @@ def remove_visual_blocks(content: str) -> str:
     while True:
         m = VISUAL_ATTR.search(content, pos)
         if not m:
-            return content
+            return MOTION_LOADER.sub("", content)
         end = _element_end(content, m.start(), m.group(1).lower())
         if not OWN_ID.search(m.group(2)):
             pos = end
@@ -154,6 +158,34 @@ def remove_visual_blocks(content: str) -> str:
         start = m.start() - 1 if m.start() > 0 and content[m.start() - 1] == "\n" else m.start()
         content = content[:start] + content[end:]
         pos = start
+
+
+def figure_span(content: str, number: int, heading: str, aria_prefix: str) -> tuple[int, int]:
+    """Whole lines of the one nerdit-figure in that section whose <svg aria-label> starts with
+    aria_prefix. Raises AnchorNotFound when none or more than one matches: never guess which."""
+    sec = find_section(content, number, heading)
+    hits = []
+    for m in FIGURE_OPEN.finditer(content, sec.start, sec.end):
+        end = _element_end(content, m.start(), "div")
+        label = SVG_LABEL.search(content, m.start(), end)
+        if label and html.unescape(label.group(1)).startswith(aria_prefix):
+            hits.append((m.start(), end))
+    if len(hits) != 1:
+        found = "no figure" if not hits else f"{len(hits)} figures"
+        raise AnchorNotFound(f"{found} in section {number} '{heading}' with an aria-label starting '{aria_prefix}'")
+    start, end = hits[0]
+    line = content.rfind("\n", 0, start) + 1
+    if not content[line:start].strip():
+        start = line
+    if content.startswith("\n", end):
+        end += 1
+    return start, end
+
+
+def remove_figure(content: str, number: int, heading: str, aria_prefix: str) -> str:
+    """Remove the old figure a motion visual replaces (references/motion.md)."""
+    start, end = figure_span(content, number, heading, aria_prefix)
+    return content[:start] + content[end:]
 
 
 def visual_elements(content: str, image_id: str) -> list[tuple[str, str]]:

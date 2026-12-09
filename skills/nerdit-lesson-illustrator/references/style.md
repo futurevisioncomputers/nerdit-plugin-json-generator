@@ -65,6 +65,19 @@ shows each section's planned `visual` and suggested `illustration`; plan from th
   template 18): a split, folds taking turns, a pipeline, records matched or removed. At most two
   per course, on the hardest step-by-step ideas. Definitions, values, comparisons and scenes
   stay still. The finished frame must teach without the motion.
+- **Motion visuals** (`kind: "motion"`, `../../nerdit-chapter-generator/references/motion.md`)
+  replace template 18 for processes: the page draws them step by step with Play, Back, Next and
+  Replay. The two-per-course cap does not apply to motion. Choose the style by the section:
+
+  | The section shows | Style |
+  |---|---|
+  | one thing (a file, a row, a request) travelling through steps, a decision or a loop | `journey` |
+  | a table changing: blanks filled, rows removed, grouped, joined | `data` |
+  | why the lesson matters, as a short scene with the course's people (once, before §1) | `story` |
+  | the lesson or course at a glance, in stages; an architecture | `bands` |
+
+  A story or course map adds no reading steps or check question; a journey or data visual does.
+  An old hand-drawn process figure is replaced, not doubled (`position: "replace-figure"`).
 - One objective per visual; split a crowded figure into two.
 - Diagrams use the lesson's own names, keys, dates and amounts — never invented ones.
 - No quota: add a visual only where it helps; an existing accurate figure may already do the job.

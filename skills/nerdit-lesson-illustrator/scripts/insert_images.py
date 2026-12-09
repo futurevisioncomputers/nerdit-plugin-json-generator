@@ -14,9 +14,14 @@ from pathlib import Path
 
 import manifest as mf
 from check_images import check, json_bytes, new_verifier_failures
-from lessonhtml import AnchorNotFound, locate, remove_visual_blocks
+from lessonhtml import (VISUAL_ATTR, AnchorNotFound, _element_end, figure_span, locate, remove_visual_blocks,
+                        section_fingerprint)
 from manifest import MARKERS
 from optimise_existing import default_fetch, optimise_existing
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-chapter-generator" / "scripts"))
+import motion as mo  # noqa: E402  (the motion spec contract, references/motion.md)
+from check_motion import LOADER  # noqa: E402
 
 DIAGRAM_MAX_WIDTH = 440
 
@@ -30,8 +35,27 @@ def block(slot: dict) -> str:
             f'  <div class="nerdit-figure-caption">{caption}</div>\n</div>')
 
 
+def _esc(s: str) -> str:
+    return html.escape(s, quote=False)
+
+
+def _read_and_predict(slot: dict) -> list[str]:
+    vid, steps = slot["id"], slot["explanation"]
+    marks = MARKERS[:len(steps)] if len(steps) >= 2 else [""] * len(steps)
+    items = "".join(f"<li>{(mk + ' ') if mk else ''}{_esc(st)}</li>" for mk, st in zip(marks, steps))
+    cq = slot["checkQuestion"]
+    return [f'\n<ol class="nerdit-visual-read" data-nerdit-img="{vid}" '
+            f'style="list-style:none;padding-left:0">{items}</ol>',
+            f'\n<div class="nerdit-predict" data-nerdit-img="{vid}">'
+            '<div class="nerdit-predict-head">🤔 Try It — read the figure</div>'
+            f'<p>{_esc(cq["question"])}</p><details class="nerdit-predict-answer"><summary>Show answer</summary>'
+            f'<p>{_esc(cq["answer"])} {_esc(cq["reasoning"])}</p></details></div>']
+
+
 def blocks_v2(slot: dict, svg: str | None) -> str:
-    vid, esc = slot["id"], (lambda s: html.escape(s, quote=False))
+    vid = slot["id"]
+    if slot["kind"] == "motion":
+        return motion_blocks(slot)
     if slot["kind"] == "diagram":
         figure = svg.strip()
     else:
@@ -42,24 +66,49 @@ def blocks_v2(slot: dict, svg: str | None) -> str:
     width = f' style="max-width:{DIAGRAM_MAX_WIDTH}px"' if slot["kind"] == "diagram" else ""
     # CORE.md §7: every figure names its visual; a plan item may say which (e.g. time-window).
     visual = slot.get("visual") or {"diagram": "diagram", "screen": "screen"}.get(slot["kind"], "illustration")
-    out = [f'\n<p class="nerdit-visual-intro" data-nerdit-img="{vid}">{esc(slot["intro"])}</p>',
+    out = [f'\n<p class="nerdit-visual-intro" data-nerdit-img="{vid}">{_esc(slot["intro"])}</p>',
            f'\n<div class="nerdit-figure" data-nerdit-img="{vid}" data-visual="{visual}"{width}>\n  {figure}\n'
-           f'  <div class="nerdit-figure-caption">{esc(slot["caption"])}</div>\n</div>']
-    steps = slot["explanation"]
-    marks = MARKERS[:len(steps)] if len(steps) >= 2 else [""] * len(steps)
-    items = "".join(f"<li>{(mk + ' ') if mk else ''}{esc(st)}</li>" for mk, st in zip(marks, steps))
-    out.append(f'\n<ol class="nerdit-visual-read" data-nerdit-img="{vid}" '
-               f'style="list-style:none;padding-left:0">{items}</ol>')
-    cq = slot["checkQuestion"]
-    out.append(f'\n<div class="nerdit-predict" data-nerdit-img="{vid}">'
-               '<div class="nerdit-predict-head">🤔 Try It — read the figure</div>'
-               f'<p>{esc(cq["question"])}</p><details class="nerdit-predict-answer"><summary>Show answer</summary>'
-               f'<p>{esc(cq["answer"])} {esc(cq["reasoning"])}</p></details></div>')
+           f'  <div class="nerdit-figure-caption">{_esc(slot["caption"])}</div>\n</div>']
+    return "".join(out + _read_and_predict(slot))
+
+
+def motion_blocks(slot: dict) -> str:
+    """references/motion.md markup: intro, the block (spec, plain-text fallback, caption), and for
+    journey and data the reading steps and check question. "<" in the spec is written \\u003c: the
+    admin's sanitizer deletes a script whose text looks like a tag."""
+    vid, spec = slot["id"], slot["spec"]
+    raw = json.dumps(spec, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    items = "".join(f"<li>{_esc(t)}</li>" for t in mo.fallback_items(spec))
+    out = [f'\n<p class="nerdit-visual-intro" data-nerdit-img="{vid}">{_esc(slot["intro"])}</p>',
+           f'\n<div class="nerdit-motion" data-style="{slot["style"]}" data-nerdit-img="{vid}">\n'
+           f'<script type="application/json" class="nerdit-motion-spec">{raw}</script>\n'
+           f'<ol class="nerdit-motion-fallback">{items}</ol>\n'
+           f'<div class="nerdit-figure-caption">{_esc(slot["caption"])}</div>\n</div>']
+    if slot["style"] in mf.MOTION_READ:
+        out += _read_and_predict(slot)
     return "".join(out)
 
 
 def strip_inserted(content: str) -> str:
     return remove_visual_blocks(content)
+
+
+def _group_end(content: str, image_id: str) -> int:
+    """End of the last element tagged with image_id (a visual's intro, block, steps, check)."""
+    end = 0
+    for m in VISUAL_ATTR.finditer(content):
+        if m.group(2) == image_id:
+            end = max(end, _element_end(content, m.start(), m.group(1).lower()))
+    return end
+
+
+def _add_loader(content: str, motion_ids: list[str]) -> str:
+    """The engine loads once per lesson, after the first motion visual and its siblings."""
+    if not motion_ids:
+        return content
+    first = min(motion_ids, key=lambda vid: content.index(f'data-nerdit-img="{vid}"'))
+    end = _group_end(content, first)
+    return content[:end] + "\n" + LOADER + content[end:]
 
 
 def insert_lessons(course: dict, m: dict, diagrams_dir: Path | None = None) -> list[str]:
@@ -72,8 +121,50 @@ def insert_lessons(course: dict, m: dict, diagrams_dir: Path | None = None) -> l
     for lesson in course.get("lessons", []):
         known.add(lesson["id"])
         content = strip_inserted(lesson.get("content") or "")
+        slots = by_lesson.get(lesson["id"], [])
+
+        # Motion visuals: check each section against the plan first (an image slot's check runs on the
+        # inserted lesson, but a replaced figure is gone by then). Then cut each replaced figure out and
+        # hold its place with a marker, so every placement is found in the same content.
+        motion, held = [], {}
+        for s in [s for s in slots if s.get("kind") == "motion"]:
+            try:
+                fp = section_fingerprint(content, s["section"]["number"], s["section"]["heading"])
+            except AnchorNotFound as e:
+                errors.append(f"{s['id']}: {e}; re-plan with --replan {s['lessonId']}")
+                s["status"] = "passed"
+                continue
+            if fp != s.get("sourceFingerprint"):
+                errors.append(f"{s['id']}: section changed since planning; re-review the visual "
+                              f"(--replan {s['lessonId']})")
+                s["status"] = "passed"
+                continue
+            motion.append(s)
+        for s in [s for s in motion if s["position"] == "replace-figure"]:
+            try:
+                start, end = figure_span(content, s["section"]["number"], s["section"]["heading"], s["replaces"])
+            except AnchorNotFound as e:
+                errors.append(f"{s['id']}: {e}; re-plan with --replan {s['lessonId']}")
+                s["status"] = "passed"
+                motion.remove(s)
+                continue
+            held[s["id"]] = f"\x00{s['id']}\x00"
+            content = content[:start] + held[s["id"]] + content[end:]
+
         placed = []
-        for s in by_lesson.get(lesson["id"], []):
+        for s in slots:
+            if s.get("kind") == "motion":
+                if s not in motion:
+                    continue
+                try:
+                    off = content.index(held[s["id"]]) if s["id"] in held else mf.motion_offset(content, s)
+                except AnchorNotFound as e:
+                    errors.append(f"{s['id']}: {e}; re-plan with --replan {s['lessonId']}")
+                    s["status"] = "passed"
+                    motion.remove(s)
+                    continue
+                placed.append((off, s, motion_blocks(s)))
+                continue
             try:
                 off = locate(content, s["section"]["number"], s["section"]["heading"],
                              s["position"], s["anchor"] or None)
@@ -102,7 +193,9 @@ def insert_lessons(course: dict, m: dict, diagrams_dir: Path | None = None) -> l
         for off, s, markup in sorted(placed, key=lambda p: (p[0], p[1]["id"]), reverse=True):
             content = content[:off] + markup + content[off:]
             s["status"] = "inserted"
-        lesson["content"] = content
+        for marker in held.values():
+            content = content.replace(marker, "")
+        lesson["content"] = _add_loader(content, [s["id"] for s in motion])
     for lid, slots in by_lesson.items():
         if lid not in known:
             errors += [f"{s['id']}: lesson {lid} is not in this course" for s in slots]
