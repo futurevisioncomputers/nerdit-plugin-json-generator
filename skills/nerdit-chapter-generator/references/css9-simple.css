@@ -2082,12 +2082,18 @@
 .nerdit-wrapper .nerdit-motion .nm-head, .nerdit-wrapper .nerdit-motion .nm-row { display: table-row; }
 .nerdit-wrapper .nerdit-motion .nm-cell, .nerdit-wrapper .nerdit-motion .nm-tagcell { display: table-cell; padding: .4rem .55rem; border-top: 1px solid var(--bd-soft); vertical-align: middle; transition: background .35s, color .35s; }
 .nerdit-wrapper .nerdit-motion .nm-tagcell { text-align: right; width: 1%; white-space: nowrap; }
+/* Phone: a 3-column table plus its tag pill must fit 360px (before .nm-gone, which must still win). */
+.nerdit-wrapper .nerdit-motion:not(.nm-wide) .nm-cell, .nerdit-wrapper .nerdit-motion:not(.nm-wide) .nm-tagcell { padding: .3rem .35rem; }
+.nerdit-wrapper .nerdit-motion:not(.nm-wide) .nm-tag { font-size: 11px; padding: .1rem .4rem; }
 .nerdit-wrapper .nerdit-motion .nm-head .nm-cell, .nerdit-wrapper .nerdit-motion .nm-head .nm-tagcell { border-top: 0; background: var(--bg-soft); font-size: 13px; font-weight: 800; color: var(--tx-m); }
 .nerdit-wrapper .nerdit-motion .nm-blank { color: var(--orange); font-weight: 800; }
 .nerdit-wrapper .nerdit-motion .nm-changed { color: var(--green); font-weight: 800; animation: nmFlash .9s ease-out; }
 .nerdit-wrapper .nerdit-motion .nm-struck .nm-cell { color: var(--tx-m); text-decoration: line-through; text-decoration-color: var(--orange); text-decoration-thickness: 2px; }
 .nerdit-wrapper .nerdit-motion .nm-gone .nm-cell, .nerdit-wrapper .nerdit-motion .nm-gone .nm-tagcell { padding-top: 0; padding-bottom: 0; font-size: 0; line-height: 0; border-top-width: 0;
   transition: padding .4s ease-in 1s, font-size .4s ease-in 1s, line-height .4s ease-in 1s, border-top-width .4s ease-in 1s; }
+/* A removed row's own tag pill and highlight border fold with it, or a sliver stays behind. */
+.nerdit-wrapper .nerdit-motion .nm-gone .nm-tag { font-size: 0; padding: 0; transition: font-size .4s ease-in 1s, padding .4s ease-in 1s; }
+.nerdit-wrapper .nerdit-motion .nm-gone.nm-hl { border-bottom-width: 0; transition: border-bottom-width .4s ease-in 1s; }
 .nerdit-wrapper .nerdit-motion .nm-hl { background: var(--bg-soft); font-weight: 800; border-bottom: 2px solid var(--amber); }
 .nerdit-wrapper .nerdit-motion .nm-grouped .nm-cell:first-child { border-left: 4px solid var(--c); }
 .nerdit-wrapper .nerdit-motion .nm-new .nm-cell { animation: nmPop .45s cubic-bezier(.2,.9,.3,1.25); }
