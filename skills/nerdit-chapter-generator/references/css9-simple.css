@@ -1985,3 +1985,149 @@
 }
 .nerdit-wrapper .nerdit-tryit-hints summary { cursor: pointer; font-weight: 700; color: var(--teal, var(--tx-s)); }
 .nerdit-wrapper .nerdit-tryit-hints ol { margin: .4rem 0 .15rem; padding-left: 1.2rem; color: var(--tx-b); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   §M Motion visuals (nerdit-motion.js) — owner 2026-12-09, contract references/motion.md
+   Four styles drawn from a lesson spec: bands (course map), journey (follow the data),
+   data (a table changing), story (comic panels). Phone first: band boxes go down; at
+   600 px of block width the engine adds .nm-wide and they go across. Colours are the
+   §7b tokens only; a step colour arrives as --c. Tints are a ::before layer at low
+   opacity (no color-mix). No shadows: the v10 reset (0,5,0) erases them; rings are outlines.
+   Labels >= 14px, notes >= 12px. Reduced motion: no movement.
+   ═══════════════════════════════════════════════════════════════════════ */
+.nerdit-wrapper .nerdit-motion { margin: 1.2rem 0; }
+.nerdit-wrapper .nerdit-motion .nm-root { background: var(--white); border: 1px solid var(--bd); border-radius: 14px; padding: .8rem; }
+.nerdit-wrapper .nerdit-motion .nm-stage { position: relative; }
+.nerdit-wrapper .nerdit-motion .nm-root.nm-instant *,
+.nerdit-wrapper .nerdit-motion .nm-root.nm-instant *::before,
+.nerdit-wrapper .nerdit-motion .nm-root.nm-instant *::after { transition: none !important; animation: none !important; }
+
+/* shared pieces: icon chip, text, pictures */
+.nerdit-wrapper .nerdit-motion .nm-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: var(--white); border: 2px solid var(--c, var(--nb)); color: var(--c, var(--nb)); }
+.nerdit-wrapper .nerdit-motion .nm-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nerdit-wrapper .nerdit-motion .nm-txt { min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.nerdit-wrapper .nerdit-motion .nm-label { font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--tx); overflow-wrap: anywhere; }
+.nerdit-wrapper .nerdit-motion .nm-note { font-size: 13px; line-height: 1.35; color: var(--tx-m); overflow-wrap: anywhere; }
+.nerdit-wrapper .nerdit-motion .nm-title { font-size: 16px; font-weight: 800; color: var(--tx); margin: 0 0 .6rem; }
+.nerdit-wrapper .nerdit-motion .nm-pic { margin-top: .35rem; }
+.nerdit-wrapper .nerdit-motion .nm-pic-split { display: flex; max-width: 220px; height: 20px; border-radius: 5px; overflow: hidden; }
+.nerdit-wrapper .nerdit-motion .nm-part { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--white); background: var(--amber); white-space: nowrap; overflow: hidden; }
+.nerdit-wrapper .nerdit-motion .nm-part-main { background: var(--green); }
+.nerdit-wrapper .nerdit-motion .nm-dl { width: 150px; height: 44px; display: block; }
+.nerdit-wrapper .nerdit-motion .nm-dl-dots circle { fill: var(--nb); }
+.nerdit-wrapper .nerdit-motion .nm-dl-line { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .8s ease-out .2s; }
+.nerdit-wrapper .nerdit-motion .nm-on .nm-dl-line { stroke-dashoffset: 0; }
+.nerdit-wrapper .nerdit-motion .nm-pic-squares { display: flex; flex-wrap: wrap; gap: 3px; max-width: 160px; }
+.nerdit-wrapper .nerdit-motion .nm-pic-squares i { width: 11px; height: 11px; border-radius: 3px; display: block; }
+.nerdit-wrapper .nerdit-motion .nm-sq-ok { background: var(--green); }
+.nerdit-wrapper .nerdit-motion .nm-sq-no { background: var(--orange); }
+.nerdit-wrapper .nerdit-motion .nm-chip { display: inline-block; font-size: 12px; font-weight: 800; color: var(--white); background: var(--nb); border-radius: 999px; padding: .2rem .6rem; }
+.nerdit-wrapper .nerdit-motion .nm-code,
+.nerdit-wrapper .nerdit-motion .nm-test { display: inline-block; font-family: var(--font-code); font-size: 13px; color: var(--tx); background: var(--bg-soft); border: 1px solid var(--bd-soft); border-radius: 6px; padding: .15rem .45rem; overflow-wrap: anywhere; }
+.nerdit-wrapper .nerdit-motion .nm-pic-mini-table { display: inline-flex; flex-direction: column; border: 1px solid var(--bd); border-radius: 6px; overflow: hidden; font-size: 12px; }
+.nerdit-wrapper .nerdit-motion .nm-mini-row { display: flex; }
+.nerdit-wrapper .nerdit-motion .nm-mini-row + .nm-mini-row { border-top: 1px solid var(--bd-soft); }
+.nerdit-wrapper .nerdit-motion .nm-mini-cell { padding: .15rem .45rem; min-width: 2.6rem; }
+.nerdit-wrapper .nerdit-motion .nm-mini-row:first-child { background: var(--bg-soft); font-weight: 800; }
+
+/* bands: numbered stages, boxes inside each */
+.nerdit-wrapper .nerdit-motion .nm-band-wrap { opacity: .18; filter: grayscale(1); transform: translateY(6px); transition: opacity .45s ease-out, transform .45s ease-out, filter .45s; }
+.nerdit-wrapper .nerdit-motion .nm-band-wrap.nm-on { opacity: 1; filter: none; transform: none; }
+.nerdit-wrapper .nerdit-motion .nm-down { width: 3px; height: 16px; margin: 0 auto; background: var(--bd); border-radius: 2px; }
+.nerdit-wrapper .nerdit-motion .nm-band { position: relative; border: 2px solid var(--c); border-radius: 12px; padding: .6rem; }
+.nerdit-wrapper .nerdit-motion .nm-band::before { content: ""; position: absolute; inset: 0; border-radius: 10px; background: var(--c); opacity: .07; pointer-events: none; }
+.nerdit-wrapper .nerdit-motion .nm-bhead { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .5rem; }
+.nerdit-wrapper .nerdit-motion .nm-num { width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: var(--white); font-size: 14px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+.nerdit-wrapper .nerdit-motion .nm-blabel { font-size: 15px; font-weight: 800; color: var(--c); }
+.nerdit-wrapper .nerdit-motion .nm-bnote { font-size: 13px; color: var(--tx-m); }
+.nerdit-wrapper .nerdit-motion .nm-steps { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: .3rem; }
+.nerdit-wrapper .nerdit-motion .nm-box { display: flex; align-items: flex-start; gap: .55rem; background: var(--white); border: 1px solid var(--bd-soft); border-radius: 10px; padding: .5rem .6rem; min-width: 0; overflow-wrap: anywhere;
+  opacity: 0; transform: translateY(8px) scale(.97); transition: opacity .4s ease-out, transform .4s cubic-bezier(.2,.9,.3,1.25); transition-delay: calc(var(--i, 0) * 140ms); }
+.nerdit-wrapper .nerdit-motion .nm-on .nm-box { opacity: 1; transform: none; }
+.nerdit-wrapper .nerdit-motion .nm-arrow { align-self: center; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid var(--c); }
+.nerdit-wrapper .nerdit-motion.nm-wide .nm-steps { flex-direction: row; align-items: stretch; }
+.nerdit-wrapper .nerdit-motion.nm-wide .nm-box { flex: 1 1 0; flex-direction: column; }
+.nerdit-wrapper .nerdit-motion.nm-wide .nm-arrow { border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 8px solid var(--c); border-right: 0; }
+
+/* journey: a token travels down a road of stations */
+.nerdit-wrapper .nerdit-motion .nm-journey { position: relative; padding: .4rem 0 .2rem; }
+.nerdit-wrapper .nerdit-motion .nm-road { position: absolute; left: 21px; top: 28px; bottom: 28px; width: 4px; border-radius: 2px; background: var(--bd-soft); }
+.nerdit-wrapper .nerdit-motion .nm-road-fill { position: absolute; inset: 0; border-radius: 2px; background: var(--nb); transform-origin: top; transform: scaleY(var(--p, 0)); transition: transform .7s ease-in-out; }
+.nerdit-wrapper .nerdit-motion .nm-station { position: relative; display: flex; align-items: flex-start; gap: .7rem; padding: .35rem 0 .9rem; opacity: .4; transition: opacity .35s; }
+.nerdit-wrapper .nerdit-motion .nm-station.nm-on { opacity: 1; }
+.nerdit-wrapper .nerdit-motion .nm-dot { flex: none; position: relative; z-index: 1; width: 46px; height: 46px; border-radius: 50%; background: var(--white); border: 3px solid var(--c); display: flex; align-items: center; justify-content: center; filter: grayscale(1); outline: 3px solid transparent; outline-offset: 3px; transition: filter .35s, outline-color .35s; }
+.nerdit-wrapper .nerdit-motion .nm-on .nm-dot { filter: none; }
+.nerdit-wrapper .nerdit-motion .nm-dot .nm-ic { border: 0; width: 30px; height: 30px; }
+.nerdit-wrapper .nerdit-motion .nm-station .nm-label { color: var(--c); }
+.nerdit-wrapper .nerdit-motion .nm-station .nm-txt { padding-top: .35rem; }
+.nerdit-wrapper .nerdit-motion .nm-here .nm-dot { outline-color: var(--c); }
+.nerdit-wrapper .nerdit-motion .nm-pass .nm-test { border-color: var(--green); color: var(--green); font-weight: 700; }
+.nerdit-wrapper .nerdit-motion .nm-fail .nm-test { text-decoration: line-through; color: var(--tx-m); }
+.nerdit-wrapper .nerdit-motion .nm-station.nm-skipped { opacity: .3; }
+.nerdit-wrapper .nerdit-motion .nm-skipped .nm-label { text-decoration: line-through; }
+.nerdit-wrapper .nerdit-motion .nm-token { position: absolute; left: 0; right: 0; top: 0; z-index: 3; height: 0; opacity: 0; transform: translateY(var(--ty, 0)); transition: transform .6s cubic-bezier(.5,0,.3,1), opacity .3s; pointer-events: none; }
+.nerdit-wrapper .nerdit-motion .nm-token.nm-on { opacity: 1; }
+.nerdit-wrapper .nerdit-motion .nm-tdot { position: absolute; left: 22px; top: -8px; width: 30px; height: 30px; border-radius: 50%; background: var(--white); border: 3px solid var(--orange); color: var(--orange); display: flex; align-items: center; justify-content: center; outline: 2px solid var(--white); }
+.nerdit-wrapper .nerdit-motion .nm-tdot .nm-ic { border: 0; width: 22px; height: 22px; background: none; color: var(--orange); }
+.nerdit-wrapper .nerdit-motion .nm-tdot .nm-icon { width: 15px; height: 15px; }
+.nerdit-wrapper .nerdit-motion .nm-badge:empty { display: none; }
+.nerdit-wrapper .nerdit-motion .nm-slot { display: block; height: 24px; }
+.nerdit-wrapper .nerdit-motion .nm-badge { position: absolute; left: var(--bx, 57px); top: var(--by, 0); max-width: calc(100% - var(--bx, 57px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 800; color: var(--white); background: var(--tx); border-radius: 999px; padding: .15rem .55rem; }
+
+/* data: the table itself changes */
+.nerdit-wrapper .nerdit-motion .nm-caption { position: relative; min-height: 2.6rem; font-size: 14px; line-height: 1.4; color: var(--tx); border: 1.5px solid var(--nb); border-radius: 10px; padding: .45rem .7rem; margin-bottom: .6rem; }
+.nerdit-wrapper .nerdit-motion .nm-caption:empty { visibility: hidden; }
+.nerdit-wrapper .nerdit-motion .nm-tables, .nerdit-wrapper .nerdit-motion .nm-sub { overflow-x: auto; }
+.nerdit-wrapper .nerdit-motion .nm-table { display: table; width: 100%; border-collapse: collapse; font-size: 14px; border: 1.5px solid var(--bd); border-radius: 10px; }
+.nerdit-wrapper .nerdit-motion .nm-head, .nerdit-wrapper .nerdit-motion .nm-row { display: table-row; }
+.nerdit-wrapper .nerdit-motion .nm-cell, .nerdit-wrapper .nerdit-motion .nm-tagcell { display: table-cell; padding: .4rem .55rem; border-top: 1px solid var(--bd-soft); vertical-align: middle; transition: background .35s, color .35s; }
+.nerdit-wrapper .nerdit-motion .nm-tagcell { text-align: right; width: 1%; white-space: nowrap; }
+.nerdit-wrapper .nerdit-motion .nm-head .nm-cell, .nerdit-wrapper .nerdit-motion .nm-head .nm-tagcell { border-top: 0; background: var(--bg-soft); font-size: 13px; font-weight: 800; color: var(--tx-m); }
+.nerdit-wrapper .nerdit-motion .nm-blank { color: var(--orange); font-weight: 800; }
+.nerdit-wrapper .nerdit-motion .nm-changed { color: var(--green); font-weight: 800; animation: nmFlash .9s ease-out; }
+.nerdit-wrapper .nerdit-motion .nm-struck .nm-cell { color: var(--tx-m); text-decoration: line-through; text-decoration-color: var(--orange); text-decoration-thickness: 2px; }
+.nerdit-wrapper .nerdit-motion .nm-gone .nm-cell, .nerdit-wrapper .nerdit-motion .nm-gone .nm-tagcell { padding-top: 0; padding-bottom: 0; font-size: 0; line-height: 0; border-top-width: 0;
+  transition: padding .4s ease-in 1s, font-size .4s ease-in 1s, line-height .4s ease-in 1s, border-top-width .4s ease-in 1s; }
+.nerdit-wrapper .nerdit-motion .nm-hl { background: var(--bg-soft); font-weight: 800; border-bottom: 2px solid var(--amber); }
+.nerdit-wrapper .nerdit-motion .nm-grouped .nm-cell:first-child { border-left: 4px solid var(--c); }
+.nerdit-wrapper .nerdit-motion .nm-new .nm-cell { animation: nmPop .45s cubic-bezier(.2,.9,.3,1.25); }
+.nerdit-wrapper .nerdit-motion .nm-tag { display: inline-block; font-size: 12px; font-weight: 800; color: var(--white); background: var(--nb); border-radius: 999px; padding: .15rem .55rem; animation: nmPop .4s ease-out; }
+.nerdit-wrapper .nerdit-motion .nm-sub { margin-top: .6rem; animation: nmPop .45s ease-out; }
+.nerdit-wrapper .nerdit-motion .nm-result .nm-table { border-color: var(--green); }
+.nerdit-wrapper .nerdit-motion .nm-sublabel { font-size: 13px; font-weight: 800; color: var(--tx-m); margin-bottom: .25rem; }
+@keyframes nmFlash { from { background: var(--bg-soft); outline: 2px solid var(--green); outline-offset: -2px; } to { outline: 2px solid transparent; outline-offset: -2px; } }
+@keyframes nmPop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* story: comic panels, one per step */
+.nerdit-wrapper .nerdit-motion .nm-story { display: grid; gap: .8rem; }
+.nerdit-wrapper .nerdit-motion.nm-wide .nm-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nerdit-wrapper .nerdit-motion .nm-panel { position: relative; display: flex; gap: .6rem; border: 2.5px solid var(--tx); border-radius: 12px; padding: .6rem; background: var(--white);
+  opacity: 0; transform: translateY(10px) scale(.97); transition: opacity .4s ease-out, transform .45s cubic-bezier(.2,.9,.3,1.3); }
+.nerdit-wrapper .nerdit-motion .nm-panel::before { content: ""; position: absolute; inset: 0; border-radius: 10px; background: var(--c); opacity: .08; pointer-events: none; }
+.nerdit-wrapper .nerdit-motion .nm-panel.nm-on { opacity: 1; transform: none; }
+.nerdit-wrapper .nerdit-motion .nm-who { position: relative; flex: none; width: 60px; display: flex; flex-direction: column; align-items: center; align-self: flex-end; }
+.nerdit-wrapper .nerdit-motion .nm-cast svg { width: 60px; height: 80px; display: block; }
+.nerdit-wrapper .nerdit-motion .nm-name { font-size: 12px; font-weight: 800; color: var(--tx); }
+.nerdit-wrapper .nerdit-motion .nm-main { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .45rem; }
+.nerdit-wrapper .nerdit-motion .nm-bubble { position: relative; background: var(--white); border: 2px solid var(--tx); border-radius: 14px; padding: .45rem .65rem; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--tx); overflow-wrap: anywhere; }
+.nerdit-wrapper .nerdit-motion .nm-bubble::before { content: ""; position: absolute; left: -10px; bottom: 10px; border-right: 10px solid var(--tx); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.nerdit-wrapper .nerdit-motion .nm-bubble::after { content: ""; position: absolute; left: -6px; bottom: 11px; border-right: 8px solid var(--white); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+.nerdit-wrapper .nerdit-motion .nm-props { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.nerdit-wrapper .nerdit-motion .nm-props .nm-pic { margin-top: 0; }
+.nerdit-wrapper .nerdit-motion .nm-stamp { display: inline-block; font-size: 14px; font-weight: 900; letter-spacing: .08em; color: var(--orange); border: 3px solid var(--orange); border-radius: 6px; padding: .1rem .5rem; background: var(--white); transform: rotate(-8deg) scale(2.2); opacity: 0; transition: transform .35s cubic-bezier(.3,1.6,.5,1) .35s, opacity .2s .35s; }
+.nerdit-wrapper .nerdit-motion .nm-on .nm-stamp { transform: rotate(-8deg); opacity: 1; }
+
+/* player controls */
+.nerdit-wrapper .nerdit-motion .nm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .75rem; padding-top: .6rem; border-top: 1px solid var(--bd-soft); }
+.nerdit-wrapper .nerdit-motion .nm-btn { min-height: 40px; min-width: 64px; border: 1px solid var(--bd); background: var(--white); color: var(--tx); border-radius: 999px; padding: .35rem .9rem; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.nerdit-wrapper .nerdit-motion .nm-btn-play { background: var(--nb); border-color: var(--nb); color: var(--white); }
+.nerdit-wrapper .nerdit-motion .nm-btn:disabled { opacity: .4; cursor: default; }
+.nerdit-wrapper .nerdit-motion .nm-btn:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.nerdit-wrapper .nerdit-motion .nm-count { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--tx-m); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nerdit-wrapper .nerdit-motion *, .nerdit-wrapper .nerdit-motion *::before, .nerdit-wrapper .nerdit-motion *::after { transition: none !important; animation: none !important; }
+}
+@media print {
+  .nerdit-wrapper .nerdit-motion .nm-controls { display: none; }
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nerdit-motion demo: Lesson 1 in four styles</title>
+<link rel="stylesheet" href="../skills/nerdit-chapter-generator/references/css8.css">
+<link rel="stylesheet" href="../skills/nerdit-chapter-generator/references/css9-simple.css">
+<link rel="stylesheet" href="../skills/nerdit-chapter-generator/references/css10-brand.css">
+<style>body{margin:0;background:var(--bg-soft)} main{max-width:860px;margin:0 auto;padding:16px 12px}</style>
+</head>
+<body>
+<main class="nerdit-wrapper nerdit-simple">
+<!-- Built from Python for Data Analysts, Lesson 1 (references/motion.md). Specs pass motion.validate_spec;
+     fallbacks are motion.fallback_items. Open this file in a browser; no server needed. -->
+<h1>nerdit-motion: Lesson 1 in four styles</h1>
+<h2>1 · bands</h2>
+<p class="nerdit-visual-intro">The lesson in four stages, from checking Python to running a script in order.</p>
+<div class="nerdit-motion" data-style="bands">
+<script type="application/json" class="nerdit-motion-spec">{"v":1,"style":"bands","label":"Lesson 1 in four stages: set up, show results, keep it tidy, run in order.","title":"Your first Python script","stages":[{"label":"Set up","note":"check Python works","steps":[{"label":"Check the version","note":"python --version","icon":"terminal"},{"label":"Run a file","note":"python sales_report.py","icon":"play"}]},{"label":"Show results","note":"print()","steps":[{"label":"Print text","note":"a title in quotes","icon":"screen"},{"label":"Print a sum","note":"Python works it out","icon":"bolt","picture":{"type":"code","text":"print(1200 + 850)"}}]},{"label":"Keep it tidy","note":"notes and spacing","steps":[{"label":"Comments","note":"Python skips them","icon":"book"},{"label":"Indentation","note":"extra spaces cause an error","icon":"list"}]},{"label":"Run in order","note":"top to bottom","steps":[{"label":"Line by line","note":"order changes the output","icon":"check"}]}]}</script>
+<ol class="nerdit-motion-fallback"><li>Set up: Check the version</li><li>Set up: Run a file</li><li>Show results: Print text</li><li>Show results: Print a sum</li><li>Keep it tidy: Comments</li><li>Keep it tidy: Indentation</li><li>Run in order: Line by line</li></ol>
+<div class="nerdit-figure-caption">Lesson 1 in four stages: set up, show results, keep it tidy, run in order.</div>
+</div>
+<h2>2 · journey</h2>
+<p class="nerdit-visual-intro">Follow sales_report.py as Python reads it, one line at a time.</p>
+<div class="nerdit-motion" data-style="journey">
+<script type="application/json" class="nerdit-motion-spec">{"v":1,"style":"journey","label":"Python reads the four lines of sales_report.py in order and prints three results.","traveller":{"label":"sales_report.py","icon":"file"},"stations":[{"label":"Line 1: comment","note":"Python skips it","icon":"book","badge":"skipped"},{"label":"Line 2: print the title","note":"text in quotes","icon":"screen","badge":"Daily sales report"},{"label":"Line 3: print the total","note":"1200 + 850 is worked out first","icon":"bolt","badge":"Total sales: 2050","picture":{"type":"code","text":"print(\"Total sales:\", 1200 + 850)"}},{"label":"Line 4: finish","note":"the last line runs last","icon":"check","badge":"Report finished"}]}</script>
+<ol class="nerdit-motion-fallback"><li>Line 1: comment: Python skips it</li><li>Line 2: print the title: text in quotes</li><li>Line 3: print the total: 1200 + 850 is worked out first</li><li>Line 4: finish: the last line runs last</li></ol>
+<div class="nerdit-figure-caption">Python reads the four lines of sales_report.py in order and prints three results.</div>
+</div>
+<h2>3 · data</h2>
+<p class="nerdit-visual-intro">Watch the output column fill as each line runs.</p>
+<div class="nerdit-motion" data-style="data">
+<script type="application/json" class="nerdit-motion-spec">{"v":1,"style":"data","label":"Each line of the script adds its result to the output, top to bottom.","columns":["Line","Output"],"rows":[[1,null],[2,null],[3,null],[4,null]],"steps":[{"caption":"Line 1 is a comment, so it prints nothing.","ops":[{"op":"strike","row":0}]},{"caption":"Line 2 prints the report title.","ops":[{"op":"fill","row":1,"col":1,"value":"Daily sales report"}]},{"caption":"Line 3 adds 1200 and 850, then prints the total.","ops":[{"op":"fill","row":2,"col":1,"value":"Total sales: 2050"},{"op":"highlight","rows":[2]}]},{"caption":"Line 4 runs last and ends the report.","ops":[{"op":"fill","row":3,"col":1,"value":"Report finished"},{"op":"tag","rows":[3],"tag":"last"}]}]}</script>
+<ol class="nerdit-motion-fallback"><li>Line 1 is a comment, so it prints nothing.</li><li>Line 2 prints the report title.</li><li>Line 3 adds 1200 and 850, then prints the total.</li><li>Line 4 runs last and ends the report.</li></ol>
+<div class="nerdit-figure-caption">Each line of the script adds its result to the output, top to bottom.</div>
+</div>
+<h2>4 · story</h2>
+<p class="nerdit-visual-intro">Meera needs today&#x27;s total; Python reads her script and prints it.</p>
+<div class="nerdit-motion" data-style="story">
+<script type="application/json" class="nerdit-motion-spec">{"v":1,"style":"story","label":"Meera asks for the day's total and Python prints Total sales: 2050.","cast":[{"id":"owner","name":"Meera"},{"id":"robot","name":"Python"}],"panels":[{"who":"owner","says":"Morning sales 1200, evening 850. What is today's total?","props":[{"icon":"calendar"},{"chip":"1200 + 850"}]},{"who":"robot","says":"I read sales_report.py from top to bottom.","props":[{"icon":"terminal"},{"picture":{"type":"code","text":"print(\"Total sales:\", 1200 + 850)"}}]},{"who":"owner","says":"Total sales: 2050. Report finished!","props":[{"stamp":"DONE"}]}]}</script>
+<ol class="nerdit-motion-fallback"><li>Meera: Morning sales 1200, evening 850. What is today&#x27;s total?</li><li>Python: I read sales_report.py from top to bottom.</li><li>Meera: Total sales: 2050. Report finished!</li></ol>
+<div class="nerdit-figure-caption">Meera asks for the day&#x27;s total and Python prints Total sales: 2050.</div>
+</div>
+<script src="../skills/nerdit-chapter-generator/references/nerdit-motion.js"></script>
+</main>
+</body>
+</html>

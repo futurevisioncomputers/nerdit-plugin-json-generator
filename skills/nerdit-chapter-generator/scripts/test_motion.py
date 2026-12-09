@@ -153,3 +153,13 @@ def test_loose_texts():
     assert kinds == {"says"}
     assert ("caption", "The raw rows arrive.") in mo.loose_texts(data())
     assert ("badge", "Python is working") in mo.loose_texts(journey())
+
+
+def test_engine_icons_match_list():
+    import re
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[1] / "references" / "nerdit-motion.js").read_text(encoding="utf-8")
+    body = re.search(r"var ICONS = \{(.*?)\n\s*\};", src, re.S)
+    assert body, "engine has no ICONS table"
+    names = re.findall(r"^\s*([a-z]+):\s*'", body.group(1), re.M)
+    assert names == mo.load_icons()
