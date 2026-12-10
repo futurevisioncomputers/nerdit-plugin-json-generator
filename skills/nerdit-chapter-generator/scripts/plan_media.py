@@ -142,6 +142,19 @@ def build_plan(course: dict, concepts_dir: Path, video: bool) -> dict:
     return plan
 
 
+def _one_video(entries: list[dict], words: dict, has_video: bool) -> None:
+    """Hard rules 2-3 on the detector's proposals: no video place in a course with no video, and at
+    most one per lesson (the longest section keeps it). The others become `check`, with the reason."""
+    videos = [e for e in entries if isinstance(e["place"], int) and e["medium"] == "video"]
+    keep = max(videos, key=lambda e: words.get(e["place"], 0), default=None) if has_video else None
+    for e in videos:
+        if e is keep:
+            continue
+        e["medium"] = "check"
+        e["warnings"].append("detector says video, but this course has no video" if keep is None else
+                             f"detector says video, but place {keep['place']} is the lesson's one video place")
+
+
 def from_course(course: dict) -> dict:
     """A plan for an existing course: the detector proposes, and each place lists today's media."""
     lessons = course_lessons(course)
@@ -161,6 +174,8 @@ def from_course(course: dict) -> dict:
             if len(e["today"]) > 1:
                 e["warnings"].append(f"today: {len(e['today'])} media")
             out.append(e)
+        _one_video(out, {p.key: len(re.sub(r"<[^>]+>", " ", content[p.start:p.end]).split())
+                         for p in places(content)}, has_video)
         plan["lessons"].append({"lessonId": lesson.get("id", ""), "places": out, "warnings": []})
     for lesson in plan["lessons"]:
         lesson["warnings"] = _lesson_warnings(plan, lesson)

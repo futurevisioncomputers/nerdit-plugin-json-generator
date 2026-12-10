@@ -120,3 +120,25 @@ def test_set_video_moves_the_lessons_one_clip(tmp_path):
 def test_markdown_has_one_table_per_lesson_and_totals(tmp_path):
     md = render_md(build_plan(course_of(LESSON), concepts_dir_with(tmp_path, V), video=True))
     assert "| Place | Heading | Medium | Style | Why | Warnings |" in md and "## Course totals" in md
+
+
+def long_why(n, words):
+    return (f"<section><h2>{n} — Why it breaks</h2><p>Why does this fail? The mistake is subtle. "
+            + "word " * words + "</p></section>")
+
+
+def test_from_course_keeps_one_video_place_per_lesson():
+    html = ("<p>Intro.</p>" + long_why(1, 200) + long_why(2, 260)
+            + '<div class="nerdit-video" data-nerdit-video="c-01-t9-video"></div>')
+    plan = from_course(course_of(html))
+    assert place_of(plan, "c-01", 2)["medium"] == "video"
+    one = place_of(plan, "c-01", 1)
+    assert one["medium"] == "check" and one["detector"] == "video"
+    assert one["warnings"] == ["detector says video, but place 2 is the lesson's one video place"]
+
+
+def test_from_course_proposes_no_video_when_the_course_has_none():
+    plan = from_course(course_of("<p>Intro.</p>" + long_why(1, 200)))
+    one = place_of(plan, "c-01", 1)
+    assert plan["video"] is False and one["medium"] == "check"
+    assert one["warnings"] == ["detector says video, but this course has no video"]
