@@ -39,6 +39,8 @@ import lessonparts
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-chapter-generator" / "scripts"))
 from titlecase import title_case  # noqa: E402  (the same Title Case as the lesson headings)
+import check_media  # noqa: E402  (the lesson's media plan from its concept manifest)
+import plan_media  # noqa: E402  (the course media plan: one medium per place)
 
 KINDS = ("vector", "diagram", "broll", "table", "code")
 MIN_SCENES = 4
@@ -269,12 +271,13 @@ def check_vector(svg: str, source: str) -> list[str]:
     return errors
 
 
-def scaffold(images_dir: Path, course_path: Path, previous: Path | None = None) -> Path:
+def scaffold(images_dir: Path, course_path: Path, previous: Path | None = None,
+             media_plan: dict | None = None) -> Path:
     """One clip per numbered section, starting from a concept vector. The writer adds narration,
     key ideas and the vectors. With `previous` (the course's old video plan.json) the plan revises
     that video: each clip lists the old clip's key ideas, and the writer says what the old clip
     taught (`oldVideo`) and whether to keep, revise or create it (`decision`)."""
-    plan = scaffold_plan(images_dir, course_path)
+    plan = scaffold_plan(images_dir, course_path, media_plan)
     if previous is not None:
         old = load_json(Path(previous))
         plan["previous"] = str(Path(previous).resolve())
@@ -295,8 +298,20 @@ def _write_plan(images_dir: Path, plan: dict) -> Path:
     return out
 
 
-def scaffold_plan(images_dir: Path, course_path: Path) -> dict:
-    """The scaffolded v3 plan, not yet written."""
+def _plan_skips(media_plan: dict | None, lid: str, topics) -> tuple[set, list[dict]]:
+    """(topics that get a clip, skipTopics entries for the rest) under the course media plan; with
+    no media plan every topic gets a clip (spec 2026-12-10-media-plan-design.md §5.5)."""
+    if media_plan is None:
+        return set(topics), []
+    planned = plan_media.planned(media_plan, lid)
+    keep = {t for t in topics if planned.get(t, "none") == "video"}
+    return keep, [{"lessonId": lid, "topic": t, "reason": f"media plan: {planned.get(t, 'none')}"}
+                  for t in topics if t not in keep]
+
+
+def scaffold_plan(images_dir: Path, course_path: Path, media_plan: dict | None = None) -> dict:
+    """The scaffolded v3 plan, not yet written. With `media_plan`, only the places it plans as
+    video get scenes; every other section is listed in skipTopics with the plan's medium."""
     lessons = course_lessons(course_path)
     data = load_json(course_path)
     title = data.get("title") or data.get("course", {}).get("title", "")
@@ -306,14 +321,18 @@ def scaffold_plan(images_dir: Path, course_path: Path) -> dict:
         return {"kind": kind, "lessonId": lid, "topic": topic, "title": heading, **extra, "purpose": "",
                 "narration": "", "keyIdea": "", "terms": [], "focus": [], "myth": None}
 
-    scenes = []
+    scenes, skips = [], []
     for l in lessons:
         lid = l["id"]
+        keep, skipped = _plan_skips(media_plan, lid, list(parts.get(lid) or {}) or [1])
+        skips += skipped
         if not parts.get(lid):
-            scenes.append(scene("vector", lid, 1, l.get("title", ""), vector=f"{lid}-v1.svg"))
+            if 1 in keep:
+                scenes.append(scene("vector", lid, 1, l.get("title", ""), vector=f"{lid}-v1.svg"))
             continue
         for topic, part in parts[lid].items():   # the page already shows its tables and code: no copies
-            scenes.append(scene("vector", lid, topic, part["heading"], vector=f"{lid}-t{topic}-concept.svg"))
+            if topic in keep:
+                scenes.append(scene("vector", lid, topic, part["heading"], vector=f"{lid}-t{topic}-concept.svg"))
     figures = [{"id": fid, "lessonId": f["lessonId"], "label": f["label"]}
                for fid, f in lesson_figures(course_path, images_dir).items()]
     clips = [{"lessonId": s["lessonId"], "topic": s["topic"], "objective": "", "pageHas": "", "adds": "",
@@ -322,9 +341,10 @@ def scaffold_plan(images_dir: Path, course_path: Path) -> dict:
             "voice": dict(DEFAULT_VOICE),
             "intro": {"title": title, "points": [], "narration": ""},
             "scenes": scenes,
-            "skipTopics": [],
+            "skipTopics": skips,
             "practise": [{"lessonId": lid, "topic": topic, "tryIt": "", "task": None, "question": ""}
-                         for lid, sections in parts.items() for topic in sections],
+                         for lid, sections in parts.items() for topic in sections
+                         if (lid, topic) not in {(k["lessonId"], k["topic"]) for k in skips}],
             "recap": {"points": [], "narration": ""},
             "availableFigures": figures}
     return plan
@@ -791,11 +811,32 @@ def html_sha256(html_text: str) -> str:
     return hashlib.sha256(html_text.encode("utf-8")).hexdigest()
 
 
-def lesson_video_problems(video: dict, html_text: str, lesson_id: str, title: str, vectors_dir: Path) -> list[str]:
+def _clip_topics(plan_or_part: dict) -> set:
+    return ({c.get("topic") for c in plan_or_part.get("clips") or []}
+            | {s.get("topic") for s in plan_or_part.get("scenes") or []})
+
+
+def _outside_plan(lesson_id: str, topics, planned: dict) -> list[str]:
+    return [f"{lesson_id}: topic {t} has a clip but the media plan says {planned.get(t, 'none')}"
+            for t in sorted(t for t in topics if isinstance(t, int)) if planned.get(t, "none") != "video"]
+
+
+def media_plan_errors(plan: dict, media_plan: dict) -> list[str]:
+    """Each clip of the course video plan whose place the media plan does not plan as video."""
+    by_lesson: dict = {}
+    for item in (plan.get("clips") or []) + (plan.get("scenes") or []):
+        by_lesson.setdefault(item.get("lessonId"), set()).add(item.get("topic"))
+    return [e for lid in sorted(by_lesson, key=str)
+            for e in _outside_plan(lid, by_lesson[lid], plan_media.planned(media_plan, lid))]
+
+
+def lesson_video_problems(video: dict, html_text: str, lesson_id: str, title: str, vectors_dir: Path,
+                          planned: dict | None = None) -> list[str]:
     """One lesson's video part (<id>.video.json, written by the lesson writer) checked as check_plan
-    would check it inside the course plan, minus what only the whole course decides."""
+    would check it inside the course plan, minus what only the whole course decides. With `planned`
+    ({section: medium} from the lesson's media plan), a clip on a section not planned video is a problem."""
     import tempfile
-    errors = []
+    errors = [] if planned is None else _outside_plan(lesson_id, _clip_topics(video), planned)
     if video.get("htmlSha256") != html_sha256(html_text):
         errors.append(f"{lesson_id}: the lesson changed after its video part was written; rewrite it")
     with tempfile.TemporaryDirectory() as tmp:
@@ -819,7 +860,7 @@ def lesson_video_problems(video: dict, html_text: str, lesson_id: str, title: st
     return errors
 
 
-def lesson_part_skeleton(html_text: str, lesson_id: str, title: str) -> dict:
+def lesson_part_skeleton(html_text: str, lesson_id: str, title: str, planned: dict | None = None) -> dict:
     """A lesson writer's starting <id>.video.json: the scaffold's scenes, clips and Try It cards for
     this one lesson (one concept vector per numbered section, every field present and empty), with
     `htmlSha256` already set. The writer fills the text and draws the vectors."""
@@ -828,11 +869,15 @@ def lesson_part_skeleton(html_text: str, lesson_id: str, title: str) -> dict:
         course = Path(tmp) / "course.json"
         course.write_text(json.dumps({"title": title, "lessons": [{"id": lesson_id, "title": title,
                                                                    "content": html_text}]}), encoding="utf-8")
-        plan = scaffold_plan(Path(tmp), course)
+        media_plan = None
+        if planned is not None:   # the lesson's own plan as a one-lesson course media plan
+            media_plan = {"lessons": [{"lessonId": lesson_id,
+                                       "places": [{"place": k, "medium": m} for k, m in planned.items()]}]}
+        plan = scaffold_plan(Path(tmp), course, media_plan)
     return {"lessonId": lesson_id, "htmlSha256": html_sha256(html_text), "language": DEFAULT_LANGUAGE,
             "scenes": plan["scenes"], "clips": plan["clips"],
             "practise": [{k: v for k, v in p.items() if k != "lessonId"} for p in plan["practise"]],
-            "skipTopics": []}
+            "skipTopics": [{k: v for k, v in s.items() if k != "lessonId"} for s in plan["skipTopics"]]}
 
 
 def stamp(video_path: Path, html_path: Path) -> str:
@@ -864,6 +909,8 @@ def main(argv=None) -> int:
     ap.add_argument("--vectors", type=Path, help="check-lesson: folder of the lesson's vector SVGs")
     ap.add_argument("--lessons-dir", type=Path, help="merge: the workdir holding every <id>.video.json")
     ap.add_argument("--previous", type=Path, help="scaffold: the course's old video plan.json, to revise it")
+    ap.add_argument("--concepts", type=Path, help="part: the lesson's <id>.concepts.json (its media plan)")
+    ap.add_argument("--media-plan", type=Path, help="scaffold/check: the course media-plan.json")
     a = ap.parse_args(argv)
     if a.command in ("part", "stamp"):
         if not (a.video and a.html):
@@ -875,7 +922,12 @@ def main(argv=None) -> int:
             raise SystemExit(f"{a.video} already exists; edit it, and run `stamp` after the last HTML edit")
         if not a.lesson_id:
             raise SystemExit("part needs --lesson-id")
-        part = lesson_part_skeleton(a.html.read_text(encoding="utf-8"), a.lesson_id, a.title)
+        planned = None
+        if a.concepts:
+            visuals = check_media.read_visuals(load_json(a.concepts))
+            if visuals is not None:
+                planned = {k: m for k, m in check_media.planned_of(visuals).items() if isinstance(k, int)}
+        part = lesson_part_skeleton(a.html.read_text(encoding="utf-8"), a.lesson_id, a.title, planned)
         a.video.write_text(json.dumps(part, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"wrote {a.video}: {len(part['scenes'])} scene(s), {len(part['practise'])} Try It card(s); "
               f"fill every empty field, draw each vector, then run the gate with --video")
@@ -898,7 +950,8 @@ def main(argv=None) -> int:
     if a.command == "scaffold":
         if not a.course:
             raise SystemExit("scaffold needs --course")
-        print(f"wrote {scaffold(a.images_dir, a.course, a.previous)}")
+        media_plan = plan_media.load_plan(a.media_plan) if a.media_plan else None
+        print(f"wrote {scaffold(a.images_dir, a.course, a.previous, media_plan)}")
         return 0
     plan = load_json(a.images_dir / "video" / "plan.json")
     course = a.course or (Path(plan["source"]) if plan.get("source") else None)
@@ -908,6 +961,8 @@ def main(argv=None) -> int:
     parts = lesson_parts(course) if course else None
     practice = lesson_practice(course) if course else None
     errors = check_plan(plan, a.images_dir / "video", figures, texts, topics, parts, practice)
+    if a.media_plan:
+        errors += media_plan_errors(plan, plan_media.load_plan(a.media_plan))
     for e in errors:
         print("ERROR", e)
     print_review_flags(plan.get("reviewFlags") or [])
