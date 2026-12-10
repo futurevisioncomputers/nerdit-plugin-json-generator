@@ -270,6 +270,31 @@ plan only when `media-plan.json` exists.
 3. **Illustrator apply, story video and place_video** make only what is planned.
    `check_media.py --final` passes, then the course is imported.
 
+### 5.7 When each medium is made, and where it sits (owner question, 2026-12-10)
+
+The media are made at different times, and the video comes last. Every place is still decided
+first, while the lesson is written. Later tools never choose a place: they fill the place the plan
+reserved for them.
+
+| Order | Step | What happens |
+| --- | --- | --- |
+| 1 | Writer (Step 2) | writes the lesson and picks a medium for each place; draws `picture` and `chart` places now, inside the section; leaves `animation` and `video` places empty, reserved in the plan |
+| 2 | `plan_media.py` (Step 4d) | writes `media-plan.json` and `MEDIA-PLAN.md` |
+| 3 | Illustrator (after the content is final) | makes a motion visual only for each `animation` place and inserts it there; makes illustrations for `picture` places that need one |
+| 4 | Story video (last) | makes clips only for `video` places, all in one `story.mp4`; `place_video.py` puts an empty slot in each `video` place, with that clip's start and end seconds |
+| 5 | Admin | the owner uploads `story.mp4` to YouTube once and pastes one link; every slot plays its own part |
+| 6 | `check_media.py --final` | every reserved place is filled, and nothing is extra |
+
+Where each medium sits inside its place:
+
+| Medium | Position | Why |
+| --- | --- | --- |
+| `picture` | after the explanation, before the code (a process picture just before the code that does it) | the learner sees the idea, then the code |
+| `chart` | right after the sentence or table that states the numbers | the chart shows what those numbers mean |
+| `animation` | after the section's explanation, before its code (`after-explanation`); `replace-figure` when it replaces an old still | the learner watches the process step by step, then sees the code that does it |
+| `video` | at the end of the section, after its Try It (today's `place_video.py` rule) | the learner reads and tries first, then the clip explains the hard part another way |
+| opening medium | after the overview text, before section 1 (the intro clip goes in the same place) | it sets up the lesson |
+
 ## 6. Decided by the owner, and calls made for the owner
 
 **Owner (2026-12-10):**
