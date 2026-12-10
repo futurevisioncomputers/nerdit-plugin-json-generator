@@ -4,13 +4,29 @@
 One medium per place in every lesson: none, picture, chart, animation or video. The lesson writer
 picks it (the concept manifest's `visuals[].medium`); the detector here reads each section and only
 warns when it would pick differently.
-Stdlib only.
+
+    python plan_media.py build --course <course.json> --concepts-dir <workdir> --out <workdir> [--video]
+    python plan_media.py from-course --course <export.json> --out <dir>
+    python plan_media.py set --plan <workdir>/media-plan.json --lesson <id> --place <opening|N|closing>
+                             --medium <none|picture|chart|animation|video> [--style <bands|journey|data|story>]
+
+build (SKILL.md Step 4d) writes media-plan.json and MEDIA-PLAN.md from the writers' manifests.
+from-course makes the same plan for an existing course (no manifests): the detector proposes, places
+it is unsure of say `check`, and each place lists the media it has today.
+set changes one place (source "owner") and rewrites both files. Stdlib only.
 """
 from __future__ import annotations
 
+import argparse
 import html as htmllib
+import json
 import re
+import sys
 from collections import namedtuple
+from pathlib import Path
+
+from check_media import course_lessons, planned_in_plan, read_visuals, soft_warnings
+from media import MEDIA, STYLES, by_place, parse_place, places
 
 Guess = namedtuple("Guess", "medium style reason")
 
@@ -77,3 +93,197 @@ def detect(section_html: str) -> Guess:
     if words < 100 and len(PRE.findall(section_html)) <= 1:
         return Guess("none", None, "short, at most one command")
     return Guess("check", None, "no clear signal")
+
+
+# ---- the plan (spec §5.4) ----
+
+def _entry(place, heading, medium, style, why, source, detector=None, warnings=None) -> dict:
+    return {"place": place, "heading": heading, "medium": medium, "style": style, "why": why,
+            "source": source, "detector": detector, "warnings": list(warnings or [])}
+
+
+def _closing(heading: str) -> dict:
+    return _entry("closing", heading, "none", None, "the closing holds no media", "rule")
+
+
+def _lesson_warnings(plan: dict, lesson: dict) -> list[str]:
+    return soft_warnings(planned_in_plan(plan, lesson["lessonId"]), bool(plan.get("video")))
+
+
+def _course_id(course: dict) -> str:
+    return course.get("id") or course.get("course", {}).get("id", "")
+
+
+def build_plan(course: dict, concepts_dir: Path, video: bool) -> dict:
+    """The media plan from the writers' picks (concept manifests), the detector's guess beside each."""
+    plan = {"version": 1, "courseId": _course_id(course), "video": bool(video), "lessons": []}
+    for lesson in course_lessons(course):
+        lid, content = lesson.get("id", ""), lesson.get("content", "")
+        path = Path(concepts_dir) / f"{lid}.concepts.json"
+        visuals = read_visuals(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else None
+        out = []
+        for p in places(content):
+            if p.key == "closing":
+                out.append(_closing(p.heading))
+                continue
+            guess = detect(content[p.start:p.end])
+            if visuals is None:
+                out.append(_entry(p.key, p.heading, guess.medium, guess.style, guess.reason, "detector",
+                                  guess.medium))
+                continue
+            v = visuals.get(p.key) or {"medium": "none", "style": None, "why": "no medium named: none"}
+            e = _entry(p.key, p.heading, v.get("medium"), v.get("style"), v.get("why", ""), "writer", guess.medium)
+            if guess.medium != "check" and guess.medium != e["medium"]:
+                e["warnings"].append(f"writer {e['medium']}, detector {guess.medium}")
+            out.append(e)
+        plan["lessons"].append({"lessonId": lid, "places": out, "warnings": []})
+    for lesson in plan["lessons"]:
+        lesson["warnings"] = _lesson_warnings(plan, lesson)
+    return plan
+
+
+def from_course(course: dict) -> dict:
+    """A plan for an existing course: the detector proposes, and each place lists today's media."""
+    lessons = course_lessons(course)
+    has_video = any("nerdit-video" in (l.get("content") or "") for l in lessons)
+    plan = {"version": 1, "courseId": _course_id(course), "video": has_video, "lessons": []}
+    for lesson in lessons:
+        content = lesson.get("content", "")
+        today = by_place(content)
+        out = []
+        for p in places(content):
+            if p.key == "closing":
+                e = _closing(p.heading)
+            else:
+                guess = detect(content[p.start:p.end])
+                e = _entry(p.key, p.heading, guess.medium, guess.style, guess.reason, "detector", guess.medium)
+            e["today"] = [el.kind for el in today.get(p.key, [])]
+            if len(e["today"]) > 1:
+                e["warnings"].append(f"today: {len(e['today'])} media")
+            out.append(e)
+        plan["lessons"].append({"lessonId": lesson.get("id", ""), "places": out, "warnings": []})
+    for lesson in plan["lessons"]:
+        lesson["warnings"] = _lesson_warnings(plan, lesson)
+    return plan
+
+
+def planned(plan: dict, lesson_id: str) -> dict:
+    """Place -> medium for one lesson (what the illustrator, story video and Veo prompts obey)."""
+    return planned_in_plan(plan, lesson_id)
+
+
+def load_plan(path: Path) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def set_place(plan: dict, lesson_id: str, place, medium: str, style: str | None = None) -> list[str]:
+    """Change one place (the owner's call). Setting `video` moves the lesson's one clip here."""
+    lessons = plan.get("lessons", [])
+    lesson = next((l for l in lessons if l.get("lessonId") == lesson_id), None)
+    if lesson is None:
+        return [f"{lesson_id} is not in the media plan"]
+    entry = next((p for p in lesson["places"] if p["place"] == place), None)
+    if entry is None:
+        return [f"{lesson_id} has no place {place}"]
+    if medium not in MEDIA:
+        return [f"place {place}: unknown medium {medium}"]
+    if medium == "animation" and style not in STYLES:
+        return [f"place {place}: animation needs a style, one of {', '.join(STYLES)}"]
+    if medium == "video" and not plan.get("video"):
+        return ["this course makes no video"]
+    if place == "closing" and medium != "none" and not (medium == "video" and lesson is lessons[-1]):
+        return ["closing: the closing holds no media (only the last lesson's recap clip)"]
+    if place == "opening" and medium == "video" and lesson is not lessons[0]:
+        return ["opening: a video opening is only the course intro clip, in the first lesson"]
+    if medium == "video" and isinstance(place, int):
+        for other in lesson["places"]:
+            if isinstance(other["place"], int) and other is not entry and other["medium"] == "video":
+                other.update(medium="none", style=None, source="owner",
+                             why=f"the lesson's one clip moved to place {place}")
+    entry.update(medium=medium, style=style if medium == "animation" else None, source="owner",
+                 why="set by the owner")
+    lesson["warnings"] = _lesson_warnings(plan, lesson)
+    return []
+
+
+def render_md(plan: dict) -> str:
+    """MEDIA-PLAN.md: one table per lesson, then the course totals."""
+    today = any("today" in p for l in plan.get("lessons", []) for p in l["places"])
+    head = "| Place | Heading | Medium | Style | Why | Warnings |" + (" Today |" if today else "")
+    rule = "|---|---|---|---|---|---|" + ("---|" if today else "")
+    lines = [f"# Media plan: {plan.get('courseId', '')}", "",
+             "One medium per place: none, picture, chart, animation or video. "
+             f"Video run: {'yes' if plan.get('video') else 'no'}. Change a place with `plan_media.py set`.", ""]
+    totals: dict[str, int] = {}
+
+    def cell(s) -> str:
+        return str(s if s not in (None, "") else "").replace("|", "/").replace("\n", " ")
+
+    for lesson in plan.get("lessons", []):
+        lines += [f"## {lesson['lessonId']}", "", head, rule]
+        for p in lesson["places"]:
+            totals[p["medium"]] = totals.get(p["medium"], 0) + 1
+            row = (f"| {p['place']} | {cell(p['heading'])} | {p['medium']} | {cell(p['style'])} | {cell(p['why'])} | "
+                   f"{cell('; '.join(p['warnings']))} |")
+            if today:
+                row += f" {cell(', '.join(p.get('today', [])))} |"
+            lines.append(row)
+        if lesson.get("warnings"):
+            lines += ["", "Lesson warnings: " + "; ".join(lesson["warnings"])]
+        lines.append("")
+    lines += ["## Course totals", "", "| Medium | Places |", "|---|---|"]
+    lines += [f"| {m} | {totals[m]} |" for m in list(MEDIA) + sorted(set(totals) - set(MEDIA)) if m in totals]
+    return "\n".join(lines) + "\n"
+
+
+def _write(out_dir: Path, plan: dict) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "media-plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "MEDIA-PLAN.md").write_text(render_md(plan), encoding="utf-8")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    b = sub.add_parser("build")
+    b.add_argument("--course", required=True, type=Path)
+    b.add_argument("--concepts-dir", required=True, type=Path)
+    b.add_argument("--out", required=True, type=Path)
+    b.add_argument("--video", action="store_true")
+    f = sub.add_parser("from-course")
+    f.add_argument("--course", required=True, type=Path)
+    f.add_argument("--out", required=True, type=Path)
+    s = sub.add_parser("set")
+    s.add_argument("--plan", required=True, type=Path)
+    s.add_argument("--lesson", required=True)
+    s.add_argument("--place", required=True)
+    s.add_argument("--medium", required=True)
+    s.add_argument("--style")
+    args = ap.parse_args(argv)
+
+    if args.cmd == "set":
+        plan = load_plan(args.plan)
+        try:
+            place = parse_place(args.place)
+        except ValueError as e:
+            print(e)
+            return 1
+        errors = set_place(plan, args.lesson, place, args.medium, args.style)
+        if errors:
+            print("\n".join(errors))
+            return 1
+        _write(args.plan.parent, plan)
+        print(f"{args.lesson} place {place}: {args.medium}. Rewrote {args.plan.parent / 'MEDIA-PLAN.md'}")
+        return 0
+    course = json.loads(args.course.read_text(encoding="utf-8"))
+    plan = build_plan(course, args.concepts_dir, args.video) if args.cmd == "build" else from_course(course)
+    _write(args.out, plan)
+    warned = sum(1 for l in plan["lessons"] for p in l["places"] if p["warnings"]) + sum(
+        1 for l in plan["lessons"] if l["warnings"])
+    print(f"Media plan: {len(plan['lessons'])} lessons, {warned} warning line(s). "
+          f"Read {args.out / 'MEDIA-PLAN.md'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

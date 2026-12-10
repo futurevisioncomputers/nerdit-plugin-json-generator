@@ -50,3 +50,73 @@ def test_short_section_with_one_command_is_none():
 
 def test_nothing_clear_is_check():
     assert detect(section(text="word " * 140)).medium == "check"
+
+
+# ---- build, set and report (Task 5) ----
+import json  # noqa: E402
+
+from plan_media import build_plan, from_course, render_md, set_place  # noqa: E402
+from test_check_media import V  # noqa: E402
+from test_media import LESSON  # noqa: E402
+
+V_CHART_ON_1 = [dict(x, medium="chart") if x["section"] == 1 else x for x in V]
+V_VIDEO_ON_3 = [dict(x, medium="video") if x["section"] == 3 else x for x in V]
+
+
+def course_of(html):
+    return {"id": "c", "lessons": [{"id": "c-01", "title": "T", "content": html}]}
+
+
+def concepts_dir_with(tmp, visuals):
+    d = tmp / "w"
+    d.mkdir(exist_ok=True)
+    concepts = {"teaches": ["load"], "uses": []}
+    if visuals is not None:
+        concepts["visuals"] = visuals
+    (d / "c-01.concepts.json").write_text(json.dumps(concepts), encoding="utf-8")
+    return d
+
+
+def place_of(plan, lid, key):
+    lesson = next(l for l in plan["lessons"] if l["lessonId"] == lid)
+    return next(p for p in lesson["places"] if p["place"] == key)
+
+
+def test_build_takes_the_writers_pick_and_warns_on_disagreement(tmp_path):
+    plan = build_plan(course_of(LESSON), concepts_dir_with(tmp_path, V_CHART_ON_1), video=True)
+    one = place_of(plan, "c-01", 1)
+    assert (one["medium"], one["source"], one["detector"]) == ("chart", "writer", "none")
+    assert "writer chart, detector none" in one["warnings"]
+    closing = place_of(plan, "c-01", "closing")
+    assert (closing["medium"], closing["source"]) == ("none", "rule")
+
+
+def test_lesson_without_medium_fields_uses_the_detector(tmp_path):
+    plan = build_plan(course_of(LESSON), concepts_dir_with(tmp_path, None), video=False)
+    assert {p["source"] for p in plan["lessons"][0]["places"] if p["place"] != "closing"} == {"detector"}
+
+
+def test_from_course_lists_today_and_flags_two_media():
+    plan = from_course(course_of(LESSON))
+    three = place_of(plan, "c-01", 3)
+    assert three["today"] == ["chart", "video"] and "today: 2 media" in three["warnings"]
+
+
+def test_set_place_validates_and_marks_owner(tmp_path):
+    plan = build_plan(course_of(LESSON), concepts_dir_with(tmp_path, V), video=True)
+    assert set_place(plan, "c-01", 2, "animation") == ["place 2: animation needs a style, one of bands, journey, data, story"]
+    assert set_place(plan, "c-01", 9, "none") == ["c-01 has no place 9"]
+    assert set_place(plan, "c-01", 1, "picture") == [] and place_of(plan, "c-01", 1)["source"] == "owner"
+
+
+def test_set_video_moves_the_lessons_one_clip(tmp_path):
+    plan = build_plan(course_of(LESSON), concepts_dir_with(tmp_path, V_VIDEO_ON_3), video=True)
+    assert set_place(plan, "c-01", 1, "video") == []
+    assert (place_of(plan, "c-01", 1)["medium"], place_of(plan, "c-01", 3)["medium"]) == ("video", "none")
+    plan["video"] = False
+    assert set_place(plan, "c-01", 2, "video") == ["this course makes no video"]
+
+
+def test_markdown_has_one_table_per_lesson_and_totals(tmp_path):
+    md = render_md(build_plan(course_of(LESSON), concepts_dir_with(tmp_path, V), video=True))
+    assert "| Place | Heading | Medium | Style | Why | Warnings |" in md and "## Course totals" in md
