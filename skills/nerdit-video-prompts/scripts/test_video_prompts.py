@@ -118,3 +118,26 @@ def test_world_trainer_teaches_cast_is_fixed_and_the_owner_stays_off_screen():
                                                    "while the students watch.")]
     errors = "\n".join(check_prompts.check(briefs, {**prompts, "topics": [{"key": "eda-01-t1-video", "shots": bad}]}))
     assert "'Priya' is not in the cast" in errors and "never on screen" in errors
+
+
+def course_with_three_topics():
+    sections = "".join(f"<section><h2>{n} — part {n}</h2><p>Step {n} of the sales sheet.</p></section>"
+                       for n in (1, 2, 3))
+    return {"lessons": [{"id": "l-01", "title": "sales", "content": f'<div class="nerdit-wrapper">{sections}</div>'}]}
+
+
+def mp(lessons):
+    """A media plan: {lessonId: {place: medium}}; a place left out is planned none."""
+    return {"version": 1, "courseId": "c", "video": True,
+            "lessons": [{"lessonId": lid, "warnings": [],
+                         "places": [{"place": k, "medium": m} for k, m in places.items()]}
+                        for lid, places in lessons.items()]}
+
+
+def test_briefs_without_media_plan_keep_every_topic():
+    assert [b["topic"] for b in topic_briefs.briefs(course_with_three_topics())] == [1, 2, 3]
+
+
+def test_briefs_only_for_planned_video_places():
+    got = topic_briefs.briefs(course_with_three_topics(), media_plan=mp({"l-01": {2: "video"}}))
+    assert [(b["lessonId"], b["topic"]) for b in got] == [("l-01", 2)]

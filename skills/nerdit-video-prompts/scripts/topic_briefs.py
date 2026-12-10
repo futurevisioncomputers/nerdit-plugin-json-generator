@@ -2,6 +2,7 @@
 
     python topic_briefs.py --course <course_output.json> --out <dir> [--lesson <id> ...]
                            [--world <course_world.json | world name>]          # writes <dir>/briefs.json
+                           [--media-plan <media-plan.json>]   # only sections the media plan gives a video
 
 With a world (references/worlds, e.g. fvc-institute) the briefs also carry its fixed setting
 and cast: every character's name, role and visual description, so the same people appear in
@@ -24,6 +25,7 @@ sys.path.insert(0, str(HERE.parents[1] / "nerdit-story-video" / "scripts"))
 sys.path.insert(0, str(HERE.parents[1] / "nerdit-chapter-generator" / "scripts"))
 import lessonparts  # noqa: E402  (the story video's reader of a section's tables, code and terms)
 from titlecase import title_case  # noqa: E402
+import plan_media  # noqa: E402  (the course media plan: Veo shots only for places planned video)
 
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 # Practice blocks restate the section; the clip explains it, so they are left out of the prose.
@@ -96,12 +98,16 @@ def world_brief(world: dict) -> dict:
             "cast": [{"name": c["name"], "role": c["role"], "visual": c["visual"]} for c in world["cast"]]}
 
 
-def briefs(course: dict, only: list[str] | None = None) -> list[dict]:
+def briefs(course: dict, only: list[str] | None = None, media_plan: dict | None = None) -> list[dict]:
+    """One brief per numbered section; with `media_plan`, only for sections it plans as video."""
     out = []
     for lesson in course.get("lessons", []):
         if only and lesson.get("id") not in only:
             continue
+        planned = plan_media.planned(media_plan, lesson.get("id")) if media_plan is not None else None
         for topic in lessonparts.numbered_topics(lesson.get("content") or ""):
+            if planned is not None and planned.get(topic, "none") != "video":
+                continue
             b = brief(lesson, topic)
             if b:
                 out.append(b)
@@ -114,9 +120,10 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--lesson", action="append", help="only this lesson id (repeatable); default: every lesson")
     ap.add_argument("--world", help="course world file or bundled world name, for a fixed cast and setting")
+    ap.add_argument("--media-plan", type=Path, help="the course media-plan.json: briefs only for planned video places")
     a = ap.parse_args(argv)
     course = load_course(a.course)
-    items = briefs(course, a.lesson)
+    items = briefs(course, a.lesson, plan_media.load_plan(a.media_plan) if a.media_plan else None)
     a.out.mkdir(parents=True, exist_ok=True)
     doc = {"course": title_case(course.get("title", "")), "source": str(a.course.resolve()), "topics": items}
     if a.world:
