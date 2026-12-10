@@ -205,3 +205,10 @@ def test_docs_name_the_media_plan():
     assert "none → picture → chart → animation → video" in core
     assert '"medium"' in writer and "VIDEO_PATH" in writer and "--concepts" in writer
     assert "plan_media.py build" in skill and "check_media.py final" in skill and "MEDIA-PLAN.md" in skill
+
+
+def test_docs_make_the_animation_places_and_keep_refresh_out():
+    skill = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+    modes = (HERE.parent / "references" / "writer-modes.md").read_text(encoding="utf-8")
+    assert "one motion item per `animation` place" in skill
+    assert "never add `medium`" in modes

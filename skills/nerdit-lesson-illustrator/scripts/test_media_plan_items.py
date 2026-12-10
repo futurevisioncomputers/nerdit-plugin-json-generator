@@ -1,7 +1,22 @@
 """The illustrator adds a slot only where the course media plan allows it (spec 2026-12-10 §5.5)."""
+import json
+
 import manifest as mf
 from lessonhtml import anchor_of
-from test_motion_items import COURSE, JOURNEY, LID, STORY, item, journey_item
+from test_motion_items import COURSE as DOT_COURSE, JOURNEY, LID, STORY, item, journey_item as dot_journey_item
+
+
+def em(x):
+    """The motion fixture with the lesson writer's "N — Title" headings, the only numbered headings a
+    media plan knows (media.NUMBERED matches the story video's topic headings)."""
+    return json.loads(json.dumps(x, ensure_ascii=False).replace("1 · ", "1 — ").replace("2 · ", "2 — "))
+
+
+COURSE = em(DOT_COURSE)
+
+
+def journey_item():
+    return em(dot_journey_item())
 
 FIRST_P_ANCHOR = anchor_of("Python reads your file sales_report.py and runs each line.")
 
@@ -18,7 +33,7 @@ def plan_with(places):
 
 
 def add(items, mp=None):
-    return mf.add_slots_v2(mf.new_manifest(COURSE, "export.json"), COURSE, {"items": items}, media_plan=mp)
+    return mf.add_slots_v2(mf.new_manifest(COURSE, "export.json"), COURSE, {"items": em(items)}, media_plan=mp)
 
 
 def test_add_without_media_plan_is_unchanged():

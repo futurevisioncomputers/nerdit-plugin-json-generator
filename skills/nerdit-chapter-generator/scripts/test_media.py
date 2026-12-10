@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from media import by_place, elements, parse_place, place_at, places
+from media import NUMBERED, by_place, elements, parse_place, place_at, places
 
 HERE = Path(__file__).resolve().parent
 
@@ -80,7 +80,37 @@ def test_parse_place():
         parse_place("three")
 
 
-def test_middle_dot_and_colon_headings_are_numbered():
-    html = ("<p>Intro.</p><h2>1 · Python and Its Interpreter</h2><p>a</p>"
-            "<h2>2: Showing Results</h2><p>b</p><h2>📌 Quick Reference</h2><p>c</p>")
-    assert [p.key for p in places(html)] == ["opening", 1, 2, "closing"]
+def test_section_numbers_match_the_story_video():
+    """A place number and a story-video topic number must name the same section."""
+    import re, sys
+    sys.path.insert(0, str(HERE.parents[1] / "nerdit-story-video" / "scripts"))
+    import lessonparts
+    for heading in ("1 — a", "1 – a", "1 - a", "1. a", "1 · a", "1: a"):
+        html = f"<h2>{heading}</h2>"
+        assert bool(NUMBERED.match(heading)) == bool(lessonparts.TOPIC.search(html)), heading
+
+
+def test_numbered_section_named_summary_is_not_the_closing():
+    html = ("<p>Intro.</p><h2>4 — Mean and Median</h2><p>a</p><h2>5 — Summary Numbers from a Whole Array</h2>"
+            "<p>b</p><h2>📌 Quick Reference</h2><p>c</p>")
+    assert [p.key for p in places(html)] == ["opening", 4, 5, "closing"]
+
+
+def test_cheatsheet_box_inside_a_section_is_not_the_closing():
+    lesson = sample_lesson("course-introduction-to-langchain-and-llm-applications_output.json", 2)
+    keys = [p.key for p in places(lesson["content"])]
+    assert keys == ["opening", 1, 2, 3, 4, 5, "closing"]           # box in §4; "6 — Practical Exercises" closes
+
+
+def test_scene_and_screen_specs_are_pictures_until_drawn():
+    scene = '<script type="application/json" class="nerdit-scene">{"id": "shop-bill"}</script>'
+    screen = '<script type="application/json" class="nerdit-screen">{"id": "xl-1"}</script>'
+    drawn = '<div class="nerdit-figure" data-visual="screen" data-screen="xl-1"><svg></svg></div>'
+    shot = ('<div class="nerdit-figure nerdit-illustration" data-nerdit-img="c-01-s1" data-visual="illustration">'
+            '<img src="x.webp"></div>')
+    def html(one, two):
+        return f"<p>Intro.</p><h2>1 — A</h2><p>a</p>{one}<h2>2 — B</h2><p>b</p>{two}"
+    assert [(e.medium, e.kind) for e in elements(html(scene, screen))] == [
+        ("picture", "scene-spec"), ("picture", "screen-spec")]
+    assert [e.kind for e in elements(html(scene + shot, screen + drawn))] == ["illustration", "screen"]
+

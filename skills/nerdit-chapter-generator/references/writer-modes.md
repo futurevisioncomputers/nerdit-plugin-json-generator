@@ -69,6 +69,8 @@ If the orchestrator passes `SOURCE_PATH` **and** `REFRESH` (a list from `figures
   already be in the source.
 
 Everything else stays exactly as it is: headings, prose (unless `concise` or `readability`), Try It prompts, the cheat sheet, the
-quiz file and the concept manifest (except its `visuals` list). `check_refresh.py` compares your
+quiz file and the concept manifest (except its `visuals` list; there, never add `medium`, `style` or
+`why`: a refresh makes or changes no media plan, and the gate skips the media check in a refresh
+run). `check_refresh.py` compares your
 files with the originals and rejects any other change. Write the quiz and concept files back
 unchanged.

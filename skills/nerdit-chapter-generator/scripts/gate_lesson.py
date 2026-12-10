@@ -182,8 +182,10 @@ def gate(input_path: Path, lesson_dir: Path, lid: str, contract: str = "v11",
     p_fails, p_warns = check_pictures(html, new_course, need_drawing=False)  # drawn in Step 3b
     fails += [f"picture: {f}" for f in p_fails]
     warns += [f"picture: {w}" for w in p_warns]
-    # The media plan (spec 2026-12-10): only when the writer named a medium for its places.
-    visuals = read_visuals(json.loads((Path(lesson_dir) / f"{lid}.concepts.json").read_text(encoding="utf-8")))
+    # The media plan (spec 2026-12-10): only when the writer named a medium for its places, and never in
+    # a refresh run (before_dir): refresh mode makes or changes no media plan, and may not fix old media.
+    visuals = None if before_dir is not None else read_visuals(
+        json.loads((Path(lesson_dir) / f"{lid}.concepts.json").read_text(encoding="utf-8")))
     planned = planned_of(visuals) if visuals is not None else None
     if visuals is not None:
         fails += [f"media: {p}" for p in draft_problems(html, visuals, video)]

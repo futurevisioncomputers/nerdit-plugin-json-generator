@@ -110,6 +110,9 @@ def final_problems(content: str, planned: dict[Key, str], course_first: bool, co
             continue
         if want in MEDIA and want != "none" and not any(e.medium == want for e in found[key]):
             problems.append(f"place {key}: planned {want} is missing")
+    for key in _order(planned):
+        if planned[key] == "check":   # a from-course proposal nobody decided yet
+            problems.append(f"place {key}: still check; decide it with plan_media.py set")
     return problems
 
 

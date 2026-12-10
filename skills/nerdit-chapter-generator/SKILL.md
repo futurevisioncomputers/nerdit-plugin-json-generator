@@ -324,9 +324,11 @@ Do not stop to ask "shall I continue?" between these steps, on any model:
 3. Stop once, for the only thing the owner must do: give them `<workdir>/images/PROMPTS.md` to make
    those images into `<workdir>/images/incoming/`, together with `<workdir>/MEDIA-PLAN.md` (Step 4d)
    so they see every place's medium before any illustration, motion or video is made. Skip this
-   stop only when Step 5b wrote 0 briefs and `MEDIA-PLAN.md` shows no warnings. A change the owner
-   asks for goes through `plan_media.py set` and the Step 4d change table, never a writer re-run.
-4. When the owner says the images are in: run the `nerdit-lesson-illustrator` skill's `apply`,
+   stop when Step 5b wrote 0 image briefs (motion visuals need nothing from the owner); the owner
+   then sees `MEDIA-PLAN.md` with the delivery (Step 6). A change the owner asks for goes through
+   `plan_media.py set` and the Step 4d change table, never a writer re-run.
+4. When the owner says the images are in (straight away when step 3 was skipped): run the
+   `nerdit-lesson-illustrator` skill's `apply`,
    then the full story video (`nerdit-story-video` sections 2–3, voice and build, `place_video.py
    --media-plan`) when the course gets one (Step 1.7), then `check_media.py final` (Step 4d), then
    the course bundle (Step 5d), and deliver it (Step 6).
@@ -782,12 +784,23 @@ so the owner gets the course and its image prompts together:
 
     python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/visual_briefs.py" \
       --course <workdir>/course-<chaptername>_output.json --out <workdir>/images/plan.json
+
+**Then the motion visuals** (when Step 4d made a plan): writers leave every `animation` place
+empty, so add one motion item per `animation` place in `MEDIA-PLAN.md` to the same
+`<workdir>/images/plan.json` (`{"items": [...]}`; create it when `visual_briefs.py` wrote none):
+`kind: "motion"`, the plan's `style`, the spec written from the section's own facts as in the
+illustrator's plan step 4 (contract `references/motion.md`), position `after-explanation`
+(`before-section` on §1 for an opening, `replace-figure` when a still is there). Motion needs
+nothing from the owner; the illustrator's `apply` inserts it. Then add every item in one call
+(`manifest.py add` refuses a lesson it already planned):
+
     python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-lesson-illustrator/scripts/manifest.py" add \
       --course <workdir>/course-<chaptername>_output.json --plan <workdir>/images/plan.json \
       --images-dir <workdir>/images --media-plan <workdir>/media-plan.json
 
 Leave out `--media-plan` only when Step 4d made no plan. With it, a slot whose place the plan gives
-another medium is refused with the planned medium named. Skip this step when `visual_briefs.py` reports 0 briefs. The illustrator's `apply` step
+another medium is refused with the planned medium named. Skip this step only when `visual_briefs.py`
+reports 0 briefs and the media plan has no `animation` place. The illustrator's `apply` step
 converts, checks and inserts the images once they are saved into `<workdir>/images/incoming/`.
 
 ## Step 5c — Practice pack (code and data courses; deterministic scripts)
@@ -851,7 +864,8 @@ A course without practice files uses `<workdir>` as `--pack` and the Step 4 cour
 
 Deliver what the run reached: the course bundle zip (Step 5d) when the run got there; otherwise the
 course JSON (the practice pack version, `<workdir>/pack/course-<chaptername>_output.json`, when
-Step 5c ran, else the Step 4 file) together with the practice pack folder.
+Step 5c ran, else the Step 4 file) together with the practice pack folder. With a media plan, give
+`<workdir>/MEDIA-PLAN.md` with it, and `check_media.py final` must have passed.
 
 > **Never write output into this plugin's own folder** (the `nerdit-chapter-generator` skill
 > directory, its `references/`, or anywhere under the plugin install). The plugin folder is

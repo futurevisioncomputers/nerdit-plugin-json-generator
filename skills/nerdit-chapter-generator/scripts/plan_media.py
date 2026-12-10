@@ -132,27 +132,67 @@ def build_plan(course: dict, concepts_dir: Path, video: bool) -> dict:
                                   guess.medium))
                 continue
             v = visuals.get(p.key) or {"medium": "none", "style": None, "why": "no medium named: none"}
-            e = _entry(p.key, p.heading, v.get("medium"), v.get("style"), v.get("why", ""), "writer", guess.medium)
+            source = "owner" if v.get("source") == "owner" else "writer"   # `set` writes the owner's pick back
+            e = _entry(p.key, p.heading, v.get("medium"), v.get("style"), v.get("why", ""), source, guess.medium)
             if guess.medium != "check" and guess.medium != e["medium"]:
                 e["warnings"].append(f"writer {e['medium']}, detector {guess.medium}")
             out.append(e)
+        if visuals is None:
+            _guard_video(out, _words(content), bool(video), first=not plan["lessons"])
         plan["lessons"].append({"lessonId": lid, "places": out, "warnings": []})
     for lesson in plan["lessons"]:
         lesson["warnings"] = _lesson_warnings(plan, lesson)
     return plan
 
 
-def _one_video(entries: list[dict], words: dict, has_video: bool) -> None:
-    """Hard rules 2-3 on the detector's proposals: no video place in a course with no video, and at
-    most one per lesson (the longest section keeps it). The others become `check`, with the reason."""
+def _words(content: str) -> dict:
+    return {p.key: len(re.sub(r"<[^>]+>", " ", content[p.start:p.end]).split()) for p in places(content)}
+
+
+def _guard_video(entries: list[dict], words: dict, video: bool, first: bool) -> None:
+    """Hard rules 2-3 on the detector's proposals: no video place in a course with no video, a video
+    opening only in lesson 1 (the course intro clip), and at most one numbered video place per lesson
+    (the place with today's clip keeps it, else the longest section). The others become `check`."""
+    for e in entries:
+        if e["place"] == "opening" and e["medium"] == "video" and not (video and first):
+            e["medium"] = "check"
+            e["warnings"].append("detector says video, but this course has no video" if not video else
+                                 "detector says video, but only lesson 1's opening holds the course intro clip")
     videos = [e for e in entries if isinstance(e["place"], int) and e["medium"] == "video"]
-    keep = max(videos, key=lambda e: words.get(e["place"], 0), default=None) if has_video else None
+    keep = max(videos, key=lambda e: ("video" in e.get("today", []), words.get(e["place"], 0)),
+               default=None) if video else None
     for e in videos:
         if e is keep:
             continue
         e["medium"] = "check"
         e["warnings"].append("detector says video, but this course has no video" if keep is None else
                              f"detector says video, but place {keep['place']} is the lesson's one video place")
+
+
+def sync_concepts(plan: dict, lesson_id: str, concepts_dir: Path) -> bool:
+    """Write the plan's media for one lesson back into its concept manifest, so the gate and a later
+    `build` see the owner's `set`. False when the lesson has no manifest (an existing course)."""
+    path = Path(concepts_dir) / f"{lesson_id}.concepts.json"
+    lesson = next((l for l in plan.get("lessons", []) if l.get("lessonId") == lesson_id), None)
+    if lesson is None or not path.is_file():
+        return False
+    concepts = json.loads(path.read_text(encoding="utf-8"))
+    visuals = [v for v in concepts.get("visuals") or [] if isinstance(v, dict)]
+    for p in lesson["places"]:
+        if p["place"] == "closing":
+            continue
+        section = 0 if p["place"] == "opening" else int(p["place"])
+        entry = next((v for v in reversed(visuals) if v.get("section") in (section, str(section))
+                      or (section == 0 and v.get("section") == "opening")), None)
+        if entry is None:
+            entry = {"section": section, "visual": "none", "illustration": None}
+            visuals.append(entry)
+        entry.update(medium=p["medium"], style=p.get("style"), why=p.get("why", ""))
+        if p.get("source") == "owner":
+            entry["source"] = "owner"
+    concepts["visuals"] = visuals
+    path.write_text(json.dumps(concepts, ensure_ascii=False, indent=2), encoding="utf-8")
+    return True
 
 
 def from_course(course: dict) -> dict:
@@ -174,8 +214,7 @@ def from_course(course: dict) -> dict:
             if len(e["today"]) > 1:
                 e["warnings"].append(f"today: {len(e['today'])} media")
             out.append(e)
-        _one_video(out, {p.key: len(re.sub(r"<[^>]+>", " ", content[p.start:p.end]).split())
-                         for p in places(content)}, has_video)
+        _guard_video(out, _words(content), has_video, first=not plan["lessons"])
         plan["lessons"].append({"lessonId": lesson.get("id", ""), "places": out, "warnings": []})
     for lesson in plan["lessons"]:
         lesson["warnings"] = _lesson_warnings(plan, lesson)
@@ -288,7 +327,9 @@ def main(argv=None) -> int:
             print("\n".join(errors))
             return 1
         _write(args.plan.parent, plan)
-        print(f"{args.lesson} place {place}: {args.medium}. Rewrote {args.plan.parent / 'MEDIA-PLAN.md'}")
+        synced = sync_concepts(plan, args.lesson, args.plan.parent)
+        print(f"{args.lesson} place {place}: {args.medium}. Rewrote {args.plan.parent / 'MEDIA-PLAN.md'}"
+              + (f" and {args.lesson}.concepts.json" if synced else ""))
         return 0
     course = json.loads(args.course.read_text(encoding="utf-8"))
     plan = build_plan(course, args.concepts_dir, args.video) if args.cmd == "build" else from_course(course)

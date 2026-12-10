@@ -142,3 +142,39 @@ def test_from_course_proposes_no_video_when_the_course_has_none():
     one = place_of(plan, "c-01", 1)
     assert plan["video"] is False and one["medium"] == "check"
     assert one["warnings"] == ["detector says video, but this course has no video"]
+
+
+def test_build_without_manifests_proposes_no_video_in_a_no_video_run(tmp_path):
+    html = long_why(1, 200) + long_why(2, 260)
+    plan = build_plan(course_of("<p>" + "Why is this a mistake? " + "word " * 200 + "</p>" + html),
+                      concepts_dir_with(tmp_path, None), video=False)
+    assert [p["medium"] for p in plan["lessons"][0]["places"] if p["medium"] == "video"] == []
+
+
+def test_from_course_opening_video_only_in_the_first_lesson():
+    long_opening = "<p>Why does this fail? The mistake is subtle. " + "word " * 220 + "</p>"
+    clip = '<div class="nerdit-video" data-nerdit-video="c-02-t1-video"></div>'
+    course = {"id": "c", "lessons": [{"id": "c-01", "content": "<p>a</p>" + long_why(1, 50) + clip},
+                                     {"id": "c-02", "content": long_opening + long_why(1, 50)}]}
+    opening = place_of(from_course(course), "c-02", "opening")
+    assert opening["medium"] == "check"
+    assert opening["warnings"] == ["detector says video, but only lesson 1's opening holds the course intro clip"]
+
+
+def test_set_updates_the_manifest_and_build_keeps_the_owner_pick(tmp_path):
+    import subprocess, sys
+    from pathlib import Path
+    work = concepts_dir_with(tmp_path, V)
+    course_path = work / "course.json"
+    course_path.write_text(json.dumps(course_of(LESSON)), encoding="utf-8")
+    script = str(Path(__file__).with_name("plan_media.py"))
+    def run(*args):
+        r = subprocess.run([sys.executable, script, *args], capture_output=True, text=True, encoding="utf-8")
+        assert r.returncode == 0, r.stdout + r.stderr
+    run("build", "--course", str(course_path), "--concepts-dir", str(work), "--out", str(work))
+    run("set", "--plan", str(work / "media-plan.json"), "--lesson", "c-01", "--place", "1", "--medium", "chart")
+    visuals = json.loads((work / "c-01.concepts.json").read_text(encoding="utf-8"))["visuals"]
+    assert [(v["medium"], v.get("source")) for v in visuals if v["section"] == 1][-1] == ("chart", "owner")
+    run("build", "--course", str(course_path), "--concepts-dir", str(work), "--out", str(work))
+    one = place_of(json.loads((work / "media-plan.json").read_text(encoding="utf-8")), "c-01", 1)
+    assert (one["medium"], one["source"]) == ("chart", "owner")

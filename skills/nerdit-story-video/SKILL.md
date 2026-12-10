@@ -74,6 +74,8 @@ stale part fails the merge: rewrite that lesson's part, never fill the gap by ha
      section goes in `skipTopics` with the reason `media plan: <medium>`. A section planned
      `picture`, `chart` or `animation` already has its one medium on the page. `part --concepts`,
      `scaffold --media-plan` and the checks below follow this; `check` fails a clip outside the plan.
+     The intro and recap cards stay in `story.mp4` (the YouTube video); only their page slots
+     follow the plan (`place_video.py --media-plan`).
    - **Say what each clip is for** in `clips`, one entry per topic with scenes:
      `{"lessonId", "topic", "objective"` (≤ 120 chars: what the learner understands after it)`,
      "pageHas"` (≤ 160 chars: what the page already covers, so the clip does not repeat it)`,
@@ -274,7 +276,8 @@ clip, and lists them in `clips.json` with each clip's key, place and YouTube tit
 `python scripts/place_video.py --images-dir <images> --course <course .with-images.json> [--media-plan <workdir>/media-plan.json]` writes
 `<course>.with-images.with-video.json`: one empty slot per clip. With `--media-plan` a clip gets a
 slot only where the plan gives its place a video (the intro clip only when lesson 1's opening is
-planned `video`, the recap clip only when the last lesson's closing is); each clip it leaves out
+planned `video`, the recap clip only when the last lesson's closing is, inside the closing under its
+heading); each clip it leaves out
 prints `skipped <key>: media plan`. Then run the chapter generator's `check_media.py final`. A topic clip goes at the end of
 its section, the intro clip before the first lesson's first section, the recap clip before the
 last lesson's cheat sheet. Each slot carries its clip's whole seconds in `story.mp4`

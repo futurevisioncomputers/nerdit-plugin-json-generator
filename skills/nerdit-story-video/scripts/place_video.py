@@ -16,14 +16,15 @@ hidden from learners. Running it again never adds a second slot for the same cli
 
 With --media-plan (the course media-plan.json) a clip gets a slot only where the plan gives its
 place a video: the intro clip only when its lesson's opening is planned video, the recap clip only
-when its lesson's closing is, a topic clip only on a section planned video. Every clip skipped this
-way is reported as "skipped <key>: media plan".
+when its lesson's closing is (it then goes inside the closing, under its heading), a topic clip only
+on a section planned video. Every clip skipped this way is reported as "skipped <key>: media plan".
 """
 import argparse, html, json, math, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-chapter-generator" / "scripts"))
 import plan_media  # noqa: E402  (the course media plan: one medium per place)
+import media  # noqa: E402  (the places of a lesson: opening, numbered sections, closing)
 
 PLAN_PLACE = {"intro": "opening", "recap": "closing"}   # clip place -> media plan place
 
@@ -101,6 +102,17 @@ def planned_video(media_plan: dict, clip: dict) -> bool:
     return plan_media.planned(media_plan, clip["lessonId"]).get(place, "none") == "video"
 
 
+def place_in_closing(content: str, block: str) -> str:
+    """A recap the media plan gives the closing goes inside it, right under the closing heading, so the
+    final media check finds it in the closing and not in the last section."""
+    closing = media.places(content)[-1]
+    if closing.start >= len(content.rstrip()):
+        return place(content, block)
+    end = content.find("</h2>", closing.start)
+    at = end + len("</h2>") if end != -1 else closing.start
+    return content[:at] + "\n" + block + content[at:]
+
+
 def add_slots(course: dict, clips: list[dict], media_plan: dict | None = None) -> tuple[dict, list[str]]:
     """(course, notes): each added clip's key, and with a media plan "skipped <key>: media plan"
     for each clip whose place the plan does not give a video."""
@@ -116,7 +128,11 @@ def add_slots(course: dict, clips: list[dict], media_plan: dict | None = None) -
         if f'data-nerdit-video="{c["key"]}"' in lesson.get("content", ""):
             lesson["content"] = add_times(lesson["content"], c)
             continue
-        lesson["content"] = place_clip(lesson.get("content", ""), slot_html(c["key"], c["title"], clip_times(c)), c)
+        block = slot_html(c["key"], c["title"], clip_times(c))
+        if media_plan is not None and c.get("place") == "recap":
+            lesson["content"] = place_in_closing(lesson.get("content", ""), block)
+        else:
+            lesson["content"] = place_clip(lesson.get("content", ""), block, c)
         added.append(c["key"])
     return course, added
 

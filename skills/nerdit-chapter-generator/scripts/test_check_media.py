@@ -67,3 +67,8 @@ def test_soft_warnings():
 
 def test_no_medium_fields_means_no_plan():
     assert read_visuals({"visuals": [{"section": 1, "visual": "diagram", "illustration": None}]}) is None
+
+
+def test_final_fails_a_place_still_marked_check():
+    planned = {"opening": "none", 1: "picture", 2: "animation", 3: "check", "closing": "none"}
+    assert "place 3: still check; decide it with plan_media.py set" in final_problems(LESSON, planned, False, False)

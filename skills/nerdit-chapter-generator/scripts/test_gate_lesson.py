@@ -335,3 +335,17 @@ def test_gate_fails_a_place_with_two_media(tmp_path):
     (d / "c-01.concepts.json").write_text(json.dumps(concepts), encoding="utf-8")
     fails, _ = gate(inp, d, "c-01")
     assert "media: place 1: 2 media elements (picture, video); a place holds one" in fails
+
+
+def test_refresh_run_skips_the_media_check(tmp_path):
+    html = LESSON.replace("</section>", '<div class="nerdit-video" data-nerdit-video="c-01-t1-video"></div></section>')
+    inp, d = setup(tmp_path, html)
+    concepts = dict(CONCEPTS, visuals=[{"section": 1, "visual": "value-table", "illustration": None,
+                                        "medium": "picture", "style": None, "why": "one table"}])
+    (d / "c-01.concepts.json").write_text(json.dumps(concepts), encoding="utf-8")
+    before = tmp_path / "before"
+    before.mkdir()
+    for f in d.iterdir():
+        (before / f.name).write_bytes(f.read_bytes())
+    fails, warns = gate(inp, d, "c-01", before_dir=before, modes={"figures"})
+    assert not [m for m in fails + warns if m.startswith("media:")]

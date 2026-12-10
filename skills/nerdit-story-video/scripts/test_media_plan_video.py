@@ -102,3 +102,12 @@ def test_cli_part_reads_the_concepts_manifest(tmp_path):
     assert run.returncode == 0, run.stderr
     part = json.loads((tmp_path / "c-01.video.json").read_text(encoding="utf-8"))
     assert [c["topic"] for c in part["clips"]] == [2]
+
+
+def test_planned_recap_sits_inside_the_closing():
+    from media import place_at
+    course, _ = add_slots(course_dict(), CLIPS_WITH_INTRO_RECAP,
+                          media_plan=mp({"c-01": {2: "video", "closing": "video"}}))
+    html = course["lessons"][0]["content"]
+    assert place_at(html, html.index('data-nerdit-video="c-01-recap-video"')).key == "closing"
+    assert place_at(html, html.index('data-nerdit-video="c-01-t2-video"')).key == 2
