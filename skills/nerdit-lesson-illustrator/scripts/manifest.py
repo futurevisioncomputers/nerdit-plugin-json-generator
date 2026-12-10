@@ -2,6 +2,7 @@
 
 CLI:
   python manifest.py add    --course <course.json> --plan <plan.json> --images-dir <dir> [--replan <lesson-id>]
+                            [--media-plan <media-plan.json>]   (slots only where the course media plan allows)
   python manifest.py record --images-dir <dir> --results <results.json>
   python manifest.py accept --images-dir <dir> --id <image-id>
 """
@@ -18,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-chapter-gen
 from titlecase import title_case  # noqa: E402  (shared with the lessons and the video)
 
 import motion as mo  # noqa: E402  (chapter generator: the motion spec contract, references/motion.md)
+import media as md  # noqa: E402  (chapter generator: places and media elements of a lesson)
+import plan_media as pm  # noqa: E402  (chapter generator: the course media plan)
 from lessonhtml import (AnchorNotFound, figure_span, find_section, fixture_text, locate, remove_visual_blocks,
                         section_fingerprint, section_text)
 
@@ -34,6 +37,9 @@ MAX_PER_LESSON = 3
 STYLE_FILE = Path(__file__).resolve().parent.parent / "references" / "style.md"
 PLAN_KEYS = ("lessonId", "section", "heading", "position", "reason", "subject", "alt", "caption")
 KINDS = ("diagram", "illustration", "screen", "process", "motion")
+# The medium each slot kind fills in the course media plan (spec 2026-12-10-media-plan-design.md).
+KIND_MEDIUM = {"motion": "animation", "diagram": "picture", "illustration": "picture", "screen": "picture",
+               "process": "picture"}
 # A motion visual is drawn on the page by /nerdit-motion.js from its spec: no file, prompt or drawing,
 # and it is not one of the MAX_ANIMATED diagrams. It steps through the process itself, so it never
 # carries reading steps (explanation); journey and data add a check question, story and bands carry
@@ -328,8 +334,46 @@ def _motion_slot(m: dict, lesson: dict, p: dict, where: str) -> tuple[dict | Non
     return (None, problems) if problems else (slot, [])
 
 
-def add_slots_v2(m: dict, course: dict, plan: dict, replan: str | None = None) -> list[str]:
+def _plan_entry(media_plan: dict, lid: str, key) -> dict:
+    for lesson in media_plan.get("lessons", []):
+        if lesson.get("lessonId") == lid:
+            return next((p for p in lesson.get("places", []) if p.get("place") == key), {})
+    return {}
+
+
+def _media_plan_problem(media_plan: dict, content: str, p: dict, where: str, taken: set) -> str | None:
+    """Why the course media plan refuses this item (spec 2026-12-10 §5.5), or None. An anchor that is
+    not found is reported by the normal checks, not here."""
+    lid = p["lessonId"]
+    try:
+        if p["kind"] == "motion":
+            offset = motion_offset(content, {"section": {"number": p["section"], "heading": p["heading"]},
+                                             "position": p["position"], "anchor": p.get("anchor") or "",
+                                             "replaces": p.get("replaces") or ""})
+        else:
+            offset = locate(content, p["section"], p["heading"], p["position"], p.get("anchor") or None)
+    except AnchorNotFound:
+        return None
+    key = md.place_at(content, offset).key
+    planned = pm.planned(media_plan, lid)
+    want, need = planned.get(key, "none"), KIND_MEDIUM[p["kind"]]
+    if want != need:
+        return f"{where}: place {key} is planned {want}; a {p['kind']} slot needs {need}"
+    style = _plan_entry(media_plan, lid, key).get("style")
+    if need == "animation" and style and style != p.get("style"):
+        return f"{where}: place {key} is planned animation ({style}); this item is {p.get('style')}"
+    present = [] if p["position"] == "replace-figure" else md.by_place(content).get(key, [])
+    if (lid, key) in taken or present:
+        what = present[0].medium if present else need
+        return f"{where}: place {key} already has a {what}; use replace-figure or plan nothing here"
+    taken.add((lid, key))
+    return None
+
+
+def add_slots_v2(m: dict, course: dict, plan: dict, replan: str | None = None,
+                 media_plan: dict | None = None) -> list[str]:
     lessons = {l["id"]: l for l in course.get("lessons", [])}
+    taken: set = set()   # (lesson, place) already given a slot by this plan (media plan only)
     if plan.get("cast") is not None:
         m["course"]["cast"] = plan["cast"]
     for key in ("props", "characters"):
@@ -372,6 +416,12 @@ def add_slots_v2(m: dict, course: dict, plan: dict, replan: str | None = None) -
         if p["position"] not in POSITIONS or p["kind"] not in KINDS:
             errors.append(f"{where}: unknown position or kind")
             continue
+        if media_plan is not None:
+            refused = _media_plan_problem(media_plan, remove_visual_blocks(lessons[lid].get("content") or ""),
+                                          p, where, taken)
+            if refused:
+                errors.append(refused)
+                continue
         if motion:
             slot, problems = _motion_slot(m, lessons[lid], p, where)
             errors += problems
@@ -538,6 +588,7 @@ def main() -> int:
     a.add_argument("--plan", required=True)
     a.add_argument("--images-dir", required=True)
     a.add_argument("--replan")
+    a.add_argument("--media-plan")
     r = sub.add_parser("record")
     r.add_argument("--images-dir", required=True)
     r.add_argument("--results", required=True)
@@ -553,8 +604,13 @@ def main() -> int:
         with open(args.plan, encoding="utf-8") as f:
             plan = json.load(f)
         m = load(images_dir) if (images_dir / "manifest.json").is_file() else new_manifest(course, Path(args.course).name)
-        adder = add_slots_v2 if isinstance(plan, dict) else add_slots
-        errors = adder(m, course, plan, args.replan)
+        if args.media_plan and not isinstance(plan, dict):
+            errors = ["--media-plan needs a plan with \"items\" (the slot plan of references/style.md)"]
+        elif args.media_plan:
+            errors = add_slots_v2(m, course, plan, args.replan, media_plan=pm.load_plan(Path(args.media_plan)))
+        else:
+            adder = add_slots_v2 if isinstance(plan, dict) else add_slots
+            errors = adder(m, course, plan, args.replan)
         if errors:
             print("Plan not saved:")
             print("\n".join(f"  - {e}" for e in errors))

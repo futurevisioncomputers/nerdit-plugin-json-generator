@@ -78,3 +78,9 @@ def test_parse_place():
     assert parse_place("opening") == "opening" and parse_place("3") == 3
     with pytest.raises(ValueError):
         parse_place("three")
+
+
+def test_middle_dot_and_colon_headings_are_numbered():
+    html = ("<p>Intro.</p><h2>1 · Python and Its Interpreter</h2><p>a</p>"
+            "<h2>2: Showing Results</h2><p>b</p><h2>📌 Quick Reference</h2><p>c</p>")
+    assert [p.key for p in places(html)] == ["opening", 1, 2, "closing"]

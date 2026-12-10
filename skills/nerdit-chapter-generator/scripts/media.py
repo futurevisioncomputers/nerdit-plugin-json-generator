@@ -30,7 +30,7 @@ MOVING: frozenset[str] = frozenset({"animation", "video"})
 
 H2 = re.compile(r"<h2\b[^>]*>(.*?)</h2>", re.S | re.I)
 TAG = re.compile(r"<[^>]+>")
-NUMBERED = re.compile(r"^\s*(\d+)\s*[—–.\-]")
+NUMBERED = re.compile(r"^\s*(\d+)\s*[—–.·:\-]")
 CLOSING_HEADING = re.compile(
     r"📌|cheat\s*sheet|quick\s*reference|practi(?:ce|cal)|exercise|quiz|summary|recap|takeaway", re.I)
 CHEATSHEET = re.compile(r'<(?:section|div)\b[^>]*\bclass="[^"]*\bnerdit-cheatsheet\b', re.I)
