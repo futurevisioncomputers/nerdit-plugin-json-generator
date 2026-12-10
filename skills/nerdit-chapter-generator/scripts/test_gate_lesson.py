@@ -319,3 +319,19 @@ def test_gate_accepts_a_picture_the_writer_has_not_drawn_yet(tmp_path):
     inp, d = setup(tmp_path, undrawn)
     fails, _ = gate(inp, d, "c-01", new_course=True)
     assert fails == []
+
+
+def test_gate_without_medium_fields_adds_no_media_messages(tmp_path):
+    inp, d = setup(tmp_path)
+    fails, warns = gate(inp, d, "c-01")
+    assert not [m for m in fails + warns if m.startswith("media:")]
+
+
+def test_gate_fails_a_place_with_two_media(tmp_path):
+    html = LESSON.replace("</section>", '<div class="nerdit-video" data-nerdit-video="c-01-t1-video"></div></section>')
+    inp, d = setup(tmp_path, html)
+    concepts = dict(CONCEPTS, visuals=[{"section": 1, "visual": "value-table", "illustration": None,
+                                        "medium": "picture", "style": None, "why": "one table"}])
+    (d / "c-01.concepts.json").write_text(json.dumps(concepts), encoding="utf-8")
+    fails, _ = gate(inp, d, "c-01")
+    assert "media: place 1: 2 media elements (picture, video); a place holds one" in fails

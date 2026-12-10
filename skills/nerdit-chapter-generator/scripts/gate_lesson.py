@@ -31,6 +31,7 @@ from check_case import case_problems, case_warnings, world_names  # noqa: E402
 from check_code_prose import check_lesson as check_code_prose, repeat_problems, walk_problems  # noqa: E402
 from check_sims import check_lesson as check_sims  # noqa: E402
 from check_motion import check_lesson as check_motion  # noqa: E402
+from check_media import draft_problems, planned_of, read_visuals, soft_warnings  # noqa: E402
 from check_modern_code import lesson_code, scan as scan_modern  # noqa: E402
 from check_outline import outline_problems  # noqa: E402
 from check_prose import banned_patterns, check_lesson as check_voice  # noqa: E402
@@ -181,6 +182,12 @@ def gate(input_path: Path, lesson_dir: Path, lid: str, contract: str = "v11",
     p_fails, p_warns = check_pictures(html, new_course, need_drawing=False)  # drawn in Step 3b
     fails += [f"picture: {f}" for f in p_fails]
     warns += [f"picture: {w}" for w in p_warns]
+    # The media plan (spec 2026-12-10): only when the writer named a medium for its places.
+    visuals = read_visuals(json.loads((Path(lesson_dir) / f"{lid}.concepts.json").read_text(encoding="utf-8")))
+    planned = planned_of(visuals) if visuals is not None else None
+    if visuals is not None:
+        fails += [f"media: {p}" for p in draft_problems(html, visuals, video)]
+        warns += [f"media: {w}" for w in soft_warnings(planned, video)]
 
     patterns = banned_patterns()
     v_fails, v_warns = check_voice(html, patterns)
@@ -198,11 +205,14 @@ def gate(input_path: Path, lesson_dir: Path, lid: str, contract: str = "v11",
         fails += [f"refresh: {p}" for p in check_refresh(Path(before_dir), Path(lesson_dir), lid, set(modes))]
     if video:   # the lesson's own part of the story-video plan (written by its writer)
         raw_html = (Path(lesson_dir) / f"{lid}.html").read_text(encoding="utf-8")   # the bytes the writer hashed
-        fails += [f"video: {p}" for p in video_problems(Path(lesson_dir), lid, one[0].get("title", ""), raw_html)]
+        numbered = {k: m for k, m in planned.items() if isinstance(k, int)} if planned is not None else None
+        fails += [f"video: {p}" for p in video_problems(Path(lesson_dir), lid, one[0].get("title", ""), raw_html,
+                                                         numbered)]
     return fails, warns
 
 
-def video_problems(lesson_dir: Path, lid: str, title: str, html: str) -> list[str]:
+def video_problems(lesson_dir: Path, lid: str, title: str, html: str,
+                   planned: dict[int, str] | None = None) -> list[str]:
     part = lesson_dir / f"{lid}.video.json"
     if not part.is_file():
         return [f"{part.name} missing; write the lesson's video part after its gate passes"]
@@ -210,8 +220,10 @@ def video_problems(lesson_dir: Path, lid: str, title: str, html: str) -> list[st
     if str(story) not in sys.path:
         sys.path.insert(0, str(story))
     from storyplan import lesson_video_problems
-    return lesson_video_problems(json.loads(part.read_text(encoding="utf-8")), html, lid, title,
-                                 lesson_dir / "video-vectors")
+    part_json = json.loads(part.read_text(encoding="utf-8"))
+    if planned is None:   # no media plan: today's check, unchanged
+        return lesson_video_problems(part_json, html, lid, title, lesson_dir / "video-vectors")
+    return lesson_video_problems(part_json, html, lid, title, lesson_dir / "video-vectors", planned=planned)
 
 
 def hints(fails: list[str], lesson_dir: Path, lid: str) -> list[str]:
