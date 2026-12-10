@@ -743,8 +743,8 @@ Never write a download link or a files box by hand.
 
 Ask: **"What does this picture teach?"** No answer → no picture.
 
-**Every concept section has one main visual** (a figure, a value table or a chart). This is
-a floor, not a quota: the caption-first test below still decides, the banned list below is
+**Every concept section has one main visual** (a figure, a value table, a chart, an animation
+or a video clip; with a media plan, see "Choosing the medium" below). This is a floor, not a quota: the caption-first test below still decides, the banned list below is
 unchanged, and a section that honestly cannot earn one may ship none (`verify_course.py`
 v11 warns, it does not fail).
 
@@ -791,6 +791,75 @@ Nothing matches after honestly trying: **no visual**. Prose is the answer.
   states the numbers (figures.md §19–20).
 - Not the same `data-visual` in every section.
 - Icons in tables come from the closed list in figures.md, always with a legend.
+
+### Choosing the medium — one per place
+
+A lesson has places: the **opening** (everything before §1), each **numbered section**, and the
+**closing** (from the 📌 cheat sheet on). Each place gets **one** medium, from a closed list:
+`none`, `picture`, `chart`, `animation`, `video`. A picture is any still figure (diagram, value
+table, illustration, screen, icon row, range bars); a chart is a figures.md §9 Chart.js chart; an
+animation is a motion visual the illustrator adds (`story`, `journey`, `data` or `bands`); a video
+is a clip of the course video. Two media in one place look messy and teach the same thing twice.
+
+Write the choice in the concept manifest `visuals`: one entry per place with `"medium"`, `"style"`
+(animation only) and `"why"` (at most 100 characters). `section` is `0` for the opening; the
+closing needs no entry.
+
+| The section mainly… | Medium |
+| --- | --- |
+| compares real numbers (3–12 values of one measure) | `chart` |
+| changes a table (fills blanks, drops, groups, joins rows) | `animation` (data) |
+| moves one thing through 3 or more steps, or splits, merges, loops or decides | `animation` (journey) |
+| names parts or types, or has a structure with no order | `picture` |
+| uses a real-world scene or an analogy | `picture` (illustration) |
+| walks through a click path in an app | `picture` (screen) |
+| explains a hidden mechanism, a "why", a mistake and its result, or several ideas working together | `video` |
+| gives a short definition or one command | `none` |
+
+**The ladder.** When two rows fit, take the simplest medium that fully teaches:
+none → picture → chart → animation → video.
+
+- Use an animation only when order or change matters.
+- Use a video only when the idea needs a voice, footage, or a longer chain of reasoning than steps
+  on screen can show.
+- The caption-first test below still applies: no sentence of what it teaches means no medium.
+
+**What you then do in the lesson:**
+
+- `picture` or `chart`: draw the still figure or chart in the section, as above.
+- `animation`: draw no still figure there. The illustrator adds the motion visual later.
+- `video`: draw no figure. The video part writes a clip for this section only; every other
+  section goes in `skipTopics` with the reason `media plan: <medium>`.
+- `none`: no media element.
+
+**Rules.** The gate (`check_media.py draft`) fails any of these:
+
+1. A place has more than one media element.
+2. More than one `video` place among the numbered sections. The course intro clip (lesson 1
+   opening) and recap clip (last lesson closing) don't count toward this, but each still uses
+   its place's one medium.
+3. A `video` place in a lesson written without `VIDEO_PATH`. In a video run each lesson gets
+   exactly one `video` place, the section that most needs a voice; if none honestly fits, say
+   so in the `why` of the hardest section.
+4. A closing other than the last lesson's has a medium.
+5. (Final check, `check_media.py final`, after the illustrator and `place_video.py`) a planned
+   medium is missing or an unplanned one is present.
+
+Warnings only (the owner decides): more than 2 animations or 2 charts in a lesson; animation or
+video in two neighbouring places; every numbered section with the same medium; your pick and the
+detector's guess disagree; a video run with no `video` place.
+
+**Where each medium sits inside its place:**
+
+| Medium | Position |
+| --- | --- |
+| `picture` | after the explanation, before the code (a process picture just before the code that does it) |
+| `chart` | right after the sentence or table that states the numbers |
+| `animation` | after the explanation, before the code (`after-explanation`); `replace-figure` when it replaces an old still |
+| `video` | at the end of the section, after its Try It (`place_video.py`) |
+| opening medium | after the overview text, before §1 (the intro clip goes in the same place) |
+
+Courses with no media plan (refresh runs, old exports) keep the rules above this subsection.
 
 > **The caption-first test.** Before drawing anything, write the one sentence the figure
 > must teach. If that sentence comes easily, the figure is worth drawing and you have its

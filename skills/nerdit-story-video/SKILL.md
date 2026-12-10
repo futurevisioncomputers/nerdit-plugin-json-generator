@@ -32,7 +32,7 @@ present). Keys, in the user's environment only, never in a plan or a message:
 and vectors come from the writers. Write only `intro` and `recap`, then go to step 3. A missing or
 stale part fails the merge: rewrite that lesson's part, never fill the gap by hand.
 
-1. `python scripts/storyplan.py scaffold --images-dir <images> --course <course.json>` writes
+1. `python scripts/storyplan.py scaffold --images-dir <images> --course <course.json> [--media-plan <workdir>/media-plan.json]` writes
    `<images>/video/plan.json` (version 3, `"complement": true`): for every numbered lesson section
    one `vector` concept scene titled with the section heading and an empty `clips` entry; plus
    `availableFigures`, every SVG figure in the lessons by id and label. It copies none of the
@@ -68,6 +68,12 @@ stale part fails the merge: rewrite that lesson's part, never fill the gap by ha
      (a short definition, one simple command, something a static figure already shows) goes in
      `skipTopics` with a `reason`; never stretch it into a clip. Fewer, more useful clips beat a
      clip per heading, and no two clips teach the same thing (`check` fails a repeated objective).
+   - **The media plan decides where clips go** (owner, 2026-12-10: one medium per place). When the
+     course has a media plan (`media-plan.json`, chapter generator Step 4d) or the lesson's concept
+     manifest names a `medium`, a clip exists **only for the section planned `video`**; every other
+     section goes in `skipTopics` with the reason `media plan: <medium>`. A section planned
+     `picture`, `chart` or `animation` already has its one medium on the page. `part --concepts`,
+     `scaffold --media-plan` and the checks below follow this; `check` fails a clip outside the plan.
    - **Say what each clip is for** in `clips`, one entry per topic with scenes:
      `{"lessonId", "topic", "objective"` (≤ 120 chars: what the learner understands after it)`,
      "pageHas"` (≤ 160 chars: what the page already covers, so the clip does not repeat it)`,
@@ -199,7 +205,10 @@ stale part fails the merge: rewrite that lesson's part, never fill the gap by ha
   (`Pack: L02-practice-starter.ipynb, Task 1`); never type it. `check` fails a topic without an
   entry, a section with no Try It, or a task the starter does not have.
 <!-- video-pack:end -->
-3. `python scripts/storyplan.py check --images-dir <images>`. Fix every error and run again.
+3. `python scripts/storyplan.py check --images-dir <images> [--media-plan <workdir>/media-plan.json]`.
+   Fix every error and run again. With `--media-plan` it also fails a clip whose section the plan
+   does not give a video (`<lesson>: topic N has a clip but the media plan says <medium>`), and
+   `scaffold` with it makes clips only for the sections planned `video`.
 
 ## Pilot first (owner, 2026-11-04): never pay for the whole course before a check
 
@@ -262,8 +271,11 @@ clip, and lists them in `clips.json` with each clip's key, place and YouTube tit
 
 ## 4. Place the clips in the course
 
-`python scripts/place_video.py --images-dir <images> --course <course .with-images.json>` writes
-`<course>.with-images.with-video.json`: one empty slot per clip. A topic clip goes at the end of
+`python scripts/place_video.py --images-dir <images> --course <course .with-images.json> [--media-plan <workdir>/media-plan.json]` writes
+`<course>.with-images.with-video.json`: one empty slot per clip. With `--media-plan` a clip gets a
+slot only where the plan gives its place a video (the intro clip only when lesson 1's opening is
+planned `video`, the recap clip only when the last lesson's closing is); each clip it leaves out
+prints `skipped <key>: media plan`. Then run the chapter generator's `check_media.py final`. A topic clip goes at the end of
 its section, the intro clip before the first lesson's first section, the recap clip before the
 last lesson's cheat sheet. Each slot carries its clip's whole seconds in `story.mp4`
 (`data-start`/`data-end`); a re-run adds them to slots placed before.

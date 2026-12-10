@@ -368,10 +368,27 @@ downstream sequencing check from a guess about who owns a concept into a fact.
 - `uses` — terms the lesson leans on without defining. Every one must come from this lesson
   or a `PRIOR_TOPICS` lesson. If a term belongs to `UPCOMING_TOPICS`, you have a sequencing
   bug: fix the lesson, do not list it here.
-- `visuals` (optional, written whenever you write the lesson) — one entry per concept section,
-  `{"section": 2, "visual": "value-table", "illustration": "numbering drafts of an essay, newest first"}`.
+- `visuals` (written whenever you write the lesson) — one entry per place: `section` `0` for the
+  opening (everything before §1), then one per numbered section; the closing needs no entry.
+  `{"section": 2, "visual": "value-table", "illustration": "numbering drafts of an essay, newest first",
+  "medium": "picture", "style": null, "why": "one table of four records shows the fields"}`.
   `visual` is the section's main `data-visual` or `none`. `illustration` names the scene or analogy
   the text already uses, or is `null`. The illustrator plans image slots from it.
+  **The media plan: one medium per place.** `"medium"` is one of `none`, `picture`, `chart`,
+  `animation`, `video`, picked with the table and ladder in CORE.md §7 "Choosing the medium"
+  (none → picture → chart → animation → video: the simplest that fully teaches). `"style"` is set
+  only for `animation` (`story`, `journey`, `data` or `bands`); `"why"` is at most 100 characters.
+  What you then do in the lesson:
+  - `picture` or `chart`: draw the still figure or chart in the section, as today;
+  - `animation`: draw no still figure there; the illustrator adds the motion visual later;
+  - `video`: draw no figure; your video part writes a clip for this section only;
+  - `none`: no media element.
+  A place holds one media element, never two. Pick `video` only when the orchestrator passed you
+  `VIDEO_PATH`; then give **exactly one** numbered section `video` (the one that most needs a
+  voice). If none honestly fits, give none and say so in the `why` of the hardest section. The
+  opening of lesson 1 may be the course intro clip (`video`); every other closing is `none`. The
+  GATE runs `check_media.py draft` on this manifest and fails two media in a place, two `video`
+  places, or `video` without `VIDEO_PATH`.
 
 ## Output format
 
@@ -490,10 +507,14 @@ hand: `VIDEO_PATH` (`<workdir>/<id>.video.json`) holding `{"lessonId", "htmlSha2
 Follow the "Video part" section of your rule pack (the story-video scene rules). Start from the
 skeleton, never from another lesson's video part:
 
-    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-story-video/scripts/storyplan.py" part --video <VIDEO_PATH> --html <HTML_PATH> --lesson-id <id> --title "<title>"
+    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-story-video/scripts/storyplan.py" part --video <VIDEO_PATH> --html <HTML_PATH> --lesson-id <id> --title "<title>" --concepts <CONCEPTS_PATH>
 
-It writes every field (one concept scene, clip and Try It card per numbered section) with
-`htmlSha256` set; fill the empty ones and draw each vector. After your last HTML edit, once the
+Write `CONCEPTS_PATH` first: with `--concepts` the skeleton makes **one clip only, for the section
+your manifest plans `video`**, and lists every other section in `skipTopics` with the reason
+`media plan: <medium>` (keep those entries). Without a `medium` in the manifest it falls back to
+one concept scene, clip and Try It card per numbered section. Either way it writes every field
+with `htmlSha256` set; fill the empty ones and draw each vector. The gate fails a clip on a
+section the plan does not give a video. After your last HTML edit, once the
 narration still matches the page, run the same script with `stamp --video <VIDEO_PATH> --html
 <HTML_PATH>`; never compute the hash yourself. Run the GATE command with `--video` and fix what
 it prints, then add a fourth line `VIDEO: <VIDEO_PATH>` to the three above.

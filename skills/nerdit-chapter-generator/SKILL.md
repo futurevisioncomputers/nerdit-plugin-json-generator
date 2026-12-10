@@ -308,8 +308,10 @@ never the plugin folder). Every `<id>.html`, `<id>.quiz.json`, and the final out
 **Pilot lesson first (owner, 2026-11-04).** Before launching the other writers, write ONE lesson
 alone: the most code-heavy one (or the first, for a course without code), with its video part.
 Gate it (`gate_lesson.py`), preview it (Previewing a course) and run its video pilot
-(nerdit-story-video, "Pilot first"). Show the owner the page and the pilot clip and wait for
-their OK. A pattern they reject is then fixed once, in the rules or the prompt, not in 28 lessons
+(nerdit-story-video, "Pilot first"). Run Step 4d on the pilot lesson too, so its `MEDIA-PLAN.md`
+(one medium per place) goes with it. Show the owner the page, the pilot clip and that media plan and
+wait for their OK; a place they change goes through `plan_media.py set` (Step 4d) and a small fix of
+the lesson. A pattern they reject is then fixed once, in the rules or the prompt, not in 28 lessons
 after a full run. Skip only when the owner says so.
 
 **After the owner's OK: run to the end.** (owner, 2026-12-01: a run stopped after the pilot and the
@@ -317,13 +319,17 @@ practice pack and video waited for a second request.) The OK covers the whole co
 Do not stop to ask "shall I continue?" between these steps, on any model:
 1. Write `<images>/video/pilot/OWNER_OK` (the date and the owner's words): the pilot clip is
    approved, so the video skill must not ask for a second pilot OK.
-2. Spawn the remaining writers (Step 2b), then Steps 3b, 4, 4b, 4c, 5, 5b and, when any lesson has
+2. Spawn the remaining writers (Step 2b), then Steps 3b, 4, 4b, 4c, 4d, 5, 5b and, when any lesson has
    a files spec, the practice pack (Step 5c).
 3. Stop once, for the only thing the owner must do: give them `<workdir>/images/PROMPTS.md` to make
-   those images into `<workdir>/images/incoming/` (skip this stop when Step 5b wrote 0 briefs).
+   those images into `<workdir>/images/incoming/`, together with `<workdir>/MEDIA-PLAN.md` (Step 4d)
+   so they see every place's medium before any illustration, motion or video is made. Skip this
+   stop only when Step 5b wrote 0 briefs and `MEDIA-PLAN.md` shows no warnings. A change the owner
+   asks for goes through `plan_media.py set` and the Step 4d change table, never a writer re-run.
 4. When the owner says the images are in: run the `nerdit-lesson-illustrator` skill's `apply`,
-   then the full story video (`nerdit-story-video` sections 2–3, voice and build) when the course
-   gets one (Step 1.7), then the course bundle (Step 5d), and deliver it (Step 6).
+   then the full story video (`nerdit-story-video` sections 2–3, voice and build, `place_video.py
+   --media-plan`) when the course gets one (Step 1.7), then `check_media.py final` (Step 4d), then
+   the course bundle (Step 5d), and deliver it (Step 6).
 The only other stops: a check that still fails after its fix rounds, or a missing tool (exit 2).
 
 **No social posts** (owner, 2026-12-08). This run and its pilot make no social post, Reel, carousel,
@@ -674,6 +680,54 @@ make. Say which lessons were reused and which were written fresh.
 
 ---
 
+## Step 4d — Media plan (deterministic script, one medium per place)
+
+Each lesson has places: the opening (before §1), each numbered section and the closing (from the
+📌 cheat sheet on). Each place gets one medium (`none`, `picture`, `chart`, `animation`, `video`),
+picked by the writer in its concept manifest (CORE.md §7 "Choosing the medium"). Build the course
+plan from the manifests with `plan_media.py build`:
+
+    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/plan_media.py" build --course <workdir>/course-<chaptername>_output.json --concepts-dir <workdir> --out <workdir> [--video]
+
+Pass `--video` when the run makes a video (the writers got `VIDEO_PATH`). It writes
+`<workdir>/media-plan.json` and `<workdir>/MEDIA-PLAN.md`: one table per lesson (place, heading,
+medium, style, why, warnings) and the course totals. Warnings (the writer and the detector
+disagree, more than 2 animations or charts, two moving media side by side) are for the owner;
+they never fail the run. Every later tool obeys the plan when `media-plan.json` exists:
+`manifest.py add --media-plan`, `storyplan.py scaffold/check --media-plan`,
+`place_video.py --media-plan`, `topic_briefs.py --media-plan`.
+
+**The owner changes a place** (at the pilot or the images stop) with:
+
+    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/plan_media.py" set --plan <workdir>/media-plan.json --lesson <id> --place <opening|N|closing> --medium <none|picture|chart|animation|video> [--style <bands|journey|data|story>]
+
+It marks the place `source: "owner"` and rewrites both files. A change never re-runs a lesson
+writer; who makes the new medium:
+
+| Change to | Made by |
+| --- | --- |
+| `none` | small fix: remove the media element and run the gate |
+| `animation` | illustrator (a motion slot, `replace-figure` when a still was there) |
+| `picture` | illustrator (diagram, illustration or process picture); a writer figure the section already had stays |
+| `chart` | small fix: add a figures.md §9 chart from the section's own numbers and run the gate; refused when the section states no numbers |
+| `video` | only before the video run: one lean Sonnet agent re-does that lesson's video part for that section (the lesson and its video part, not the full writer); `set` moves the lesson's old `video` place to `none` |
+
+**Final check.** After illustrator `apply` and `place_video.py`, check that every planned medium
+is present and nothing is extra:
+
+    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/check_media.py" final --course <final course JSON> --plan <workdir>/media-plan.json
+
+Exit 1 lines name the lesson and place. Fix the place (the change table above), never the plan,
+unless the owner changes it.
+
+**Existing courses** (an admin export, no manifests): the detector proposes the plan and each place
+lists the media it has today, so a place with two media stands out. Places it is unsure of say
+`check`; decide them in chat with `set`:
+
+    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/plan_media.py" from-course --course <export.json> --out <dir>
+
+Refresh runs write no `medium` fields, so they make no media plan and every tool behaves as before.
+
 ## Step 5 — Validate What Only Judgment Can Check (delegated)
 
 Step 4c has already decided everything mechanical. Spawn `nerdit-qa-validator` against the
@@ -730,9 +784,10 @@ so the owner gets the course and its image prompts together:
       --course <workdir>/course-<chaptername>_output.json --out <workdir>/images/plan.json
     python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-lesson-illustrator/scripts/manifest.py" add \
       --course <workdir>/course-<chaptername>_output.json --plan <workdir>/images/plan.json \
-      --images-dir <workdir>/images
+      --images-dir <workdir>/images --media-plan <workdir>/media-plan.json
 
-Skip this step when `visual_briefs.py` reports 0 briefs. The illustrator's `apply` step
+Leave out `--media-plan` only when Step 4d made no plan. With it, a slot whose place the plan gives
+another medium is refused with the planned medium named. Skip this step when `visual_briefs.py` reports 0 briefs. The illustrator's `apply` step
 converts, checks and inserts the images once they are saved into `<workdir>/images/incoming/`.
 
 ## Step 5c — Practice pack (code and data courses; deterministic scripts)

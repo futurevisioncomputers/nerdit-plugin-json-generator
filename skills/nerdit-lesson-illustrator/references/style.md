@@ -35,6 +35,14 @@ lesson's data (figures.md templates 1–15), with `data-visual` set; a plan item
 `visual`. When the course workdir has concept manifests, `extract_outline.py --hints <workdir>`
 shows each section's planned `visual` and suggested `illustration`; plan from those.
 
+**The media plan comes first** (CORE.md §7 "Choosing the medium"; owner, 2026-12-10). When the
+workdir has `media-plan.json`, each place (opening, numbered section, closing) has one medium and
+you plan only into it: a motion item only for an `animation` place, with the plan's `style`; a
+diagram, illustration, screen or process picture only for a `picture` place; nothing for `none`,
+`chart` or `video` places, and nothing beside a medium the place already holds (use
+`replace-figure` to swap a still for its motion visual). Run `manifest.py add` with
+`--media-plan <workdir>/media-plan.json`; it refuses any other item and names the planned medium.
+
 - **Process illustrations** (kind `process`): an AI-drawn picture of a process or data flow
   (rows being split, folds rotating, a pipeline filling gaps then predicting) when a drawn
   scene explains the flow better than boxes and arrows. It carries only the markers ① ② ③

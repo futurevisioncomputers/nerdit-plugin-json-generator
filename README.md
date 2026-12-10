@@ -103,6 +103,9 @@ mentions of NERDIT LMS chapter/lesson generation. Output:
 - **Writers in groups of 3–4.** A limit hit mid-course stops one group; the next session resumes
   from the files on disk.
 - **Video in its own session**, after the course is approved: its plan writes every narration.
+- **One medium per place.** Writers pick none, picture, chart, animation or video for each lesson
+  place; `plan_media.py` builds `media-plan.json` + `MEDIA-PLAN.md` (Step 4d) and `check_media.py`
+  checks it in the gate (`draft`) and after the images and video (`final`).
 
 ## Convert an old course to v9
 

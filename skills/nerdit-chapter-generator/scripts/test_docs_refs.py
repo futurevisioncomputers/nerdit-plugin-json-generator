@@ -196,3 +196,12 @@ def test_course_run_makes_no_social_posts():
     assert "No social posts" in skill and "Brand Studio" in skill
     # owner 2026-12-08: none for the pilot or after it, until the owner asks for one.
     assert "until the owner asks" in skill
+
+
+def test_docs_name_the_media_plan():
+    core = (HERE.parent / "references" / "CORE.md").read_text(encoding="utf-8")
+    writer = (HERE.parents[2] / "agents" / "nerdit-lesson-writer.md").read_text(encoding="utf-8")
+    skill = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+    assert "none → picture → chart → animation → video" in core
+    assert '"medium"' in writer and "VIDEO_PATH" in writer and "--concepts" in writer
+    assert "plan_media.py build" in skill and "check_media.py final" in skill and "MEDIA-PLAN.md" in skill

@@ -70,8 +70,14 @@ planning and before checking.
    that section (leave it empty for `before-practice`). Include only lessons not yet in
    `<images>/manifest.json`; to redo one lesson use `--replan <lesson-id>` with only that lesson's items.
    (A plain JSON list is the older v1 plan format; it still works but has no teaching brief.)
-5. `python scripts/manifest.py add --course <course.json> --plan <images>/plan.json --images-dir <images>`.
+5. `python scripts/manifest.py add --course <course.json> --plan <images>/plan.json --images-dir <images> [--media-plan <workdir>/media-plan.json]`.
    On errors, fix `plan.json` and run again (nothing is saved until the plan is clean).
+   **With a media plan** (chapter generator Step 4d; always pass it when `media-plan.json` exists)
+   a slot goes only where the plan allows: a motion slot only in an `animation` place, in the
+   plan's style; a diagram, illustration, screen or process picture only in a `picture` place;
+   never in a place that already holds a medium, unless the item is `replace-figure`. A refused
+   item names the planned medium (`plan item 2: place 3 is planned chart; a motion slot needs
+   animation`): drop it, or ask the owner to change the place with `plan_media.py set`.
 6. For each diagram listed under "Diagrams to draw" in `PROMPTS.md`, write the SVG to
    `<images>/diagrams/<file>` following `figures.md` (tokens only, viewBox, role, aria-label,
    labels as `<text>`, markers ① ② ③). Illustrations go to the user as before.

@@ -26,8 +26,10 @@ for `--overlays`.
 
 ## 1. Briefs
 
-`python scripts/topic_briefs.py --course <course_output.json> --out <dir>` writes
-`<dir>/briefs.json`. Add `--world <course_world.json | name>` (e.g. `fvc-institute`) when the
+`python scripts/topic_briefs.py --course <course_output.json> --out <dir> [--media-plan <workdir>/media-plan.json]` writes
+`<dir>/briefs.json`. With `--media-plan` (chapter generator Step 4d) it writes briefs, and so shot
+lists, only for the sections the plan gives a `video`; every other section already has its one
+medium on the page. Add `--world <course_world.json | name>` (e.g. `fvc-institute`) when the
 course has a world: the briefs then carry its fixed `setting` and `cast` (name, role, `visual`),
 so the same people appear in every topic and in every course on that world. The world's
 trainer (a cast role such as trainer or teacher, e.g. Fatima in `fvc-institute`) becomes the
