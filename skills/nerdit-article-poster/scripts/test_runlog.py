@@ -342,3 +342,17 @@ def test_launcher_puts_the_prompt_first_and_allows_only_runlog_and_chrome(tmp_pa
     assert len(runlog_rules) == 1 and runlog_rules[0].endswith("/skills/nerdit-article-poster/scripts/runlog.py *)")
     assert not [r for r in allowed if r.startswith(("Write(", "Edit(")) or "curl" in r]
     assert not (tmp_path / "article-runs" / "scheduled.lock").exists()
+
+
+def test_brand_studio_article_leaves_the_post_copy_blogs_to_brand_studio():
+    # Fix 47a (2026-12-12): Brand Studio posts the API copies (WordPress, Blogger, Tumblr) of the articles it wrote; the
+    # admin's Post copy buttons are off for them. The Chrome poster still posts the browser-only sites.
+    sites = runlog.plan("a", set(), DAY, scheduled=True, brand_studio=True)
+    assert not set(runlog.OWN_BLOGS) & set(sites)
+    assert "medium" in sites
+
+
+def test_plan_cli_takes_brand_studio_flag(capsys):
+    assert runlog.main(["plan", "--slug", "a", "--scheduled", "--brand-studio", "--today", DAY]) == 0
+    out = capsys.readouterr().out.split()
+    assert "wordpress" not in out and "medium" in out

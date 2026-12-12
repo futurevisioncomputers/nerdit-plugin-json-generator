@@ -92,11 +92,14 @@ def _touched(today: str) -> set[str]:
     return out
 
 
-def plan(slug: str, posted: set[str], today: str, scheduled: bool = False) -> list[str]:
+def plan(slug: str, posted: set[str], today: str, scheduled: bool = False, brand_studio: bool = False) -> list[str]:
     steps = _load(_dir() / f"{slug}.json", {"steps": []})["steps"]
     daily = _load(_dir() / "_daily.json", {}).get(today, {})
     candidates = SCHEDULED_SITES if scheduled else tuple(s for s in SITES if s not in SERVER_BOOKED)
     done = set(posted) | {s["site"] for s in steps if s["status"] == "posted"}
+    # Fix 47a: Brand Studio posts the API copies of the articles it wrote (admin row note "Copies: Brand Studio").
+    if brand_studio:
+        done |= set(OWN_BLOGS)
     waiting = {s["site"] for s in steps if s["status"] == "skipped" and s["day"] == today}
     # Scheduled: one try per site per day across articles, so a signed-out site or a lost Publish is not retried.
     # The own blogs are exempt: every due article may get its API copy the same day.
@@ -232,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("plan")
     p.add_argument("--slug", required=True); p.add_argument("--posted", default=""); p.add_argument("--today")
     p.add_argument("--scheduled", action="store_true")
+    p.add_argument("--brand-studio", action="store_true", help='the list row says "Copies: Brand Studio"')
     m = sub.add_parser("mark")
     m.add_argument("--slug", required=True); m.add_argument("--site", required=True); m.add_argument("--status", required=True)
     m.add_argument("--url", default=""); m.add_argument("--error", default=""); m.add_argument("--today")
@@ -283,7 +287,7 @@ def main(argv: list[str] | None = None) -> int:
         print(text)
         return 0
     if a.cmd == "plan":
-        sites = plan(a.slug, {s.strip() for s in a.posted.split(",") if s.strip()}, today, a.scheduled)
+        sites = plan(a.slug, {s.strip() for s in a.posted.split(",") if s.strip()}, today, a.scheduled, a.brand_studio)
         print("\n".join(sites) if sites else "nothing to post today")
         for site in unsettled(a.slug):
             print(f"check first: {site} (Publish was pressed but no link was logged: is it live there?)")

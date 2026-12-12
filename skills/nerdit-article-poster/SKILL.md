@@ -49,8 +49,10 @@ recorded there); record the answer in `references/profile.md` or the site recipe
 
 1. **Preflight** in the Articles tab (fv.nerdit.in/articles → the article → Edit): it is Live; note whether it has a
    cover (`coverImage`) and images in its body. Missing: say so and offer nerdit-article-illustrator, but post anyway
-   unless the owner says wait. Note which sites already show a link ("posted").
-2. **Today's sites:** `python scripts/runlog.py plan --slug <slug> --posted <sites with links, comma-separated>`.
+   unless the owner says wait. Note which sites already show a link ("posted") or "Being posted…" (Brand Studio or
+   another run is posting it: count it as posted), and whether the panel says "Posted by Brand Studio".
+2. **Today's sites:** `python scripts/runlog.py plan --slug <slug> --posted <sites with links or being posted, comma-separated>`,
+   plus `--brand-studio` when the panel says "Posted by Brand Studio" (Brand Studio posts the Post-copy blogs itself).
    The owner may name extra sites ("do pending: Quora, Pinterest"): post those too; the pace is a default.
 3. **Images for upload:** for sites that need files (see each recipe), `python scripts/runlog.py images --slug
    <slug>` saves the cover and body images of the live page and prints each file's path (or copy the illustrator
@@ -100,8 +102,10 @@ commands; anything else is denied). Call runlog exactly as the prompt gives it: 
 1. **Due articles:** `python <path>/runlog.py due` prints the slugs live 24 hours or more, newest first.
    `PROBLEM …` or `nothing due`: save the report (step 4) with that line as an `--extra` and stop.
 2. **Saved links:** open fv.nerdit.in/articles. Signed out of the admin: save the report (step 4) with
-   `--extra "admin sign-in needed"` and stop. For each due article, read its saved copies from its list row (the "<Site> ✓" labels).
-3. **Each due article, newest first:** `python <path>/runlog.py plan --scheduled --slug <slug> --posted <sites>`.
+   `--extra "admin sign-in needed"` and stop. For each due article, read its saved copies from its list row: the
+   "<Site> ✓" (posted) and "<Site> ⏳" (being posted) labels both count as posted, and note "Copies: Brand Studio".
+3. **Each due article, newest first:** `python <path>/runlog.py plan --scheduled --slug <slug> --posted <sites>`
+   (add `--brand-studio` when its row says "Copies: Brand Studio").
    If a listed site's recipe uploads files (cover, images), first `python <path>/runlog.py images --slug <slug>`
    (no addresses: it reads the live page itself, because the browser tool hides Storage URLs); it prints where
    each file was saved, for Chrome's file upload. Then post each listed site exactly
