@@ -149,8 +149,44 @@ def _approx_word_timings(text: str, dur: float) -> list[dict]:
     return [{"w": tok, "s": round(i * step, 3), "e": round((i + 1) * step, 3)} for i, tok in enumerate(tokens)]
 
 
+def _google_chirp_tts(text: str, mp3_out: Path, voice_name: str = "en-IN-Chirp3-HD-Achird") -> float | None:
+    """Uses Google Cloud Text-to-Speech Chirp 3 HD when GOOGLE_TTS_API_KEY is available."""
+    import urllib.request
+    key = os.environ.get("GOOGLE_TTS_API_KEY", "").strip()
+    if not key:
+        return None
+    lang = "hi-IN" if voice_name.startswith("hi-IN") else "en-IN"
+    payload = json.dumps({
+        "input": {"text": text},
+        "voice": {"languageCode": lang, "name": voice_name},
+        "audioConfig": {"audioEncoding": "MP3", "speakingRate": 1.0},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        f"https://texttospeech.googleapis.com/v1/text:synthesize?key={key}",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        b64 = data.get("audioContent")
+        if not b64:
+            return None
+        mp3_out.write_bytes(base64.b64decode(b64))
+        return _probe_audio_duration(mp3_out)
+    except Exception:
+        return None
+
+
 async def _tts_with_word_timings(text: str, mp3_out: Path, voice: str) -> tuple[list[dict], float]:
-    """Synthesizes speech via Edge TTS (with retry and offline SAPI fallback) and captures word offsets."""
+    """Synthesizes speech via Google Chirp 3 HD (when keyed), then Edge TTS, then offline SAPI."""
+    chirp_voice = voice if "Chirp3" in voice else ("hi-IN-Chirp3-HD-Achird" if voice.startswith("hi-") else "en-IN-Chirp3-HD-Achird")
+    if voice.startswith("google:") or os.environ.get("GOOGLE_TTS_API_KEY"):
+        v_clean = voice.split("google:", 1)[1] if voice.startswith("google:") else chirp_voice
+        dur = _google_chirp_tts(text, mp3_out, v_clean)
+        if dur:
+            return _approx_word_timings(text, dur), dur
+
     attempts = [(voice, "WordBoundary"), (voice, "SentenceBoundary"), ("en-IN-NeerjaNeural", "SentenceBoundary")]
     for v_name, b_mode in attempts:
         try:
@@ -226,6 +262,390 @@ def _build_mixed_audio(voice_mp3: Path, total_seconds: float, out_wav: Path, lea
         check=True,
         capture_output=True,
     )
+
+
+def _build_music_audio(total_seconds: float, out_wav: Path, music_path: str | None = None) -> None:
+    """Builds high-energy instrumental / music audio (-14 LUFS, 48kHz stereo) with no spoken narration."""
+    mp = Path(music_path) if music_path else None
+    if mp and mp.exists():
+        af = (
+            f"afade=t=in:st=0:d=0.35,afade=t=out:st={max(0.2, total_seconds - 0.7):.3f}:d=0.7,"
+            "loudnorm=I=-14:TP=-1.5:LRA=7,aformat=channel_layouts=stereo"
+        )
+        subprocess.run(
+            [FF, "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", str(mp), "-t", f"{total_seconds:.3f}",
+             "-vn", "-af", af, "-ar", "48000", "-ac", "2", str(out_wav)],
+            check=True,
+            capture_output=True,
+        )
+        return
+
+    # Dynamic 124 BPM progressive chord-driven electronic instrumental (kick + warm Am-F-C-G chords, no voice)
+    beat = 60.0 / 124.0
+    sub_kick = f"0.34*sin(2*PI*(52+65*exp(-18*mod(t,{beat:.4f})))*mod(t,{beat:.4f}))*exp(-9*mod(t,{beat:.4f}))"
+    # 4-bar harmonic pulse cycling Am (220/261.6/329.6), F (174.6/220/261.6), C (261.6/329.6/392), G (196/246.9/293.7)
+    chord_a = f"if(lt(mod(t,8),2),220,if(lt(mod(t,8),4),174.61,if(lt(mod(t,8),6),261.63,196.00)))"
+    chord_b = f"if(lt(mod(t,8),2),261.63,if(lt(mod(t,8),4),220.00,if(lt(mod(t,8),6),329.63,246.94)))"
+    chord_c = f"if(lt(mod(t,8),2),329.63,if(lt(mod(t,8),4),261.63,if(lt(mod(t,8),6),392.00,293.66)))"
+    pluck = f"(0.28+0.72*exp(-5*mod(t,{beat/2:.4f})))"
+    arp = f"({pluck})*(0.11*sin(2*PI*{chord_a}*t)+0.09*sin(2*PI*{chord_b}*t)+0.07*sin(2*PI*{chord_c}*t))"
+    expr = f"{sub_kick}+{arp}"
+    af = (
+        f"lowpass=f=2800,afade=t=in:st=0:d=0.25,afade=t=out:st={max(0.2, total_seconds - 0.7):.3f}:d=0.7,"
+        "loudnorm=I=-14:TP=-1.5:LRA=7,aformat=channel_layouts=stereo"
+    )
+    subprocess.run(
+        [FF, "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+         f"aevalsrc='{expr}':s=48000:d={total_seconds:.3f}", "-af", af, "-ar", "48000", "-ac", "2", str(out_wav)],
+        check=True,
+        capture_output=True,
+    )
+
+
+def _file_data_uri(path_str: str | None) -> str:
+    if not path_str:
+        return ""
+    p = Path(path_str)
+    if not p.exists():
+        return ""
+    ext = p.suffix.lower().lstrip(".") or "png"
+    mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+    return f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode('ascii')}"
+
+
+def _render_kinetic_reel_html(spec: dict, duration: float, width: int, height: int) -> str:
+    """Renders a vibrant 4-scene kinetic Reel (no dashboard boxes; rotating high-contrast palettes + cutouts)."""
+    scenes = list(spec.get("scenes") or [])
+    if len(scenes) < 2:
+        raise ValueError("kinetic reel requires at least 2 scenes")
+    logo_dark = _file_data_uri(spec.get("logoDarkPath") or spec.get("logoPath")) or _logo_data_uri(spec.get("logoPath"))
+    logo_light = _file_data_uri(spec.get("logoLightPath") or spec.get("logoPath")) or logo_dark
+    cutout_1 = _file_data_uri(spec.get("cutoutPath"))
+    cutout_2 = _file_data_uri(spec.get("cutout2Path")) or cutout_1
+    footer_lines = [str(x) for x in (spec.get("footerLines") or []) if str(x).strip()]
+    scenes_json = json.dumps(scenes, ensure_ascii=False).replace("</", "<\\/")
+    footer_json = json.dumps(footer_lines, ensure_ascii=False).replace("</", "<\\/")
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{
+    width: {width}px; height: {height}px; overflow: hidden;
+    font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+    position: relative; background: #09090b;
+  }}
+  .scene {{
+    position: absolute; inset: 0;
+    padding: 58px 54px 48px;
+    display: none; flex-direction: column;
+    overflow: hidden;
+  }}
+  .scene.show {{ display: flex; }}
+
+  /* Scene themes: high-contrast variety across cuts */
+  .theme-cobalt {{
+    background: radial-gradient(circle at 80% 18%, rgba(139,92,246,0.52), transparent 46%),
+                radial-gradient(circle at 18% 72%, rgba(37,99,235,0.48), transparent 50%),
+                linear-gradient(155deg, #091332 0%, #142B6F 55%, #2E1065 100%);
+    color: #ffffff;
+  }}
+  .theme-cream {{
+    background: linear-gradient(165deg, #FAF5ED 0%, #F5E9D6 100%);
+    color: #0B132B;
+  }}
+  .theme-obsidian {{
+    background-color: #09090B;
+    background-image: radial-gradient(rgba(163,230,53,0.16) 1.5px, transparent 1.5px);
+    background-size: 28px 28px;
+    color: #FAFAFA;
+  }}
+  .theme-emerald {{
+    background: radial-gradient(circle at 85% 22%, rgba(16,185,129,0.42), transparent 48%),
+                linear-gradient(160deg, #042F2E 0%, #0B1F3A 56%, #064E3B 100%);
+    color: #ffffff;
+  }}
+
+  .hdr {{
+    display: flex; align-items: center; justify-content: space-between; z-index: 3; margin-bottom: 24px;
+  }}
+  .kicker {{
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 22px; border-radius: 9999px;
+    font-size: 22px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  }}
+  .theme-cobalt .kicker {{ background: rgba(190,242,100,0.16); border: 2px solid #BEF264; color: #BEF264; }}
+  .theme-cream .kicker {{ background: #F97316; color: #ffffff; }}
+  .theme-obsidian .kicker {{ background: #A3E635; color: #09090B; }}
+  .theme-emerald .kicker {{ background: rgba(45,212,191,0.18); border: 2px solid #2DD4BF; color: #5EEAD4; }}
+
+  .logo-single img {{ height: 48px; width: auto; display: block; }}
+
+  .big-title {{
+    font-size: 80px; line-height: 1.04; font-weight: 900; letter-spacing: -0.025em;
+    z-index: 3; text-transform: uppercase;
+  }}
+  .hl-lime {{
+    display: inline-block; background: #BEF264; color: #091332;
+    padding: 4px 18px; border-radius: 14px; margin-top: 8px;
+  }}
+  .hl-orange {{
+    display: inline-block; background: #F97316; color: #ffffff;
+    padding: 4px 18px; border-radius: 14px; margin-top: 8px;
+  }}
+  .sub-pill {{
+    margin-top: 22px; display: inline-block; padding: 16px 24px; border-radius: 18px;
+    font-size: 29px; font-weight: 800; z-index: 3; max-width: 96%;
+  }}
+  .theme-cobalt .sub-pill {{ background: rgba(9,19,50,0.78); border: 2px solid rgba(56,189,248,0.45); color: #E0F2FE; }}
+  .theme-cream .sub-pill {{ background: #0B132B; color: #FAF5ED; }}
+  .theme-obsidian .sub-pill {{ background: #18181B; border: 2px solid #3F3F46; color: #D4D4D8; }}
+  .theme-emerald .sub-pill {{ background: rgba(6,78,59,0.72); border: 2px solid #2DD4BF; color: #CCFBF1; }}
+
+  .cutout-wrap {{
+    position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: flex-end;
+    margin-top: 8px; z-index: 2;
+  }}
+  .cutout-wrap img {{
+    max-height: 980px; max-width: 820px; width: auto; object-fit: contain;
+    filter: drop-shadow(0 24px 48px rgba(0,0,0,0.45));
+  }}
+  .float-card {{
+    position: absolute; left: 0; top: 180px; z-index: 4;
+    background: rgba(15,23,42,0.94); border: 2.5px solid #38BDF8; border-radius: 24px;
+    padding: 26px 28px; width: 490px; box-shadow: 0 22px 44px rgba(0,0,0,0.45);
+  }}
+  .float-card .fc-lbl {{ font-size: 22px; font-weight: 800; color: #38BDF8; letter-spacing: 0.05em; }}
+  .float-card .fc-txt {{ font-size: 32px; font-weight: 800; color: #fff; margin-top: 10px; line-height: 1.25; }}
+
+  /* Scene 2: Workflow Terminal + Animated Pipeline */
+  .term {{
+    margin-top: 32px; background: #0A1628; border-radius: 28px; padding: 36px 34px;
+    box-shadow: 0 24px 48px rgba(11,19,43,0.28); border: 2px solid #1E293B;
+  }}
+  .term-dots {{ display: flex; gap: 10px; margin-bottom: 22px; align-items: center; }}
+  .td {{ width: 14px; height: 14px; border-radius: 999px; }}
+  .code-line {{
+    font-family: 'Cascadia Mono', 'Consolas', monospace;
+    font-size: 32px; font-weight: 700; padding: 18px 20px; border-radius: 16px;
+    color: #94A3B8; margin-bottom: 12px; border: 2px solid transparent;
+  }}
+  .code-line.on {{
+    background: rgba(249,115,22,0.18); border-color: #F97316; color: #FFFFFF;
+  }}
+  .flow-col {{
+    margin-top: 32px; display: flex; flex-direction: column; gap: 22px; flex: 1; justify-content: center;
+  }}
+  .flow-step {{
+    display: flex; align-items: center; gap: 22px; padding: 28px 28px; border-radius: 24px;
+    background: #FFFFFF; border: 2.5px solid #E2E8F0; opacity: 0.35;
+  }}
+  .flow-step.on {{
+    opacity: 1; border-color: #F97316; box-shadow: 0 12px 28px rgba(249,115,22,0.18);
+  }}
+  .flow-num {{
+    width: 60px; height: 60px; border-radius: 18px; background: #0B132B; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; flex-shrink: 0;
+  }}
+  .flow-step.on .flow-num {{ background: #F97316; }}
+  .flow-t {{ font-size: 33px; font-weight: 900; color: #0B132B; }}
+  .flow-d {{ font-size: 25px; font-weight: 600; color: #475569; margin-top: 4px; }}
+
+  /* Scene 3: 2x2 Bento Grid */
+  .bento {{
+    margin-top: 42px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px;
+    flex: 1; align-content: center;
+  }}
+  .bcard {{
+    background: #141418; border: 2.5px solid #27272A; border-radius: 30px;
+    padding: 46px 32px; display: flex; flex-direction: column; justify-content: center; gap: 22px;
+    min-height: 440px; opacity: 0.15; transform: scale(0.92);
+  }}
+  .bcard.on {{
+    opacity: 1; transform: scale(1); border-color: #A3E635;
+    box-shadow: 0 0 34px rgba(163,230,53,0.16);
+  }}
+  .b-badge {{
+    width: 74px; height: 74px; border-radius: 22px; background: #A3E635; color: #09090B;
+    display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900;
+  }}
+  .b-title {{ font-size: 40px; font-weight: 900; color: #FFFFFF; line-height: 1.12; }}
+  .b-desc {{ font-size: 27px; font-weight: 600; color: #A1A1AA; margin-top: 12px; line-height: 1.32; }}
+
+  /* Scene 4: CTA + Stacked Centres + Website */
+  .cta-grid {{
+    display: flex; gap: 20px; align-items: flex-end; justify-content: space-between; flex: 1; margin-top: 18px;
+  }}
+  .pill-col {{
+    width: 540px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px; padding-bottom: 24px; z-index: 4;
+  }}
+  .feat-pill {{
+    background: rgba(6,78,59,0.88); border: 2px solid #2DD4BF; border-radius: 22px;
+    padding: 24px 26px; font-size: 28px; font-weight: 800; color: #F0FDFA;
+  }}
+  .cta-cutout {{
+    flex: 1; display: flex; justify-content: flex-end; align-items: flex-end; overflow: hidden; z-index: 2;
+  }}
+  .cta-cutout img {{ max-height: 820px; max-width: 420px; width: auto; object-fit: contain; filter: drop-shadow(0 20px 36px rgba(0,0,0,0.45)); }}
+  .footer-stack {{
+    display: flex; flex-direction: column; gap: 12px; margin-top: 12px; z-index: 4;
+  }}
+  .f-centres {{
+    width: 100%; text-align: center; padding: 16px 22px; border-radius: 999px;
+    background: rgba(15,23,42,0.88); border: 2px solid #2DD4BF;
+    font-size: 23px; font-weight: 800; letter-spacing: 0.04em; color: #E2E8F0;
+  }}
+  .f-cta {{
+    width: 100%; text-align: center; padding: 22px; border-radius: 999px;
+    background: #6EE7B7; color: #052E16;
+    font-size: 32px; font-weight: 900; letter-spacing: 0.02em;
+    box-shadow: 0 14px 34px rgba(110,231,183,0.34);
+  }}
+
+  /* Segmented bottom progress bar */
+  .seg-bars {{
+    position: absolute; left: 32px; right: 32px; bottom: 14px; z-index: 10;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }}
+  .seg {{ height: 7px; border-radius: 999px; background: rgba(255,255,255,0.26); overflow: hidden; }}
+  .seg-fill {{ height: 100%; width: 0%; background: #A3E635; }}
+</style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="seg-bars" id="segBars"></div>
+
+<script>
+const SCENES = {scenes_json};
+const FOOTER = {footer_json};
+const DURATION = {duration:.4f};
+const LOGO_DARK = {json.dumps(logo_dark)};
+const LOGO_LIGHT = {json.dumps(logo_light)};
+const CUTOUT_1 = {json.dumps(cutout_1)};
+const CUTOUT_2 = {json.dumps(cutout_2)};
+
+const stage = document.getElementById('stage');
+const segBars = document.getElementById('segBars');
+const perScene = DURATION / SCENES.length;
+
+function esc(s) {{ return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }}
+
+SCENES.forEach((sc, idx) => {{
+  const seg = document.createElement('div');
+  seg.className = 'seg';
+  seg.innerHTML = `<div class="seg-fill" id="sf_${{idx}}"></div>`;
+  segBars.appendChild(seg);
+
+  const div = document.createElement('div');
+  const theme = sc.theme || ['cobalt','cream','obsidian','emerald'][idx % 4];
+  div.className = `scene theme-${{theme}}`;
+  div.id = `sc_${{idx}}`;
+  const logoSrc = (theme === 'cream') ? LOGO_LIGHT : LOGO_DARK;
+  const logoHtml = logoSrc ? `<div class="logo-single"><img src="${{logoSrc}}" alt="Brand Logo" /></div>` : '';
+
+  let bodyHtml = '';
+  if (sc.kind === 'hook') {{
+    bodyHtml = `
+      <div class="big-title">${{esc(sc.line1)}}<br/><span class="hl-lime">${{esc(sc.highlight)}}</span></div>
+      <div class="sub-pill">${{esc(sc.subline)}}</div>
+      <div class="cutout-wrap">
+        <div class="float-card" id="hookCard">
+          <div class="fc-lbl">${{esc(sc.cardLabel || 'REAL AGENT WORKFLOW')}}</div>
+          <div class="fc-txt">${{esc(sc.cardText)}}</div>
+        </div>
+        ${{CUTOUT_1 ? `<img id="cut1" src="${{CUTOUT_1}}" alt="" />` : ''}}
+      </div>
+    `;
+  }} else if (sc.kind === 'workflow') {{
+    const codeRows = (sc.codeLines || []).map((ln, i) => `<div class="code-line" id="cl_${{i}}">${{esc(ln)}}</div>`).join('');
+    const stepsHtml = (sc.steps || []).map((st, i) => `
+      <div class="flow-step" id="fs_${{i}}">
+        <div class="flow-num">0${{i+1}}</div>
+        <div><div class="flow-t">${{esc(st.title)}}</div><div class="flow-d">${{esc(st.note)}}</div></div>
+      </div>`).join('');
+    bodyHtml = `
+      <div class="big-title" style="font-size:66px">${{esc(sc.line1)}} <span class="hl-orange">${{esc(sc.highlight)}}</span></div>
+      <div class="term">
+        <div class="term-dots"><span class="td" style="background:#ef4444"></span><span class="td" style="background:#f59e0b"></span><span class="td" style="background:#22c55e"></span><span style="color:#64748b;font-size:20px;font-weight:800;margin-left:8px;">agent_loop.py</span></div>
+        ${{codeRows}}
+      </div>
+      <div class="flow-col">${{stepsHtml}}</div>
+    `;
+  }} else if (sc.kind === 'bento') {{
+    const cardsHtml = (sc.items || []).slice(0, 4).map((it, i) => `
+      <div class="bcard" id="bc_${{i}}">
+        <div class="b-badge">0${{i+1}}</div>
+        <div><div class="b-title">${{esc(it.title)}}</div><div class="b-desc">${{esc(it.desc)}}</div></div>
+      </div>`).join('');
+    bodyHtml = `
+      <div class="big-title" style="font-size:70px">${{esc(sc.line1)}}<br/><span style="color:#A3E635">${{esc(sc.highlight)}}</span></div>
+      <div class="bento">${{cardsHtml}}</div>
+    `;
+  }} else {{
+    const pillsHtml = (sc.pills || []).map((p, i) => `<div class="feat-pill" id="fp_${{i}}">${{esc(p)}}</div>`).join('');
+    bodyHtml = `
+      <div class="big-title" style="font-size:72px">${{esc(sc.line1)}}<br/><span style="color:#6EE7B7">${{esc(sc.highlight)}}</span></div>
+      <div class="cta-grid">
+        <div class="pill-col">${{pillsHtml}}</div>
+        ${{CUTOUT_2 ? `<div class="cta-cutout"><img id="cut2" src="${{CUTOUT_2}}" alt="" /></div>` : ''}}
+      </div>
+      <div class="footer-stack">
+        ${{FOOTER[0] ? `<div class="f-centres">${{esc(FOOTER[0])}}</div>` : ''}}
+        ${{FOOTER[1] ? `<div class="f-cta">${{esc(FOOTER[1])}}</div>` : ''}}
+      </div>
+    `;
+  }}
+
+  div.innerHTML = `
+    <div class="hdr">
+      <div class="kicker">${{esc(sc.kicker || '')}}</div>
+      ${{logoHtml}}
+    </div>
+    ${{bodyHtml}}
+  `;
+  stage.appendChild(div);
+}});
+
+window.__setT = function(t) {{
+  const idx = Math.min(SCENES.length - 1, Math.max(0, Math.floor(t / perScene)));
+  const localT = t - idx * perScene;
+  const p = Math.max(0, Math.min(1, localT / perScene));
+
+  SCENES.forEach((_, i) => {{
+    const el = document.getElementById(`sc_${{i}}`);
+    el.classList.toggle('show', i === idx);
+    const fill = document.getElementById(`sf_${{i}}`);
+    fill.style.width = i < idx ? '100%' : (i === idx ? `${{(p * 100).toFixed(1)}}%` : '0%');
+  }});
+
+  if (idx === 0) {{
+    const c1 = document.getElementById('cut1');
+    if (c1) c1.style.transform = `translateY(${{Math.max(0, 1 - p * 3.5) * 45}}px) scale(${{(1.0 + 0.04 * p).toFixed(4)}})`;
+    const hc = document.getElementById('hookCard');
+    if (hc) hc.style.transform = `translateX(${{Math.max(0, 1 - p * 3.0) * -40}}px)`;
+  }} else if (idx === 1) {{
+    const step = Math.min(2, Math.floor(p * 3.2));
+    [0, 1, 2].forEach(k => {{
+      const cl = document.getElementById(`cl_${{k}}`);
+      if (cl) cl.classList.toggle('on', k === step);
+      const fs = document.getElementById(`fs_${{k}}`);
+      if (fs) fs.classList.toggle('on', k <= step);
+    }});
+  }} else if (idx === 2) {{
+    [0, 1, 2, 3].forEach(k => {{
+      const bc = document.getElementById(`bc_${{k}}`);
+      if (bc) bc.classList.toggle('on', p >= k * 0.18);
+    }});
+  }} else if (idx === 3) {{
+    const c2 = document.getElementById('cut2');
+    if (c2) c2.style.transform = `translateY(${{Math.max(0, 1 - p * 3.0) * 35}}px)`;
+  }}
+}};
+</script>
+</body>
+</html>"""
 
 
 def _render_stage_html(spec: dict, duration: float, width: int, height: int, standalone: bool, words: list[dict]) -> str:
@@ -560,10 +980,12 @@ def render_animated_explainer(
     trail_seconds: float = TRAIL_SECONDS,
     write_transcript_path: Path | None = None,
 ) -> dict:
-    """Renders an animated HTML5/SVG explainer video + TTS narration + cover PNG cleanly to MP4."""
+    """Renders an animated HTML5/SVG explainer video (kinetic Reel or narrated lesson clip) cleanly to MP4."""
+    has_scenes = bool(spec.get("scenes"))
+    audio_mode = str(spec.get("audioMode") or ("music" if has_scenes else "voice")).lower()
     narration = str(spec.get("narration") or "").strip()
-    if not narration:
-        raise ValueError("explainer spec must include narration text")
+    if audio_mode == "voice" and not narration:
+        raise ValueError("explainer spec must include narration text when audioMode is 'voice'")
     width, height = _aspect_dims(aspect)
     out_mp4 = Path(out_mp4)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -574,18 +996,25 @@ def render_animated_explainer(
         mixed_wav = tmp_dir / "mixed.wav"
         html_path = tmp_dir / "stage.html"
 
-        words_raw, speech_dur = asyncio.run(_tts_with_word_timings(narration, voice_mp3, voice))
-        words = [{"w": w["w"], "s": round(w["s"] + lead_in, 3), "e": round(w["e"] + lead_in, 3)} for w in words_raw]
-        total_seconds = max(12.0, lead_in + speech_dur + trail_seconds)
+        if audio_mode == "music":
+            words = []
+            total_seconds = float(spec.get("durationSeconds") or 16.0)
+            _build_music_audio(total_seconds, mixed_wav, spec.get("musicPath"))
+        else:
+            words_raw, speech_dur = asyncio.run(_tts_with_word_timings(narration, voice_mp3, voice))
+            words = [{"w": w["w"], "s": round(w["s"] + lead_in, 3), "e": round(w["e"] + lead_in, 3)} for w in words_raw]
+            total_seconds = max(12.0, lead_in + speech_dur + trail_seconds)
+            _build_mixed_audio(voice_mp3, total_seconds, mixed_wav, lead_in)
 
-        _build_mixed_audio(voice_mp3, total_seconds, mixed_wav, lead_in)
-        html_path.write_text(
-            _render_stage_html(spec, total_seconds, width, height, standalone, words),
-            encoding="utf-8",
+        html_src = (
+            _render_kinetic_reel_html(spec, total_seconds, width, height)
+            if has_scenes
+            else _render_stage_html(spec, total_seconds, width, height, standalone, words)
         )
+        html_path.write_text(html_src, encoding="utf-8")
 
         total_frames = int(round(total_seconds * FPS))
-        cover_frame_idx = min(total_frames - 1, max(1, int(round(total_frames * 0.56))))
+        cover_frame_idx = min(total_frames - 1, max(1, int(round(2.0 * FPS if has_scenes else total_frames * 0.56))))
 
         ff_cmd = [
             FF,
@@ -615,7 +1044,7 @@ def render_animated_explainer(
             "-c:a",
             "aac",
             "-b:a",
-            "160k",
+            "192k",
             "-shortest",
             "-movflags",
             "+faststart",

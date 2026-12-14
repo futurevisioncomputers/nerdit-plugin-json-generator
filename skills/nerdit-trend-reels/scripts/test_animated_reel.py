@@ -3,13 +3,30 @@ from pathlib import Path
 
 import pytest
 
-from animated_reel import _aspect_dims, _render_stage_html, build_explainer_spec_from_run
+from animated_reel import _aspect_dims, _render_kinetic_reel_html, _render_stage_html, build_explainer_spec_from_run
 from upload_pending import build_upload_payload
 
 
 def test_aspect_dims_supports_reel_and_lesson_video():
     assert _aspect_dims("9:16") == (1080, 1920)
     assert _aspect_dims("16:9") == (1280, 720)
+
+
+def test_kinetic_reel_renders_rotating_scenes_without_voice_narration():
+    spec = {
+        "audioMode": "music",
+        "footerLines": ["3 SURAT CENTRES · VESU · CITYLIGHT · PAL", "FUTUREVISIONCOMPUTERS.COM"],
+        "scenes": [
+            {"kind": "hook", "theme": "cobalt", "kicker": "AI", "line1": "PROMPTS?", "highlight": "GO BEYOND.", "subline": "Agents call APIs.", "cardText": "Prompt -> Tool -> Verify"},
+            {"kind": "workflow", "theme": "cream", "kicker": "LOOP", "line1": "AGENT", "highlight": "LOOP", "codeLines": ["step = plan()"], "steps": [{"title": "Plan", "note": "Python"}]},
+            {"kind": "bento", "theme": "obsidian", "kicker": "SKILLS", "line1": "4 CORE", "highlight": "SKILLS", "items": [{"title": "Python", "desc": "Logic"}]},
+            {"kind": "cta", "theme": "emerald", "kicker": "JOIN", "line1": "BUILD", "highlight": "AGENTS", "pills": ["Live Labs"]},
+        ],
+    }
+    html_src = _render_kinetic_reel_html(spec, 16.0, 1080, 1920)
+    assert "theme-cobalt" in html_src and "theme-cream" in html_src and "theme-obsidian" in html_src and "theme-emerald" in html_src
+    assert "FUTUREVISIONCOMPUTERS.COM" in html_src
+    assert "seg-bars" in html_src
 
 
 def test_build_explainer_spec_from_run_grounds_numbers_from_script(tmp_path: Path):
