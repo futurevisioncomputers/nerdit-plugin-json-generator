@@ -302,6 +302,52 @@ def _build_music_audio(total_seconds: float, out_wav: Path, music_path: str | No
     )
 
 
+def _auto_scene_narration(scene: dict, spec: dict) -> str:
+    """Derives clear spoken explanation for a kinetic scene if explicit narration wasn't passed."""
+    if str(scene.get("narration") or "").strip():
+        return str(scene["narration"]).strip()
+    kind = scene.get("kind") or ""
+    if kind == "hook":
+        return f"{scene.get('line1', '')} {scene.get('highlight', '')}. {scene.get('subline', '')}".strip()
+    if kind == "workflow":
+        steps = ". ".join(str(s.get("title") or "") for s in (scene.get("steps") or []) if s.get("title"))
+        return f"{scene.get('line1', '')} {scene.get('highlight', '')}. {steps}.".strip()
+    if kind == "bento":
+        items = ", ".join(str(it.get("title") or "") for it in (scene.get("items") or []) if it.get("title"))
+        return f"{scene.get('line1', '')} {scene.get('highlight', '')}: {items}.".strip()
+    pills = ", ".join(str(p) for p in (scene.get("pills") or [])[:2])
+    site = ((spec.get("footerLines") or [])[-1] if spec.get("footerLines") else "our website")
+    return f"{scene.get('line1', '')} {scene.get('highlight', '')}. {pills}. Explore more at {site}.".strip()
+
+
+def _build_scenes_voice_music_audio(
+    scene_clips: list[tuple[Path, float]],
+    total_seconds: float,
+    out_wav: Path,
+    music_path: str | None = None,
+) -> None:
+    """Places each scene's Chirp 3 HD voiceover at its scene start and mixes under a sidechain-ducked groove bed."""
+    music_wav = out_wav.with_name("music_bed.wav")
+    _build_music_audio(total_seconds, music_wav, music_path)
+
+    cmd = [FF, "-y", "-loglevel", "error", "-i", str(music_wav)]
+    fc: list[str] = []
+    v_labels: list[str] = []
+    for idx, (clip_path, start_s) in enumerate(scene_clips):
+        cmd += ["-i", str(clip_path)]
+        delay_ms = max(0, int(round(start_s * 1000)))
+        in_idx = idx + 1
+        fc.append(f"[{in_idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={delay_ms}|{delay_ms}[v{idx}]")
+        v_labels.append(f"[v{idx}]")
+
+    fc.append(f"{''.join(v_labels)}amix=inputs={len(v_labels)}:duration=longest:normalize=0,apad=whole_dur={total_seconds:.3f},volume=1.55[vox_raw]")
+    fc.append("[vox_raw]asplit=2[vox][key]")
+    fc.append("[0:a]volume=0.28[bed]")
+    fc.append("[bed][key]sidechaincompress=threshold=0.02:ratio=7:attack=25:release=380[duck]")
+    fc.append("[vox][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=7[out]")
+    subprocess.run(cmd + ["-filter_complex", ";".join(fc), "-map", "[out]", "-ar", "48000", "-ac", "2", str(out_wav)], check=True, capture_output=True)
+
+
 def _file_data_uri(path_str: str | None) -> str:
     if not path_str:
         return ""
@@ -313,11 +359,22 @@ def _file_data_uri(path_str: str | None) -> str:
     return f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode('ascii')}"
 
 
-def _render_kinetic_reel_html(spec: dict, duration: float, width: int, height: int) -> str:
-    """Renders a vibrant 4-scene kinetic Reel (no dashboard boxes; rotating high-contrast palettes + cutouts)."""
+def _render_kinetic_reel_html(
+    spec: dict,
+    duration: float,
+    width: int,
+    height: int,
+    scene_starts: list[float] | None = None,
+    scene_durations: list[float] | None = None,
+    words: list[dict] | None = None,
+) -> str:
+    """Renders a vibrant 4-scene kinetic Reel (rotating palettes, cutouts, synced voice captions)."""
     scenes = list(spec.get("scenes") or [])
     if len(scenes) < 2:
         raise ValueError("kinetic reel requires at least 2 scenes")
+    n = len(scenes)
+    durs = scene_durations if (scene_durations and len(scene_durations) == n) else [duration / n] * n
+    starts = scene_starts if (scene_starts and len(scene_starts) == n) else [sum(durs[:i]) for i in range(n)]
     logo_dark = _file_data_uri(spec.get("logoDarkPath") or spec.get("logoPath")) or _logo_data_uri(spec.get("logoPath"))
     logo_light = _file_data_uri(spec.get("logoLightPath") or spec.get("logoPath")) or logo_dark
     cutout_1 = _file_data_uri(spec.get("cutoutPath"))
@@ -325,6 +382,9 @@ def _render_kinetic_reel_html(spec: dict, duration: float, width: int, height: i
     footer_lines = [str(x) for x in (spec.get("footerLines") or []) if str(x).strip()]
     scenes_json = json.dumps(scenes, ensure_ascii=False).replace("</", "<\\/")
     footer_json = json.dumps(footer_lines, ensure_ascii=False).replace("</", "<\\/")
+    starts_json = json.dumps(starts)
+    durs_json = json.dumps(durs)
+    words_json = json.dumps(words or [], ensure_ascii=False).replace("</", "<\\/")
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -511,16 +571,31 @@ def _render_kinetic_reel_html(spec: dict, duration: float, width: int, height: i
   }}
   .seg {{ height: 7px; border-radius: 999px; background: rgba(255,255,255,0.26); overflow: hidden; }}
   .seg-fill {{ height: 100%; width: 0%; background: #A3E635; }}
+  .kcap-wrap {{
+    position: absolute; left: 40px; right: 40px; bottom: 44px; z-index: 9;
+    display: none; justify-content: center; pointer-events: none;
+  }}
+  .kcap-wrap.cta-pos {{ bottom: 205px; }}
+  .kcap-pill {{
+    background: rgba(11,19,43,0.92); border: 2px solid #A3E635; color: #FFFFFF;
+    border-radius: 22px; padding: 14px 28px; font-size: 42px; font-weight: 900;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45); text-align: center;
+  }}
+  .kcap-hi {{ color: #BEF264; }}
 </style>
 </head>
 <body>
   <div id="stage"></div>
+  <div class="kcap-wrap" id="kcapWrap"><div class="kcap-pill" id="kcapPill"></div></div>
   <div class="seg-bars" id="segBars"></div>
 
 <script>
 const SCENES = {scenes_json};
 const FOOTER = {footer_json};
 const DURATION = {duration:.4f};
+const STARTS = {starts_json};
+const DURS = {durs_json};
+const WORDS = {words_json};
 const LOGO_DARK = {json.dumps(logo_dark)};
 const LOGO_LIGHT = {json.dumps(logo_light)};
 const CUTOUT_1 = {json.dumps(cutout_1)};
@@ -528,7 +603,6 @@ const CUTOUT_2 = {json.dumps(cutout_2)};
 
 const stage = document.getElementById('stage');
 const segBars = document.getElementById('segBars');
-const perScene = DURATION / SCENES.length;
 
 function esc(s) {{ return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }}
 
@@ -609,9 +683,12 @@ SCENES.forEach((sc, idx) => {{
 }});
 
 window.__setT = function(t) {{
-  const idx = Math.min(SCENES.length - 1, Math.max(0, Math.floor(t / perScene)));
-  const localT = t - idx * perScene;
-  const p = Math.max(0, Math.min(1, localT / perScene));
+  let idx = 0;
+  for (let i = 0; i < STARTS.length; i++) {{
+    if (t >= STARTS[i]) idx = i;
+  }}
+  const localT = Math.max(0, t - STARTS[idx]);
+  const p = Math.max(0, Math.min(1, localT / Math.max(0.2, DURS[idx])));
 
   SCENES.forEach((_, i) => {{
     const el = document.getElementById(`sc_${{i}}`);
@@ -641,6 +718,25 @@ window.__setT = function(t) {{
   }} else if (idx === 3) {{
     const c2 = document.getElementById('cut2');
     if (c2) c2.style.transform = `translateY(${{Math.max(0, 1 - p * 3.0) * 35}}px)`;
+  }}
+
+  const capWrap = document.getElementById('kcapWrap');
+  const capPill = document.getElementById('kcapPill');
+  if (WORDS.length) {{
+    const wIdx = WORDS.findIndex(w => t >= w.s && t <= w.e + 0.22);
+    if (wIdx >= 0) {{
+      const startW = Math.floor(wIdx / 3) * 3;
+      const chunk = WORDS.slice(startW, startW + 3);
+      capWrap.style.display = 'flex';
+      capWrap.classList.toggle('cta-pos', idx === SCENES.length - 1 && FOOTER.length > 0);
+      capPill.innerHTML = chunk.map(w => {{
+        const hi = /\\d/.test(w.w) || /^(ai|python|api|apis|agent|agents|tools|surat)$/i.test(w.w.replace(/[^a-z0-9]/gi, ''));
+        const safe = w.w.replace(/</g, '&lt;');
+        return hi ? `<span class="kcap-hi">${{safe}}</span>` : safe;
+      }}).join(' ');
+    }} else {{
+      capWrap.style.display = 'none';
+    }}
   }}
 }};
 </script>
@@ -982,9 +1078,10 @@ def render_animated_explainer(
 ) -> dict:
     """Renders an animated HTML5/SVG explainer video (kinetic Reel or narrated lesson clip) cleanly to MP4."""
     has_scenes = bool(spec.get("scenes"))
-    audio_mode = str(spec.get("audioMode") or ("music" if has_scenes else "voice")).lower()
+    # Always include spoken voiceover narration by default so Reels actively explain their topic.
+    audio_mode = str(spec.get("audioMode") or "voice").lower()
     narration = str(spec.get("narration") or "").strip()
-    if audio_mode == "voice" and not narration:
+    if audio_mode == "voice" and not has_scenes and not narration:
         raise ValueError("explainer spec must include narration text when audioMode is 'voice'")
     width, height = _aspect_dims(aspect)
     out_mp4 = Path(out_mp4)
@@ -996,10 +1093,33 @@ def render_animated_explainer(
         mixed_wav = tmp_dir / "mixed.wav"
         html_path = tmp_dir / "stage.html"
 
+        scene_starts: list[float] | None = None
+        scene_durations: list[float] | None = None
         if audio_mode == "music":
             words = []
             total_seconds = float(spec.get("durationSeconds") or 16.0)
             _build_music_audio(total_seconds, mixed_wav, spec.get("musicPath"))
+        elif has_scenes:
+            scenes = list(spec.get("scenes") or [])
+            words = []
+            scene_clips: list[tuple[Path, float]] = []
+            scene_starts = []
+            scene_durations = []
+            cursor = 0.25
+            for idx, sc in enumerate(scenes):
+                sc_text = _auto_scene_narration(sc, spec)
+                sc_mp3 = tmp_dir / f"scene_{idx}.mp3"
+                sc_words, sc_speech = asyncio.run(_tts_with_word_timings(sc_text, sc_mp3, voice))
+                sc_start = cursor
+                sc_dur = max(3.6, sc_speech + 0.55)
+                scene_starts.append(round(sc_start, 3))
+                scene_durations.append(round(sc_dur, 3))
+                scene_clips.append((sc_mp3, sc_start))
+                for w in sc_words:
+                    words.append({"w": w["w"], "s": round(w["s"] + sc_start, 3), "e": round(w["e"] + sc_start, 3)})
+                cursor += sc_dur
+            total_seconds = round(cursor + 0.45, 3)
+            _build_scenes_voice_music_audio(scene_clips, total_seconds, mixed_wav, spec.get("musicPath"))
         else:
             words_raw, speech_dur = asyncio.run(_tts_with_word_timings(narration, voice_mp3, voice))
             words = [{"w": w["w"], "s": round(w["s"] + lead_in, 3), "e": round(w["e"] + lead_in, 3)} for w in words_raw]
@@ -1007,7 +1127,7 @@ def render_animated_explainer(
             _build_mixed_audio(voice_mp3, total_seconds, mixed_wav, lead_in)
 
         html_src = (
-            _render_kinetic_reel_html(spec, total_seconds, width, height)
+            _render_kinetic_reel_html(spec, total_seconds, width, height, scene_starts=scene_starts, scene_durations=scene_durations, words=words)
             if has_scenes
             else _render_stage_html(spec, total_seconds, width, height, standalone, words)
         )

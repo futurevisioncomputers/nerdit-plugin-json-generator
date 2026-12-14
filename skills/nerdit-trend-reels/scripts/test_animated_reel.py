@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from animated_reel import _aspect_dims, _render_kinetic_reel_html, _render_stage_html, build_explainer_spec_from_run
+from animated_reel import _aspect_dims, _auto_scene_narration, _render_kinetic_reel_html, _render_stage_html, build_explainer_spec_from_run
 from upload_pending import build_upload_payload
 
 
@@ -27,6 +27,8 @@ def test_kinetic_reel_renders_rotating_scenes_without_voice_narration():
     assert "theme-cobalt" in html_src and "theme-cream" in html_src and "theme-obsidian" in html_src and "theme-emerald" in html_src
     assert "FUTUREVISIONCOMPUTERS.COM" in html_src
     assert "seg-bars" in html_src
+    auto_line = _auto_scene_narration(spec["scenes"][0], spec)
+    assert "PROMPTS?" in auto_line and "Agents call APIs" in auto_line
 
 
 def test_build_explainer_spec_from_run_grounds_numbers_from_script(tmp_path: Path):
