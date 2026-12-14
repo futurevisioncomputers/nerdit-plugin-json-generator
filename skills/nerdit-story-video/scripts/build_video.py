@@ -63,7 +63,7 @@ def mux_command(ff: str, video: Path, narration: Path, out: Path, music: Path | 
     return cmd + ["-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)]
 
 
-BOX = (40, 104, 720, 540)   # x, y, w, h of the picture box on the stage (stage.py .box)
+BOX = (32, 146, 472, 348)   # x, y, w, h of the visual viewport on the stage (stage.py .cam-wrap)
 
 
 def broll_command(ff: str, video: Path, windows: list[dict], clips: list[Path], out: Path) -> list[str]:
@@ -125,19 +125,82 @@ def cut_command(ff: str, video: Path, clip: dict, out: Path) -> list[str]:
             "-b:a", "128k", "-movflags", "+faststart", str(out)]
 
 
+def _image_data_uri(path: Path) -> str:
+    import base64
+    ext = path.suffix.lower().lstrip(".")
+    mime = "jpeg" if ext in ("jpg", "jpeg") else ("svg+xml" if ext == "svg" else ext)
+    return f"data:image/{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
+
+
+def _infer_editor_title(code: str | None) -> str:
+    if not code:
+        return "CONCEPT NOTES"
+    upper = code.upper()
+    if any(k in upper for k in ("SELECT ", "CREATE TABLE", "INSERT INTO", "GROUP BY")):
+        return "SQL"
+    return "PYTHON"
+
+
 def scene_svgs(plan: dict, vid: Path, figures: dict, parts: dict | None = None) -> list:
     out = []
     for s in plan["scenes"]:
-        if s["kind"] == "vector":
+        kind = s["kind"]
+        if kind == "vector":
             out.append((vid / "vectors" / s["vector"]).read_text(encoding="utf-8-sig"))
-        elif s["kind"] == "diagram":
+        elif kind == "diagram":
             out.append(figures[s["figure"]]["svg"])
-        elif s["kind"] == "table":   # the page's own table, redrawn
+        elif kind == "chart":
+            img = storyplan.resolve_image(s.get("image"), vid)
+            if img and img.suffix.lower() == ".svg":
+                out.append(img.read_text(encoding="utf-8-sig"))
+            elif not img and s.get("figure") in figures:
+                out.append(figures[s["figure"]]["svg"])
+            else:
+                out.append(None)
+        elif kind == "table":   # the page's own table, redrawn
             out.append(lessonparts.table_svg(storyplan.part_of(s, parts), s.get("highlight")))
-        elif s["kind"] == "code":    # the page's own worked example and its output
-            out.append(lessonparts.code_svg(storyplan.part_of(s, parts), s.get("highlight")))
+        elif kind == "code":    # left panel shows the output while the right Code Editor shows the code
+            if isinstance(s.get("code"), str):
+                out.append(lessonparts.output_svg({"output": s.get("codeOutput", ""),
+                                                   "outLabel": s.get("visualLabel") or "Output"}))
+            else:
+                out.append(lessonparts.output_svg(storyplan.part_of(s, parts)))
         else:
             out.append(None)
+    return out
+
+
+def scene_meta(plan: dict, vid: Path, figures: dict, parts: dict | None = None,
+               course: Path | None = None) -> list[dict]:
+    """Per-scene metadata for stage.build_stage: resolved code, raster chart URIs, and panel labels."""
+    raster_figs = storyplan.lesson_chart_images(course, vid.parent) if course and course.is_file() else {}
+    out = []
+    for s in plan["scenes"]:
+        kind = s["kind"]
+        code = None
+        if kind == "code" or isinstance(s.get("code"), int):
+            if isinstance(s.get("code"), str):
+                code = s["code"]
+            elif parts:
+                run = storyplan.part_of({**s, "kind": "code"}, parts)
+                code = run["code"] if run else None
+        elif isinstance(s.get("code"), str):
+            code = s["code"]
+
+        image_uri = None
+        if kind == "chart" or s.get("image"):
+            img = storyplan.resolve_image(s.get("image"), vid)
+            if not img and s.get("figure") in raster_figs:
+                img = raster_figs[s["figure"]]["path"]
+            if img and img.suffix.lower() != ".svg":
+                image_uri = _image_data_uri(img)
+
+        out.append({
+            "code": code,
+            "imageUri": image_uri,
+            "editorTitle": s.get("editorTitle") or plan.get("editorTitle") or _infer_editor_title(code),
+            "visualLabel": s.get("visualLabel") or stage._default_visual_label(kind),
+        })
     return out
 
 
@@ -273,8 +336,9 @@ def build(images_dir: Path, workers: int = 3, music: Path | None = None) -> Path
     work.mkdir(parents=True, exist_ok=True)
     html = vid / "stage.html"
     headings = {(lid, n): p["heading"] for lid, secs in (parts or {}).items() for n, p in secs.items()}
-    html.write_text(stage.build_stage(plan, tl, scene_svgs(plan, vid, figures, parts), stage.lesson_css(), headings),
-                    encoding="utf-8")
+    meta = scene_meta(plan, vid, figures, parts, course)
+    html.write_text(stage.build_stage(plan, tl, scene_svgs(plan, vid, figures, parts), stage.lesson_css(),
+                                      headings, meta), encoding="utf-8")
     narration = mix(vid / "audio", tl["audio"], tl["duration"], work / "narration.wav")
     print(f"rendering {tl['duration'] / 60:.0f} min of video with {workers} workers", flush=True)
     silent = render.render(html, tl["duration"], FPS, workers, work / "video.mp4", ff)
@@ -376,9 +440,11 @@ def _subset(plan: dict, only: str | None) -> tuple[dict, list[int]]:
 
 def _stage(vid: Path, sub: dict, tl: dict, figures: dict, parts: dict | None, html: Path) -> None:
     headings = {(lid, n): p["heading"] for lid, secs in (parts or {}).items() for n, p in secs.items()}
+    course = Path(sub["source"]) if sub.get("source") else None
+    meta = scene_meta(sub, vid, figures, parts, course)
     html.parent.mkdir(parents=True, exist_ok=True)
-    html.write_text(stage.build_stage(sub, tl, scene_svgs(sub, vid, figures, parts), stage.lesson_css(), headings),
-                    encoding="utf-8")
+    html.write_text(stage.build_stage(sub, tl, scene_svgs(sub, vid, figures, parts), stage.lesson_css(),
+                                      headings, meta), encoding="utf-8")
 
 
 def preview_stills(images_dir: Path, only: str | None = None) -> list[Path]:

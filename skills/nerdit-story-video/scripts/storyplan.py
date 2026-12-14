@@ -42,7 +42,7 @@ from titlecase import title_case  # noqa: E402  (the same Title Case as the less
 import check_media  # noqa: E402  (the lesson's media plan from its concept manifest)
 import plan_media  # noqa: E402  (the course media plan: one medium per place)
 
-KINDS = ("vector", "diagram", "broll", "table", "code")
+KINDS = ("vector", "diagram", "broll", "table", "code", "chart")
 MIN_SCENES = 4
 MAX_TOPIC_SCENES = 8   # one topic clip; a whole course is many clips, so the plan itself has no cap
 MIN_TOPIC_SCENES, MIN_TOPIC_WORDS = 3, 180   # about a minute and a half of narration per topic clip
@@ -221,6 +221,20 @@ def practise_cards(plan: dict, practice: dict) -> dict:
     return cards
 
 
+def resolve_image(ref: str | None, video_dir: Path) -> Path | None:
+    """Locate a chart/visual asset relative to video/, video/charts/, images/, or images/upload/."""
+    if not (ref or "").strip():
+        return None
+    p = Path(ref)
+    if p.is_absolute() and p.is_file():
+        return p
+    for base in (video_dir, video_dir / "charts", video_dir.parent, video_dir.parent / "upload"):
+        cand = base / ref
+        if cand.is_file():
+            return cand
+    return None
+
+
 def lesson_figures(course_path: Path, images_dir: Path | None = None) -> dict:
     """Every SVG figure in the lessons (and the illustrator's diagrams), by figure id."""
     figures = {}
@@ -235,6 +249,23 @@ def lesson_figures(course_path: Path, images_dir: Path | None = None) -> dict:
                 figures[img["id"]] = {"lessonId": img["lessonId"], "svg": path.read_text(encoding="utf-8-sig"),
                                       "label": img.get("alt", "")}
     return figures
+
+
+RASTER_FIGURE = re.compile(
+    r'<div[^>]*data-nerdit-img="([^"]+)"[^>]*>.*?<img\b[^>]*src="([^"]+)"[^>]*>', re.S | re.I)
+
+
+def lesson_chart_images(course_path: Path, images_dir: Path | None = None) -> dict:
+    """Raster chart/figure images referenced by data-nerdit-img in lessons, resolved to local paths."""
+    out = {}
+    if images_dir is None:
+        return out
+    for lesson in course_lessons(course_path):
+        for fid, src in RASTER_FIGURE.findall(lesson.get("content") or ""):
+            path = resolve_image(src, images_dir / "video")
+            if path:
+                out[fid] = {"lessonId": lesson.get("id", ""), "path": path}
+    return out
 
 
 def check_vector(svg: str, source: str) -> list[str]:
@@ -640,9 +671,14 @@ def screen_text_errors(plan: dict, video_dir: Path) -> list[str]:
     intro, recap = plan.get("intro") or {}, plan.get("recap") or {}
     found += [("intro title", intro.get("title"))] + [("intro point", p) for p in intro.get("points") or []]
     found += [("recap point", p) for p in recap.get("points") or []]
+    found += [("editorTitle", plan.get("editorTitle")), ("courseLabel", plan.get("courseLabel"))]
     for n, s in enumerate(plan.get("scenes") or [], 1):
         found += [(f"scene {n}: title", s.get("title")), (f"scene {n}: keyIdea", s.get("keyIdea"))]
+        found += [(f"scene {n}: editorTitle", s.get("editorTitle")), (f"scene {n}: visualLabel", s.get("visualLabel"))]
         found += [(f"scene {n}: term", t) for t in s.get("terms") or []]
+        found += [(f"scene {n}: point", pt) for pt in s.get("points") or []]
+        if isinstance(s.get("code"), str):
+            found.append((f"scene {n}: code", s.get("code")))
         myth = s.get("myth") or {}
         found += [(f"scene {n}: myth.wrong", myth.get("wrong")), (f"scene {n}: myth.right", myth.get("right"))]
         svg = Path(video_dir) / "vectors" / str(s.get("vector") or "")
@@ -709,10 +745,13 @@ def check_plan(plan: dict, video_dir: Path, figures: dict | None = None, texts: 
         errors.append(f"{brolls} of {len(scenes)} scenes are B-roll; keep B-roll to {MAX_BROLL_SHARE:.0%} "
                       "and explain with vectors")
     all_text = " ".join((texts or {}).values())
+    raster_figs = (lesson_chart_images(Path(plan["source"]), video_dir.parent)
+                   if plan.get("source") and Path(plan["source"]).is_file() else {})
     seen = set()
     for n, s in enumerate(scenes, 1):
         kind = s.get("kind")
         ref = {"vector": s.get("vector"), "diagram": s.get("figure"), "broll": s.get("query"),
+               "chart": s.get("image") or s.get("figure"),
                "table": f"{s.get('lessonId')} section {s.get('topic')} table {s.get('table')}",
                "code": f"{s.get('lessonId')} section {s.get('topic')} code {s.get('code')}"}.get(kind)
         tag = f"scene {n} ({ref or '?'})"
@@ -734,8 +773,22 @@ def check_plan(plan: dict, video_dir: Path, figures: dict | None = None, texts: 
                 errors.append(f"{tag}: no figure with this id in the lessons or diagrams")
             elif s.get("lessonId") != figures[ref]["lessonId"]:
                 errors.append(f"{tag}: lessonId should be {figures[ref]['lessonId']}")
+        elif kind == "chart":
+            img = resolve_image(s.get("image"), video_dir)
+            if s.get("image") and img is None:
+                errors.append(f"{tag}: chart image {s.get('image')} not found in video/, charts/, images/, or upload/")
+            elif not s.get("image"):
+                if figures is None and not raster_figs:
+                    errors.append(f"{tag}: chart scenes without 'image' need the course JSON (plan.source)")
+                elif ref not in (figures or {}) and ref not in raster_figs:
+                    errors.append(f"{tag}: no chart figure {ref!r} in lessons or charts")
         elif kind in ("table", "code"):
-            if parts is None:
+            if kind == "code" and isinstance(s.get("code"), str):
+                if not s["code"].strip():
+                    errors.append(f"{tag}: code snippet is empty")
+                else:
+                    errors += [f"{tag}: {e}" for e in lessonparts.highlight_problems("code", {"code": s["code"]}, s.get("highlight"))]
+            elif parts is None:
                 errors.append(f"{tag}: {kind} scenes need the course JSON (plan.source)")
             else:
                 part = part_of(s, parts)
@@ -750,6 +803,35 @@ def check_plan(plan: dict, video_dir: Path, figures: dict | None = None, texts: 
                 errors.append(f"{tag}: B-roll has no camera focus points")
         else:
             errors.append(f"{tag}: kind must be one of {', '.join(KINDS)}")
+        if kind != "code" and s.get("code") is not None:
+            if isinstance(s["code"], int) and not isinstance(s["code"], bool):
+                if parts is None:
+                    errors.append(f"{tag}: code index {s['code']} needs the course JSON (plan.source)")
+                else:
+                    run = part_of({**s, "kind": "code"}, parts)
+                    if run is None:
+                        errors.append(f"{tag}: the section has no code {s['code']!r}; count from 1 in page order")
+                    else:
+                        errors += [f"{tag}: {e}" for e in lessonparts.highlight_problems("code", run, s.get("highlight"))]
+            elif isinstance(s["code"], str):
+                if not s["code"].strip():
+                    errors.append(f"{tag}: code snippet is empty")
+                elif kind != "table":
+                    errors += [f"{tag}: {e}" for e in lessonparts.highlight_problems("code", {"code": s["code"]}, s.get("highlight"))]
+            else:
+                errors.append(f"{tag}: code must be a snippet string or 1-based section code index")
+        if s.get("codeSteps") is not None:
+            code_txt = s.get("code") if isinstance(s.get("code"), str) else (
+                (part_of({**s, "kind": "code"}, parts) or {}).get("code", "") if parts and isinstance(s.get("code"), int) else "")
+            n_lines = len(code_txt.split("\n")) if code_txt else 0
+            for step in s.get("codeSteps") or []:
+                lines = step.get("lines") if isinstance(step, dict) else ([step] if isinstance(step, int) else [])
+                if not lines:
+                    errors.append(f"{tag}: codeSteps entry needs 'lines' list")
+                elif n_lines and any(not isinstance(ln, int) or not 1 <= ln <= n_lines for ln in lines):
+                    errors.append(f"{tag}: codeSteps line out of range (1..{n_lines})")
+                if isinstance(step, dict) and step.get("at") and step["at"].lower() not in (s.get("narration") or "").lower():
+                    errors.append(f"{tag}: codeSteps 'at' {step['at']!r} is never spoken in the narration")
         if ref in seen:
             errors.append(f"{tag}: visual used twice")
         seen.add(ref)

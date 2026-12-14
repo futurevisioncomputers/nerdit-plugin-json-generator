@@ -47,10 +47,24 @@ stale part fails the merge: rewrite that lesson's part, never fill the gap by ha
 2. Read each section, then write a clip that **adds what the page cannot give** (owner,
    2026-11-05, supplementary video strategy). The page already teaches the facts, steps, tables,
    code and its walk; the clip makes the hard part easy to picture and remember. The page is the
-   foundation, the video a different way in. **Keep the video's look** (owner, 2026-11-05: improve
-   the teaching inside it, never redesign it): the large picture on the left does the teaching,
-   the KEY IDEA panel on the right holds one takeaway, diagrams build up one change at a time,
-   and each clip ends on the "Now practise" card.
+   foundation, the video a different way in. **Keep the video's NerdIT split-screen look**:
+   - **Top navigation bar**: deep navy header (`#061D29`–`#082B35`) with the lesson/section heading,
+     a teal `TOPIC NN` pill badge, and connected progress dots.
+   - **Left column — Visual Learning Area + Key Idea**: top card has a dark header strip
+     (`{courseLabel} — {title}` + type badge `VISUAL MODEL`, `CHART OUTPUT`, `TABLE OUTPUT`,
+     `CODE OUTPUT`, or `IN CONTEXT`) above a clean white/off-white visual canvas where diagrams
+     build up one change at a time; underneath sits the warm cream (`#FBF0E2`) `KEY IDEA` card
+     holding one crisp takeaway.
+   - **Right panel — Dark-Navy Code Editor (or Concept Notes)**: macOS-styled dark navy editor
+     (`#061D29`) with three window dots, an uppercase `editorTitle` (`PYTHON`, `SEABORN PYTHON`,
+     `SQL`, etc.), syntax-highlighted code, a glowing cyan-teal active-line highlight box with `↳`
+     arrow that moves as each step is explained (`code` + `codeSteps` / `highlight`), and dark-teal
+     term pills along the bottom. For purely conceptual topics where code is not relevant, omit
+     `code` (optionally set `points`) so the right panel renders clean dark-navy concept cards.
+   - **Full-screen intro & completion cards**: Intro card with numbered step circles (`1 — 2 — 3`),
+     teal corner brackets, and `IN THIS VIDEO` pill; every topic clip ends on the dark-navy
+     `TOPIC NN / COMPLETE / NOW PRACTISE` card with a glowing teal checkmark badge, white corner
+     brackets, and glass task cards; the video closes on the matching `COURSE RECAP` screen.
 
    | The page already has | The clip adds |
    |---|---|
@@ -123,17 +137,27 @@ stale part fails the merge: rewrite that lesson's part, never fill the gap by ha
      lines; science: a process, cause and effect, a labelled model; business: a workflow, a
      decision tree, a customer journey; office tools: screen-area callouts and task order; theory:
      an analogy, a hierarchy, a comparison. Never force every topic into a flowchart.
-   - **table** and **code** scenes are optional, at most one of each per clip: the page already
-     shows them. Use one only when pointing at it explains the idea better than a drawing.
-     `table: 1` / `code: 1` count from 1 in page order; `highlight` marks at most 2 rows, columns
-     (`row:<first cell>`, `col:<column>`) or lines (`line:3`), in the order the narration names
-     them. Say what the code is for and what one key line does, never each line in turn (the
-     page's code walk does that), tie it to the picture or the output it causes, and say what the
-     output means, never read it out. Never change the lesson's code, library, terms or output in
-     the video; when the lesson looks wrong or unclear, add `{"topic", "issue"}` to `reviewFlags`
-     (`check` prints it as `REVIEW` for the owner and does not fail) and explain the page as it is:
-     "This program answers every visit to the home page; the decorator line is what connects
-     the URL to the function."
+   - **table**, **code**, and **chart** scenes:
+     - `chart` scenes show a plotted output or lesson chart (`image`: path under `video/`,
+       `video/charts/`, `images/`, or `images/upload/`, or `figure`: a lesson chart `data-nerdit-img`
+       id) with the `CHART OUTPUT` header badge.
+     - **Side-by-side Code Editor on any visual/chart scene:** attach `"code"` (either a short
+       focused snippet string or a 1-based section code index), optional `"editorTitle"` (e.g.
+       `"SEABORN PYTHON"`), and `"codeSteps": [{"lines": [4], "at": "read_csv"}, {"lines": [6, 7],
+       "at": "lineplot"}]` (or `"highlight": ["line:4", "line:6-7"]`) so the right Code Editor
+       panel illuminates and moves its glowing teal box across the exact lines being explained.
+     - `table` and `code` scenes are optional, at most one of each per clip: the page already
+       shows them. Use one only when pointing at it explains the idea better than a drawing.
+       `table: 1` / `code: 1` count from 1 in page order; `highlight` marks at most 2 rows, columns
+       (`row:<first cell>`, `col:<column>`) or lines (`line:3` or `line:4-5`), in the order the
+       narration names them. When `kind` is `code`, the right panel shows the syntax-highlighted
+       Code Editor and the left panel shows `CODE OUTPUT`. Say what the code is for and what one key
+       line does, never each line in turn (the page's code walk does that), tie it to the picture
+       or the output it causes, and say what the output means, never read it out. Never change the
+       lesson's code, library, terms or output in the video; when the lesson looks wrong or unclear,
+       add `{"topic", "issue"}` to `reviewFlags` (`check` prints it as `REVIEW` for the owner and
+       does not fail) and explain the page as it is: "This program answers every visit to the home
+       page; the decorator line is what connects the URL to the function."
      **Explain, don't read (owner, 2026-11-04):** put a line in backticks only when it is short
      (up to 30 characters, like `@app.route("/home")`); a longer line is described by what it
      does: "the last line takes only the routes whose endpoint is home and prints their paths,

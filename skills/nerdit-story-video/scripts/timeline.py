@@ -75,6 +75,49 @@ def first_spoken(words: list[dict], phrase: str, offset: float) -> float | None:
     return None
 
 
+def parse_highlight_lines(highlight: list[str] | None) -> list[list[int]]:
+    """Parse ['line:3', 'line:4-6'] into [[3], [4, 5, 6]] for progressive code-editor highlights."""
+    steps = []
+    for h in highlight or []:
+        if not isinstance(h, str) or not h.startswith("line:"):
+            continue
+        spec = h[5:].strip()
+        if "-" in spec:
+            a, _, b = spec.partition("-")
+            if a.isdigit() and b.isdigit() and 1 <= int(a) <= int(b):
+                steps.append(list(range(int(a), int(b) + 1)))
+        elif spec.isdigit() and int(spec) >= 1:
+            steps.append([int(spec)])
+    return steps
+
+
+def code_step_cues(code_steps: list | None, highlight: list[str] | None,
+                   words: list[dict], offset: float, dur: float) -> list[dict]:
+    """Timed active-line highlight steps [{lines: [int, ...], t: float}] for the right code editor."""
+    if code_steps:
+        out = []
+        n = len(code_steps)
+        for i, step in enumerate(code_steps):
+            if isinstance(step, dict):
+                lines = [int(x) for x in (step.get("lines") or []) if isinstance(x, int) and x >= 1]
+                at = first_spoken(words, step["at"], offset) if step.get("at") else None
+            else:
+                lines = [int(step)] if isinstance(step, int) and step >= 1 else []
+                at = None
+            if not lines:
+                continue
+            if at is None:
+                at = offset + dur * 0.85 * i / max(n, 1)
+            out.append({"lines": lines, "t": round(max(at, offset), 3)})
+        return sorted(out, key=lambda s: s["t"])
+    parsed = parse_highlight_lines(highlight)
+    if not parsed:
+        return []
+    n = len(parsed)
+    return [{"lines": lines, "t": round(offset + (dur * 0.8 * i / n if n > 1 else 0.0), 3)}
+            for i, lines in enumerate(parsed)]
+
+
 def build(plan: dict, clips: dict, cards: dict | None = None, labels: dict | None = None) -> dict:
     """clips[id] = {"dur": seconds, "words": [{t, d, w}]}.
     cards[(lessonId, topic)] = {"tryIt", "pack"}: a "Now practise" card after that topic's last
@@ -112,9 +155,11 @@ def build(plan: dict, clips: dict, cards: dict | None = None, labels: dict | Non
                           "t": round(max(at - MOVE / 2, start), 3)})
         focus.sort(key=lambda f: f["t"])
         parts = part_cues(labels[n], words, t + PAD_IN) if labels and labels.get(n) else None
-        segments.append({"kind": "scene", "scene": n, "visual": s.get("kind", "vector"),
+        code_steps = code_step_cues(s.get("codeSteps"), s.get("highlight"), words, t + PAD_IN, dur)
+        segments.append({"kind": "scene", "scene": n, "topic": s.get("topic", 1),
+                         "visual": s.get("kind", "vector"),
                          "start": round(start, 3), "end": round(end, 3), "terms": terms, "focus": focus,
-                         "parts": parts})
+                         "parts": parts, "codeSteps": code_steps})
         t = end
         if s.get("myth"):
             dur, _ = narrate(f"s{n}-myth", t + PAD_IN)
@@ -127,7 +172,8 @@ def build(plan: dict, clips: dict, cards: dict | None = None, labels: dict | Non
         last_of_topic = following is None or (following.get("lessonId"), following.get("topic", 1)) != key
         if cards and last_of_topic and key in cards:
             hold = CARD_QUESTION if cards[key].get("question") else CARD
-            segments.append({"kind": "practise", "scene": n, "start": round(t, 3), "end": round(t + hold, 3),
+            segments.append({"kind": "practise", "scene": n, "topic": s.get("topic", 1),
+                             "start": round(t, 3), "end": round(t + hold, 3),
                              "card": cards[key]})
             t += hold
 

@@ -136,14 +136,21 @@ def _lines(cell: str, longest: int = 22) -> list[str]:
 
 def highlight_problems(kind: str, part: dict, highlight: list[str]) -> list[str]:
     errors = []
+    n_lines = len(part["code"].split("\n")) if kind == "code" else 0
     for h in highlight or []:
         what, _, value = h.partition(":")
         if kind == "table" and what == "row" and not any(r and r[0] == value for r in part["rows"]):
             errors.append(f"highlight {h!r}: no row starts with {value!r}")
         elif kind == "table" and what == "col" and value not in part["head"]:
             errors.append(f"highlight {h!r}: no column {value!r} (columns: {', '.join(part['head'])})")
-        elif kind == "code" and what == "line" and not (value.isdigit() and 1 <= int(value) <= len(part["code"].split("\n"))):
-            errors.append(f"highlight {h!r}: the code has {len(part['code'].split(chr(10)))} lines")
+        elif kind == "code" and what == "line":
+            if "-" in value:
+                a, _, b = value.partition("-")
+                ok = a.isdigit() and b.isdigit() and 1 <= int(a) <= int(b) <= n_lines
+            else:
+                ok = value.isdigit() and 1 <= int(value) <= n_lines
+            if not ok:
+                errors.append(f"highlight {h!r}: the code has {n_lines} lines")
         elif (kind, what) not in (("table", "row"), ("table", "col"), ("code", "line")):
             errors.append(f"highlight {h!r}: use " + ("row:<first cell> or col:<column>" if kind == "table" else "line:<n>"))
     return errors
@@ -261,3 +268,33 @@ def code_svg(run: dict, highlight: list[str] | None = None) -> str:
                        f'<text x="40" y="{oy + 44 * scale + lh * k:.1f}" font-size="{fs:.1f}" {mono} fill="var(--tx)" '
                        f'xml:space="preserve">{_esc(l)}</text>' for k, l in enumerate(outs, 1)) + "</g>")
     return "".join(out) + "</svg>"
+
+
+def output_svg(run: dict) -> str:
+    """Clean animated output card for the left panel when the right panel displays the Code Editor."""
+    width = int((W - 88) / (11 * 0.6))
+    raw_lines = (run.get("output") or "").split("\n") if (run.get("output") or "").strip() else ["(no console output)"]
+    outs = [r for l in raw_lines for r in _wrap_code(l, width)][:10]
+    longest = max([len(l) for l in outs] or [12])
+    fs = _fit(longest, W - 88, 20, ratio=0.6)
+    lh = fs * 1.55
+    box_h = min(H - 60, lh * len(outs) + 84)
+    y = (H - box_h) / 2
+    mono = 'font-family="Consolas, Menlo, monospace"'
+    label = (run.get("outLabel") or "Output").upper()
+    svg = [f'<svg class="nerdit-anim" viewBox="0 0 {W} {H}" role="img" aria-label="Program output" '
+           f'font-family="Segoe UI, sans-serif">',
+           f'<g class="na-show" style="--d:0s">'
+           f'<rect x="24" y="{y:.1f}" width="{W - 48}" height="{box_h:.1f}" rx="14" '
+           f'fill="var(--bg-soft)" stroke="var(--teal-bd)" stroke-width="2"/>'
+           f'<text x="44" y="{y + 34:.1f}" font-size="14" font-weight="800" letter-spacing="1.5" '
+           f'fill="var(--teal)">{_esc(label)}</text>'
+           f'<line x1="44" y1="{y + 48:.1f}" x2="{W - 44}" y2="{y + 48:.1f}" stroke="var(--bd-soft)" stroke-width="1"/>'
+           f'</g>']
+    for k, line in enumerate(outs):
+        d = 0.25 + k * 0.18
+        ly = y + 76 + lh * k
+        svg.append(f'<g class="na-show" style="--d:{d:.2f}s">'
+                   f'<text x="44" y="{ly:.1f}" font-size="{fs:.1f}" {mono} fill="var(--tx)" '
+                   f'xml:space="preserve">{_esc(line)}</text></g>')
+    return "".join(svg) + "</svg>"

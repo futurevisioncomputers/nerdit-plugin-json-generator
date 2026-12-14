@@ -327,8 +327,8 @@ def test_broll_overlay_fills_the_box_only_during_its_window():
     cmd = build_video.broll_command("ff", Path("v.mp4"), [{"scene": 3, "start": 40.0, "end": 52.5}],
                                     [Path("s3.mp4")], Path("o.mp4"))
     graph = cmd[cmd.index("-filter_complex") + 1]
-    assert "scale=720:540:force_original_aspect_ratio=increase,crop=720:540" in graph
-    assert "overlay=40:104:enable='between(t,40.0,52.5)'" in graph and "setpts=PTS-STARTPTS+40.0/TB" in graph
+    assert "scale=472:348:force_original_aspect_ratio=increase,crop=472:348" in graph
+    assert "overlay=32:146:enable='between(t,40.0,52.5)'" in graph and "setpts=PTS-STARTPTS+40.0/TB" in graph
     assert cmd[cmd.index("-stream_loop") + 1] == "-1"
 
 
@@ -943,3 +943,57 @@ def test_maths_words_are_said_in_english():
     ok = []
     storyplan._check_text("scene 1", "Horizontal lane में 2 और 1 add कीजिए; इसका उपयोग हर vector पर होता है.", ok, 0.0)
     assert ok == []          # उपयोग (use) is not योग (sum)
+
+
+def test_split_screen_code_editor_and_chart_scenes(tmp_path):
+    """Sample-matched UI: code snippets, progressive codeSteps highlights, chart scenes, and dark recap/practise."""
+    plan, images, course = filled_plan(tmp_path)
+    charts_dir = images / "video" / "charts"
+    charts_dir.mkdir(parents=True, exist_ok=True)
+    # 1x1 PNG stub
+    from PIL import Image
+    Image.new("RGB", (400, 300), (255, 255, 255)).save(charts_dir / "orders.png")
+
+    plan["editorTitle"] = "SEABORN PYTHON"
+    plan["courseLabel"] = "ROOHANI RANG"
+    plan["scenes"][0].update(
+        code="import seaborn as sns\ndf = sns.load_dataset('tips')\nprint(df)",
+        codeSteps=[{"lines": [2], "at": "data"}],
+        visualLabel="VISUAL MODEL",
+    )
+    plan["scenes"][1].update(
+        kind="chart",
+        image="orders.png",
+        code="import seaborn as sns\nsns.lineplot(x='day', y='total', data=df)\nplt.title('Orders')",
+        highlight=["line:2-3"],
+        narration="ये data का chart है जिसमें day और total दिखते हैं.",
+    )
+    assert storyplan.check_plan(plan, images / "video", storyplan.lesson_figures(course, images),
+                                storyplan.lesson_texts(course)) == []
+
+    clips = {c["id"]: {"dur": 4.0, "words": [{"t": 0.2, "d": 0.3, "w": c["text"].split()[0]},
+                                             {"t": 1.2, "d": 0.3, "w": "data"}]} for c in voice.clips(plan)}
+    tl = timeline.build(plan, clips, {("l1", 1): {"tryIt": "Try It: plot trend", "pack": "Pack: L01, Task 1",
+                                                  "question": "Which column goes on the x-axis?"}})
+    s1 = next(s for s in tl["segments"] if s["kind"] == "scene" and s["scene"] == 1)
+    s2 = next(s for s in tl["segments"] if s["kind"] == "scene" and s["scene"] == 2)
+    assert s1["codeSteps"] == [{"lines": [2], "t": s1["start"] + timeline.PAD_IN + 1.2}]
+    assert s2["codeSteps"] == [{"lines": [2, 3], "t": s2["start"] + timeline.PAD_IN}]
+
+    meta = build_video.scene_meta(plan, images / "video", {}, None, course)
+    svgs = build_video.scene_svgs(plan, images / "video", {}, None)
+    assert meta[1]["imageUri"].startswith("data:image/png;base64,")
+    assert meta[1]["visualLabel"] == "CHART OUTPUT"
+    html = stage.build_stage(plan, tl, svgs, "", meta=meta)
+    for marker in ("ROOHANI RANG", "SEABORN PYTHON", "VISUAL MODEL", "CHART OUTPUT",
+                   "Course Recap", "Now practise", "hl-box", "dark-corner"):
+        assert marker in html, marker
+
+
+def test_lessonparts_supports_line_ranges_and_output_svg():
+    import lessonparts
+    run = {"code": "a = 1\nb = 2\nprint(a + b)", "output": "3", "outLabel": "Python shows"}
+    assert lessonparts.highlight_problems("code", run, ["line:1-2"]) == []
+    assert lessonparts.highlight_problems("code", run, ["line:2-5"]) != []
+    out = lessonparts.output_svg(run)
+    assert "<svg" in out and "PYTHON SHOWS" in out and ">3<" in out
