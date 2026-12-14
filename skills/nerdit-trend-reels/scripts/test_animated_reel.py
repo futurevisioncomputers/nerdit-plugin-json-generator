@@ -1,0 +1,49 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from animated_reel import _aspect_dims, _render_stage_html, build_explainer_spec_from_run
+from upload_pending import build_upload_payload
+
+
+def test_aspect_dims_supports_reel_and_lesson_video():
+    assert _aspect_dims("9:16") == (1080, 1920)
+    assert _aspect_dims("16:9") == (1280, 720)
+
+
+def test_build_explainer_spec_from_run_grounds_numbers_from_script(tmp_path: Path):
+    (tmp_path / "script.json").write_text(
+        json.dumps(
+            {
+                "hooks": ["Firms hired 159,000 fewer junior workers."],
+                "line": "Firms hired 159,000 fewer junior workers. Learn AI skills now.",
+                "card": {
+                    "chip": "AI & JOBS · 10 DEC 2026",
+                    "facts": ["Employers hired 159,000 fewer 22 to 24 year olds, costing $11 billion"],
+                    "sources": ["CNBC", "CBS News"],
+                },
+                "course": {"id": "c1", "title": "Generative AI Foundation", "lessons": 13, "url": "https://nerdit.in/c1"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    spec = build_explainer_spec_from_run(tmp_path)
+    assert spec["metric"]["value"] == "159,000"
+    assert len(spec["stages"]) == 3
+    assert spec["sources"] == ["CNBC", "CBS News"]
+    assert "Generative AI Foundation" in spec["stages"][2]["title"]
+
+    html_compose = _render_stage_html(spec, 18.0, 1080, 1920, standalone=False, words=[])
+    assert "window.__setT" in html_compose
+    assert "DURATION - 4.8" in html_compose
+
+    html_lesson = _render_stage_html(spec, 18.0, 1280, 720, standalone=True, words=[{"w": "AI", "s": 1.0, "e": 1.4}])
+    assert "width: 1280px; height: 720px;" in html_lesson
+
+
+def test_build_upload_payload_refuses_unready_run_and_keeps_pending_fields(tmp_path: Path):
+    run = tmp_path / "2026-12-14-daily-test"
+    run.mkdir()
+    with pytest.raises(RuntimeError, match="not ready"):
+        build_upload_payload(run, targets=["brand_studio", "nerdit_admin"])

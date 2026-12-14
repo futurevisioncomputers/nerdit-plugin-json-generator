@@ -81,6 +81,16 @@ then
 (1920x1080 or 1080x1920 by `aspect`, 25 fps). Look at one frame of each kind (caption, explore, end card) before handing
 it over.
 
+## 5. Animated Lesson Reel Mode (Without Camera / Flow)
+
+When the owner's camera/LatentSync lip-sync or Google Flow is unavailable and you need an animated `9:16` (or `16:9`) lesson explainer Reel immediately, use the Trend Reels animated explainer script with course-grounded stages and metrics:
+
+```bash
+python ../nerdit-trend-reels/scripts/animated_reel.py --explainer <lesson-short.json> --out <presenter>/<name>/animated-short.mp4 --aspect 9:16 --standalone
+```
+
+Queue completed Reels as **`pending`** in both Brand Studio (`fv-brand-studio.web.app`) and NERDIT Admin (`fv.nerdit.in`) using `../nerdit-trend-reels/scripts/upload_pending.py`.
+
 ## Never
 
 - Use any face or voice but the consenting owner's, or XTTS (non-commercial licence), or

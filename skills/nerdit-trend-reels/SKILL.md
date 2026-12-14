@@ -69,7 +69,7 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "wee
    words, brands or a news-footage look; end each prompt with "No people, no text, no letters, no numbers, no
    logos." Place them after the hook (from 3 s) and before the course ask (the last 4.5 s), not overlapping, on the
    beats they illustrate. `scenes.py check <run>` until it passes.
-6. **Flow.** Open the project "NERDIT trend reels" (first run: rename "Nov 24 - 18:15" to it). Turn the Flow
+6. **Flow (or Animated Explainer Fallback).** Try Google Flow first when credits allow and Flow is signed in: open the project "NERDIT trend reels" (first run: rename "Nov 24 - 18:15" to it). Turn the Flow
    Agent switch off. Settings: Video → Ingredients → 9:16 → model `Omni 1.2 Flash` (if Flow has retired it, the
    newest Omni model; say so in the report) → 720p → length slider to fit the line (Dev starts after about 1 s, then about 2.4 words a second: 30 words need 15 s; at
    most 15 s) → x1. Read "Generating will use N credits". Attach the character "Dev - NERDIT presenter" with "+",
@@ -80,6 +80,7 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "wee
    "Generating will use 9 credits"), paste scene 1's prompt, Generate, download "720p Original", then
    `scenes.py take <run> 1`; the same for scene 2. A scene that breaks its prompt (people, words, a logo) gets at
    most one new take; still wrong → `scenes.py drop <run>` and make the Reel without scenes.
+   **Animated Explainer Fallback (when Flow stalls, preview stays black, download fails, credits are low, or `--animated` is requested):** drop Veo scenes (`scenes.py drop <run>`) and run `animated_reel.py --run <run>` (writes `<run>/clips/clip1.mp4` + `<run>/reel-cover.png` using Edge TTS neural voiceover + Playwright SVG animated stat counters, bars, and 3-step visual breakdown, zero Flow credits). Also usable directly for **course lesson explainer videos & 9:16 topic Reels** (`animated_reel.py --explainer <spec.json> --out <clip.mp4> --aspect 16:9|9:16 --standalone`).
 7. **Transcript.** `transcript.py <run>`. On fail: read the credits again; `runs.py credits <N> --reroll` exit 0 →
    one new take (same prompt), download it, `runs.py take-download <run>` again, and run `transcript.py` again. Still failing (or the re-roll is not
    allowed) → report "Dev did not say the script: <errors>. Nothing uploaded." with both takes' paths, and stop.
@@ -87,15 +88,7 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "wee
    take). `compose.py <run>` (it lays the scenes over Dev's picture; his voice, the news card and captions stay). Write `<run>/captions.json` (instagram, facebook, youtube, and
    pinterest; `{link}` for the course link; each names "Source: <outlets>"; Instagram says "link in bio" and asks
    to save or share; YouTube = title line, blank line, description). `trend_captions.py <run>` until it passes.
-9. **Upload as pending.** `runs.py ready <run>` must print "ready". Then fv.nerdit.in → Social posts → new post:
-   Name = the hook; Instagram caption and LinkedIn & Facebook text from `<run>/captions_filled.json`; "Or a Reel" =
-   `reel.mp4`; "YouTube title" and "YouTube description" from the YouTube caption; tick "Contains AI-generated
-   person"; "Spoken language" English; Create. **Do not press Approve.** Chrome's file upload refuses files under
-   `~/.nerdit-social` from an interactive session: copy `reel.mp4` into the session's scratchpad (or working folder)
-   first; if the file input still cannot be set, report "Upload failed; the Reel is at <path>" and stop. Save the
-   new post's id in `<run>/posted.json` as `{"post_id", "status": "pending"}`.
-   Until the server change that sends YouTube the AI flag is live (the form shows "Contains AI-generated person"),
-   untick YouTube and leave the flag off: the Reel goes to Instagram and Facebook only.
+9. **Upload as pending (Brand Studio + NERDIT Admin).** `runs.py ready <run>` must print "ready". Then run `upload_pending.py <run> --target both` (uploads `reel.mp4` + `reel-cover.png` to both **Brand Studio `fv-brand-studio.web.app`** and **NERDIT Admin `fv.nerdit.in`** as `status: "pending"` / **Waiting for approval**, recording both IDs in `<run>/posted.json`). **Do not press Approve** on either site. Fallback if Firebase ADC is unavailable: open fv.nerdit.in → Social posts → new post: Name = the hook; Instagram caption and LinkedIn & Facebook text from `<run>/captions_filled.json`; "Or a Reel" = `reel.mp4`; "YouTube title" and "YouTube description" from the YouTube caption; tick "Contains AI-generated person" only when Flow's AI presenter was used; "Spoken language" English; Create. Chrome's file upload refuses files under `~/.nerdit-social` from an interactive session: copy `reel.mp4` into the session's scratchpad first; if the file input still cannot be set, report "Upload failed; the Reel is at <path>" and stop. Save the new post's id in `<run>/posted.json` as `{"post_id", "status": "pending"}`.
 10. **Report.** Write `<home>/last-report.md` (`<home>` = the folder above `<run>`): first line is the notification,
     "Trend Reel '<hook>' is waiting for your Approve in Social posts. credits left: N, enough for M more Reels before
     <D Mon>." Then the story, outlets, course and checks. For earlier runs whose `posted.json` says pending, read the

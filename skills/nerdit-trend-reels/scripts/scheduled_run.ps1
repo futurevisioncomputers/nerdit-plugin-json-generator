@@ -63,7 +63,7 @@ try {
   }
   if (-not $pluginDir -or -not (Test-Path $pluginDir)) { Write-RunLog 'NerdIT plugin not installed'; exit 1 }
   $scripts = (Join-Path $pluginDir 'skills\nerdit-trend-reels\scripts') -replace '\\', '/'
-  $names = @('runs.py', 'collect.py', 'checked_check.py', 'script_check.py', 'scenes.py', 'transcript.py', 'compose.py', 'trend_captions.py')
+  $names = @('runs.py', 'collect.py', 'checked_check.py', 'script_check.py', 'scenes.py', 'animated_reel.py', 'transcript.py', 'compose.py', 'trend_captions.py', 'upload_pending.py')
 
   # --setting-sources project drops the user-scoped nerdit MCP (verified 2026-11-25), so pass it by file; the token
   # comes from ~/.claude.json into an env var the file names. It is never written to a file, the log or the args.

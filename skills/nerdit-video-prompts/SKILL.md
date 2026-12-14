@@ -97,6 +97,16 @@ Tell the user:
    Import JSON + Images → Videos box paste each link next to the same key → Apply video links.
    Topic slots come from the story video's `place_video.py`, or "Add video slot" in the admin.
 
+## 4. Direct Animated Explainer Render (Optional Alternative to Veo / Google Flow)
+
+When Google Flow stalls, preview renders black, or you want a zero-credit animated explainer straight from the lesson's real metrics and steps (`16:9` lesson clip or `9:16` Reel), write an explainer JSON (`badge`, `headline`, `metric`, `stages` [up to 3], `bars`, `narration`) grounded in `briefs.json` and run:
+
+```bash
+python ../nerdit-trend-reels/scripts/animated_reel.py --explainer <topic-explainer.json> --out <out.mp4> --aspect 16:9 --standalone
+```
+
+For `9:16` lesson Reels that also target Brand Studio (`fv-brand-studio.web.app`) and NERDIT Admin (`fv.nerdit.in`), use `--aspect 9:16` and queue via `../nerdit-trend-reels/scripts/upload_pending.py` as `pending`.
+
 ## Never
 
 - Invent numbers, names, prices or results the section does not contain.

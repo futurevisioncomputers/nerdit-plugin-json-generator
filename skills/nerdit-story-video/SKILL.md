@@ -317,6 +317,17 @@ captions off. (The per-slot boxes still take one clip upload per slot, for a cou
 Empty slots stay hidden from learners. Look at the thumbnail and one frame per scene kind first.
 Never upload an MP4 to Firebase.
 
+## Animated Explainer Clips & Topic Reels for Lessons (No-Flow Quick Mode)
+
+For fast topic explainers, animated mechanism summaries, or `9:16` lesson Reels without spending Google Flow / Veo credits (or when `build_video.py` full-course rendering is not needed yet), use `../nerdit-trend-reels/scripts/animated_reel.py`:
+
+```bash
+python ../nerdit-trend-reels/scripts/animated_reel.py --explainer <lesson-topic.json> --out <out.mp4> --aspect 16:9 --standalone
+```
+
+- Pass `--aspect 16:9` (`1280×720`) for lesson page topic videos or `--aspect 9:16` (`1080×1920`) for social Reels/Shorts (`--voice en-IN-PrabhatNeural` or `hi-IN-MadhurNeural`).
+- Ground every number, metric, stage label, and narration word strictly in the lesson section (zero invented figures). When queueing a lesson Reel to **Brand Studio** (`fv-brand-studio.web.app`) and **NERDIT Admin** (`fv.nerdit.in`), queue as **`pending`** via `upload_pending.py` — never auto-approve.
+
 ## Never
 
 - Invent numbers, names or events that the lessons do not contain.

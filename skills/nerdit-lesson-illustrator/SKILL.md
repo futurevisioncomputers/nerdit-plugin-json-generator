@@ -120,6 +120,16 @@ Keep invented characters' `look` consistent across lessons. Respect the course m
 and the writer's `visuals` hints. Never invent a business permission record or
 replace exact world data with an illustration. Keep real business logos out of images.
 
+## Companion Lesson Video / Animated Reel Explainers
+
+When a lesson section is planned for a quick video or animated social Reel explainer in addition to on-page diagrams/motion visuals, reuse the lesson's grounded data & teaching sequence with:
+
+```bash
+python ../nerdit-trend-reels/scripts/animated_reel.py --explainer <lesson-explainer.json> --out <images>/video/<lessonId>-topic.mp4 --aspect 16:9 --standalone
+```
+
+Pass `--aspect 9:16` to turn any lesson insight into a social Reel for **Brand Studio** and **NERDIT Admin** (`pending` approval queue via `../nerdit-trend-reels/scripts/upload_pending.py`).
+
 ## Never
 
 - Call an image generation API, or embed images as `data:` URIs.
