@@ -45,10 +45,11 @@ def _aspect_dims(aspect: str) -> tuple[int, int]:
     return (1280, 720) if aspect == "16:9" else (1080, 1920)
 
 
-def _logo_data_uri() -> str:
-    if not LOGO_PATH.exists():
+def _logo_data_uri(custom_path: str | Path | None = None) -> str:
+    p = Path(custom_path) if custom_path else LOGO_PATH
+    if not p.exists():
         return ""
-    b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
+    b64 = base64.b64encode(p.read_bytes()).decode("ascii")
     return f"data:image/png;base64,{b64}"
 
 
@@ -125,24 +126,56 @@ def build_explainer_spec_from_run(run: Path) -> dict:
     }
 
 
+def _windows_sapi_tts(text: str, out_path: Path) -> float:
+    """Offline Windows System.Speech fallback when Edge TTS is unavailable."""
+    wav_path = out_path.with_suffix(".wav")
+    ps = (
+        "Add-Type -AssemblyName System.Speech; "
+        "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        f"$s.SetOutputToWaveFile('{str(wav_path).replace(chr(39), chr(39)*2)}'); "
+        f"$s.Speak('{text.replace(chr(39), chr(39)*2)}'); "
+        "$s.Dispose()"
+    )
+    subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, capture_output=True)
+    subprocess.run([FF, "-y", "-loglevel", "error", "-i", str(wav_path), str(out_path)], check=True, capture_output=True)
+    return _probe_audio_duration(out_path)
+
+
+def _approx_word_timings(text: str, dur: float) -> list[dict]:
+    tokens = text.split()
+    if not tokens:
+        return []
+    step = dur / len(tokens)
+    return [{"w": tok, "s": round(i * step, 3), "e": round((i + 1) * step, 3)} for i, tok in enumerate(tokens)]
+
+
 async def _tts_with_word_timings(text: str, mp3_out: Path, voice: str) -> tuple[list[dict], float]:
-    """Synthesizes speech via Edge TTS and captures word boundary offsets (seconds)."""
-    communicate = edge_tts.Communicate(text, voice=voice, rate="+2%", boundary="WordBoundary")
-    words: list[dict] = []
-    audio_chunks = bytearray()
-    async for chunk in communicate.stream():
-        ctype = chunk.get("type")
-        if ctype == "audio":
-            audio_chunks.extend(chunk["data"])
-        elif ctype == "WordBoundary":
-            offset_s = chunk.get("offset", 0) / 10_000_000.0
-            dur_s = max(0.08, chunk.get("duration", 0) / 10_000_000.0)
-            word_text = str(chunk.get("text") or "").strip()
-            if word_text:
-                words.append({"w": word_text, "s": offset_s, "e": offset_s + dur_s})
-    mp3_out.write_bytes(bytes(audio_chunks))
-    dur = _probe_audio_duration(mp3_out)
-    return words, dur
+    """Synthesizes speech via Edge TTS (with retry and offline SAPI fallback) and captures word offsets."""
+    attempts = [(voice, "WordBoundary"), (voice, "SentenceBoundary"), ("en-IN-NeerjaNeural", "SentenceBoundary")]
+    for v_name, b_mode in attempts:
+        try:
+            communicate = edge_tts.Communicate(text, voice=v_name, rate="+2%", boundary=b_mode)
+            words: list[dict] = []
+            audio_chunks = bytearray()
+            async for chunk in communicate.stream():
+                ctype = chunk.get("type")
+                if ctype == "audio":
+                    audio_chunks.extend(chunk["data"])
+                elif ctype == "WordBoundary":
+                    offset_s = chunk.get("offset", 0) / 10_000_000.0
+                    dur_s = max(0.08, chunk.get("duration", 0) / 10_000_000.0)
+                    word_text = str(chunk.get("text") or "").strip()
+                    if word_text:
+                        words.append({"w": word_text, "s": offset_s, "e": offset_s + dur_s})
+            if audio_chunks:
+                mp3_out.write_bytes(bytes(audio_chunks))
+                dur = _probe_audio_duration(mp3_out)
+                return (words or _approx_word_timings(text, dur)), dur
+        except Exception:
+            await asyncio.sleep(1.0)
+            continue
+    dur = _windows_sapi_tts(text, mp3_out)
+    return _approx_word_timings(text, dur), dur
 
 
 def _probe_audio_duration(media_path: Path) -> float:
@@ -197,14 +230,16 @@ def _build_mixed_audio(voice_mp3: Path, total_seconds: float, out_wav: Path, lea
 
 def _render_stage_html(spec: dict, duration: float, width: int, height: int, standalone: bool, words: list[dict]) -> str:
     """Returns a deterministic HTML5/SVG animated explainer page controlled via window.__setT(t)."""
-    logo_uri = _logo_data_uri()
+    logo_uri = _logo_data_uri(spec.get("logoPath"))
+    logo_transparent = bool(spec.get("logoTransparent"))
+    footer_lines = [str(x) for x in (spec.get("footerLines") or []) if str(x).strip()]
     spec_json = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
     words_json = json.dumps(words, ensure_ascii=False).replace("</", "<\\/")
     is_landscape = width > height
 
     # In Trend Reel clip mode (9:16 + standalone=False), compose.py renders news cards at y>=1020 and captions at y=1620.
-    # So keep the main animated explainer stage in the upper 60..920 band cleanly unobstructed.
-    stage_max_h = 840 if (not standalone and not is_landscape) else (height - 180)
+    # In standalone mode, keep room cleanly at the bottom for captions + optional stacked brand footer.
+    stage_max_h = 840 if (not standalone and not is_landscape) else (height - (340 if footer_lines else 210))
     badge = html.escape(str(spec.get("badge") or "NERDIT · EXPLAINER"))
 
     return f"""<!DOCTYPE html>
@@ -258,10 +293,11 @@ def _render_stage_html(spec: dict, duration: float, width: int, height: int, sta
     box-shadow: 0 0 12px #f97316;
   }}
   .logo-box {{
-    background: rgba(255,255,255,0.95); padding: 8px 18px; border-radius: 14px;
+    background: {'transparent' if logo_transparent else 'rgba(255,255,255,0.95)'};
+    padding: {'0' if logo_transparent else '8px 18px'}; border-radius: 14px;
     display: flex; align-items: center;
   }}
-  .logo-box img {{ height: { '34px' if is_landscape else '40px' }; width: auto; display: block; }}
+  .logo-box img {{ height: { '38px' if is_landscape else '48px' }; width: auto; display: block; }}
   .progress-track {{
     width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden;
   }}
@@ -280,7 +316,7 @@ def _render_stage_html(spec: dict, duration: float, width: int, height: int, sta
     border-radius: 28px;
     padding: { '26px 28px' if is_landscape else '28px 34px' };
     box-shadow: 0 18px 46px rgba(2,6,23,0.45);
-    display: flex; flex-direction: column; justify-content: space-between;
+    display: flex; flex-direction: column; justify-content: center; gap: { '16px' if is_landscape else '22px' };
   }}
   .headline {{
     font-size: { '34px' if is_landscape else '42px' };
@@ -326,7 +362,7 @@ def _render_stage_html(spec: dict, duration: float, width: int, height: int, sta
   .bar-track {{ height: 14px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }}
   .bar-fill {{ height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2dd4bf, #38bdf8); width: 0%; }}
   .caption-bar {{
-    position: absolute; left: 48px; right: 48px; bottom: 52px; z-index: 4;
+    position: absolute; left: 48px; right: 48px; bottom: { '210px' if footer_lines else '52px' }; z-index: 4;
     display: {'flex' if standalone else 'none'}; justify-content: center;
   }}
   .caption-pill {{
@@ -335,6 +371,21 @@ def _render_stage_html(spec: dict, duration: float, width: int, height: int, sta
     box-shadow: 0 12px 32px rgba(2,6,23,0.45);
   }}
   .cap-hi {{ color: #f97316; }}
+  .footer-bar {{
+    position: absolute; left: 54px; right: 54px; bottom: 38px; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }}
+  .footer-pill {{
+    width: 100%; text-align: center; border-radius: 18px; padding: 12px 20px;
+    font-size: 22px; font-weight: 800; letter-spacing: 0.04em;
+    background: rgba(10,34,57,0.92); border: 1.5px solid rgba(45,212,191,0.35); color: #cbd5e1;
+  }}
+  .footer-cta {{
+    width: 100%; text-align: center; border-radius: 18px; padding: 14px 20px;
+    font-size: 28px; font-weight: 900; letter-spacing: 0.02em;
+    background: linear-gradient(90deg, #0d9488, #0e7490); color: #ffffff;
+    box-shadow: 0 10px 26px rgba(13,148,136,0.35);
+  }}
 </style>
 </head>
 <body>
@@ -372,6 +423,7 @@ def _render_stage_html(spec: dict, duration: float, width: int, height: int, sta
     </div>
   </div>
   <div class="caption-bar" id="capBar"><div class="caption-pill" id="capPill"></div></div>
+  {''.join([f'<div class="footer-bar"><div class="footer-pill">{html.escape(footer_lines[0])}</div>' + (f'<div class="footer-cta">{html.escape(footer_lines[1])}</div>' if len(footer_lines) > 1 else '') + '</div>']) if footer_lines else ''}
 
 <script>
 const SPEC = {spec_json};
