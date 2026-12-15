@@ -11,4 +11,5 @@ Full rule book: the owner's Claude Doc "NERDIT: reel and cover rule book".
 - Quiz beats: question (0 to 3 s), options one by one (3 to 6 s), countdown ring (6 to 11 s), gold answer and one line
   of why (11 to 14 s), ask. List the countdown as two shots in the brief; no shot runs over 4 s.
 - Covers: four frame styles, 2 to 3 words.
+- The Trend Reels presenter "Dev" is AI-made and allowed (owner, 15 Dec 2026). No other AI-made people.
 - Last frame says VISIT NERDIT.IN. Never "100% free" or "guaranteed job" (free courses wait on the owner).
