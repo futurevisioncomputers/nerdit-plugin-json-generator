@@ -6,6 +6,8 @@
 > - **NerdIT (`nerdit.in`):** Always stamp the opaque white-right pill logo (`600×152` RGBA, Canva media asset **`MAHcv-kLkA4`**, local asset `skills/nerdit-social-posts/assets/nerdit-logo.png`), `~16–20%` canvas width with `~4%` outer margin.
 > - **Future Vision Computers Institute (`futurevisioncomputers.com`):** Always stamp `skills/nerdit-social-posts/assets/fvc-logo.png` (`Canva MAHdDfe7fJs`) on **light** surfaces and transparent `skills/nerdit-social-posts/assets/fvc-logo-dark.png` (pure white subtitle + pill rim, never a harsh white rectangular sticker box!) on **dark/obsidian** surfaces.
 
+> **Weekly series exception (owner, 2026-12-15):** a weekly series post (`brand-studio-plugin/brands/<brand>/series.json`) uses that series' own approved brand template every week. It is never listed as used here, and no one-off design may use it.
+
 Always follow this **two-step sequence** before opening Canva:
 1. **Step 1 — Categorize First:** Classify the request into its exact **Domain × Category** (Courses vs. Quiz vs. Tech Newsflash, plus Reel Intent).
 2. **Step 2 — Apply Trending Category Ratios & Style:** Use that category's calibrated **Image Ratio**, **Text-to-Visual Surface Ratio**, **Geometric Sans-Serif Hierarchy**, and **rotated Style Family** inside the matching Canva template.
