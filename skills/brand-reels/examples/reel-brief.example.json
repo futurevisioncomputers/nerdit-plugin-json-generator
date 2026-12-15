@@ -1,0 +1,25 @@
+{
+  "brand": "nerdit",
+  "format": "quiz",
+  "hook": {"text": "Is code ka output kya hoga?", "at": 0, "box": [65, 300, 1015, 520]},
+  "shots": [
+    {"start": 0, "end": 3, "what": "screen: four lines of Python typing themselves", "voice": "Is code ka output kya hoga?",
+     "text": [{"words": "Is code ka output kya hoga?", "box": [65, 300, 1015, 520]}]},
+    {"start": 3, "end": 6, "what": "options A to D slide in", "voice": "A, B, C ya D?",
+     "text": [{"words": "A) 6  B) 33  C) Error  D) 9", "box": [65, 640, 1015, 1000]}]},
+    {"start": 6, "end": 9, "what": "3 second timer counts down", "voice": "",
+     "text": [{"words": "3... 2... 1...", "box": [65, 640, 1015, 820]}]},
+    {"start": 9, "end": 12, "what": "answer B lights up in gold", "voice": "Answer B: string jud gayi, number nahi bana.",
+     "text": [{"words": "B) 33", "box": [65, 640, 1015, 820]}]},
+    {"start": 12, "end": 15, "what": "presenter points at the comments", "voice": "Pehli baar mein sahi hua? Comment karo.",
+     "text": [{"words": "Sahi hua? Comment karo", "box": [65, 640, 1015, 820]}]},
+    {"start": 15, "end": 17, "what": "end card", "voice": "",
+     "text": [{"words": "VISIT NERDIT.IN", "box": [65, 640, 1015, 820]}]}
+  ],
+  "ask": {"text": "Sahi hua? Comment karo", "start": 14},
+  "caption": "\"3\" + \"3\" ka output kya hoga? Aapka answer comments mein. Pura Python course: link in bio. Pehli baar mein sahi hua?",
+  "hashtags": ["#python", "#codingquiz", "#learnpython", "#nerdit"],
+  "own_footage": true,
+  "file_ready": false,
+  "price_confirmed": false
+}

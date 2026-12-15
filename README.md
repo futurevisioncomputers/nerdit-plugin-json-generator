@@ -185,3 +185,18 @@ Story/feed cards and platform captions for the next 10 days, made on your PC.
 4. Admin → Social posts → Import social pack: choose the pack folder. Nothing posts until approved.
 
 Tests: `cd skills/nerdit-social-posts/scripts && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q`
+
+## Brand reels and covers (brand-reels)
+
+Plans and checks reels, shorts, covers and YouTube thumbnails for Future Vision Computer Institute, NERDIT and
+Shaurya Creation against their rule books (the owner's Claude Docs; short versions in `references/`). Reels first:
+a carousel idea becomes a cheat-sheet reel.
+
+1. Write a reel brief (`examples/reel-brief.example.json`) and run `reel_check.py`: hook, pacing, safe zones, one
+   ask, banned words, caption and hashtags.
+2. Write a cover brief (`examples/cover-brief.example.json`) and run `cover_check.py`: size, words, 3:4 grid crop,
+   one logo, no price or address.
+3. Run `overlay.py` on every exported frame and cover and look at the guides.
+4. The owner approves and posts. The skill never posts anything.
+
+Tests: `cd skills/brand-reels/scripts && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q`

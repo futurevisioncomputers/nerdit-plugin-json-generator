@@ -1,0 +1,43 @@
+{
+  "_note": "Brand data for reel_check.py and cover_check.py. Colours from the Brand Studio seeds; word limits and banned phrases from the growth creative kit (15 Dec 2026) and the brand rule books.",
+  "brands": {
+    "futurevision": {
+      "name": "Future Vision Computer Institute",
+      "colours": {"primary": "#1F1B5C", "accent": "#B91C1C", "light": "#F8FAFC"},
+      "cover_words": [3, 6],
+      "banned": ["free certificate", "free course", "100% free", "linkedin verified", "guaranteed job"],
+      "address_line": "3 SURAT CENTRES • VESU • CITYLIGHT • PAL",
+      "address_on_last_frame_only": true,
+      "needs_price_from_owner": false
+    },
+    "nerdit": {
+      "name": "NERDIT",
+      "colours": {"primary": "#0B1F3A", "accent": "#14B8A6", "light": "#F8FAFC", "answer": "#FBBF24"},
+      "cover_words": [2, 3],
+      "banned": ["100% free", "guaranteed job"],
+      "end_card": "VISIT NERDIT.IN",
+      "needs_price_from_owner": false
+    },
+    "shaurya": {
+      "name": "Shaurya Creation",
+      "colours": {"primary": "#4A1D1F", "accent": "#D97706", "light": "#FFFBEB"},
+      "cover_words": [2, 4],
+      "banned": ["jab we met", "geet look", "pure silk", "mota", "fat"],
+      "needs_price_from_owner": true
+    }
+  },
+  "all_brands_banned": ["99%", "100% free"],
+  "frame": {"width": 1080, "height": 1920},
+  "reel_text_safe": {"x0": 65, "y0": 270, "x1": 1015, "y1": 1250},
+  "hook_zone": {"y0": 270, "y1": 600},
+  "bottom_right_clear": {"x0": 540, "y0": 1150},
+  "grid_crop": {"y0": 240, "y1": 1680},
+  "story_safe": {"y0": 250, "y1": 1600},
+  "youtube_thumb": {"width": 1280, "height": 720, "timestamp_corner": {"x0": 1080, "y0": 620}, "max_words": 4},
+  "reel_seconds": [15, 45],
+  "quiz_max_seconds": 20,
+  "max_shot_seconds": 4,
+  "hook_by_second": 3,
+  "hook_max_words": 8,
+  "hashtags": [4, 5]
+}
