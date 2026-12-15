@@ -54,7 +54,7 @@ without Reels.
    topics earlier packs used, so it continues the course. Times are IST. Reels carry the clip's
    narration with a soft background pad that ducks under the voice; `--no-pad` (or `"pad": false`
    in `pack-plan.json`) leaves the narration alone.
-2. **Write the words** in `pack-plan.json`. Change only `hook`, `slides[].text`/`hook`, and
+2. **Write the words** in `pack-plan.json`. Change only `hook`, `coverWords`, `slides[].text`/`hook`, and
    `captions`. Leave ids, dates, times, formats and themes as they are. `platforms` may only change
    when the owner asks (reel: instagram, facebook, pinterest, youtube; story: instagram, facebook,
    pinterest; carousel and feed: any of instagram, facebook, linkedin, pinterest, but the plan sends them
@@ -66,6 +66,9 @@ without Reels.
      Write 3 options from 3 formulas in `nerdit-social-craft/references/hooks.json`, score them with
      `nerdit-social-craft/scripts/hookscore.py`, and keep the best: the checker fails a Reel hook or
      a carousel cover under 50.
+   - Reel `coverWords`: 2 or 3 words for the cover (owner rule book, 15 Dec 2026), such as "Git undo kaise". The last word is
+     drawn in teal. The check stops the pack while it is empty. Reels are navy and teal with all text inside x 65-1015,
+     y 270-1250; the last frame says VISIT NERDIT.IN; the cover has no website and no "free".
    - Carousel `slides`: `slides[0].hook` is the cover (at most 4 lines of about 18 characters, must
      make sense alone in the feed). `idea` slides: one idea each, at most 6 lines of about 22
      characters. Keep the `diagram`, `quiz`, `answer` and `cta` slides as made: they come from the

@@ -110,3 +110,4 @@ def test_reel_look_reserves_the_course_look_once(tmp_path):
     marker.write_text("{}", encoding="utf-8")
     first, again = studio.reel_look(src, marker), studio.reel_look(src, marker)
     assert first["name"] == again["name"] and first["fonts"]["head"]
+    assert first["palette"]["bg"] == "#0B1F3A"       # NERDIT Reels are navy (owner rule book, 15 Dec 2026)

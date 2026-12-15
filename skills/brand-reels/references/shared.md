@@ -4,8 +4,8 @@ The full rule book is the owner's Claude Doc "All brands: creative rule book for
 short version the checkers follow. When the two differ, the Doc wins: update this file and `brands.json` to match.
 
 ## Reels first
-- Every idea is a reel. A carousel idea becomes a cheat-sheet reel: one point per beat, the full sheet held on the
-  last frame for 3 s so people save it.
+- Every idea is a reel. A carousel idea becomes a cheat-sheet reel: 5 to 8 frames, one point per
+  beat, the full sheet held for 3 s at the end so people save it.
 - 15 to 45 s. Quiz reels under 20 s with a 3 s pause before the answer.
 
 ## First 3 seconds

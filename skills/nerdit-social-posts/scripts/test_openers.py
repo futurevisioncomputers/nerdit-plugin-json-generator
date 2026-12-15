@@ -85,7 +85,7 @@ def test_reel_command_shows_the_opener_in_the_video_box_and_keeps_the_clip_voice
                        Path("cta.png"), 20.0, Path("o.mp4"), opener=Path("op.mp4"), opener_seconds=4.0)
     graph = cmd[cmd.index("-filter_complex") + 1]
     assert cmd[cmd.index("op.mp4") - 3:cmd.index("op.mp4")] == ["-t", "4.000", "-i"]
-    assert "[5:v]setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709,scale=1000:562:force_original_aspect_ratio=increase,crop=1000:562" in graph  # back, clip, front, 1 cue, cta
+    assert "[5:v]setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709,scale=832:468:force_original_aspect_ratio=increase,crop=832:468" in graph  # back, clip, front, 1 cue, cta
     assert "fade=t=out:st=3.600:d=0.4:alpha=1" in graph and "eof_action=pass" in graph
     assert "[5:a]" not in graph and "[1:a]" in graph
 

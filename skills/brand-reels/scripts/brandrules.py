@@ -15,6 +15,7 @@ def say(line: str) -> None:
 
 
 def brand(key: str) -> dict:
+    key = DATA["aliases"].get(key, key)
     if key not in DATA["brands"]:
         raise KeyError(f"unknown brand {key!r}; use one of {sorted(DATA['brands'])}")
     return DATA["brands"][key]

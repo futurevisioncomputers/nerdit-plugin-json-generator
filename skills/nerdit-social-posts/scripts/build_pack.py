@@ -110,6 +110,7 @@ def plan_pack(workdir: Path, start: date, days: int, url: str, course_id: str | 
         it["title"] = _clip_title(src, it)
         if it["format"] == "reel":
             it["hook"] = reel_hook(src, it)
+            it["coverWords"] = ""          # the writer fills 2-3 words; the check stops the pack while it is empty
         it["captions"] = {p: "" for p in it["platforms"]}
     intro.add_intro(items, src, first_pack=not skip)          # a course's first pack opens with its intro
     add_teaching(src, items, teach.used_blocks(workdir, pack_id))

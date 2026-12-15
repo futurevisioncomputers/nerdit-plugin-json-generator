@@ -140,7 +140,7 @@ def make_reel(src: dict, item: dict, hook: str, out_dir: Path, tl: dict | None =
     subprocess.run([ff, "-y", "-loglevel", "error", "-ss", f"{at:.3f}", "-i", str(src["video"] / clip["file"]),
                     "-frames:v", "1", "-q:v", "2", str(frame)], check=True)
     cover = out_dir / f"{item['id']}-cover.jpg"
-    pages.append((draw.cover_html(hook, frame, look), cover, 1080, 1920, False))
+    pages.append((draw.cover_html(item.get("coverWords") or hook, frame, look), cover, 1080, 1920, False))
     draw.shoot(pages)
 
     mp4 = out_dir / f"{item['id']}.mp4"

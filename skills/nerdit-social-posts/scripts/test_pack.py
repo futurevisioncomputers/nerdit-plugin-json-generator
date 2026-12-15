@@ -436,3 +436,11 @@ def test_story_video_problems_are_caught(tmp_path, monkeypatch):
     assert check(pack) == ["d01-story: d01-reel.mp4 is 2.0 s; a Story video is at most 1 s"]
     _edit(pack, lambda items: items[1].update(video="nope.mp4"))
     assert check(pack) == ["d01-story: missing nope.mp4"]
+
+
+def test_reel_cover_needs_two_or_three_words_and_old_plans_without_one_still_pass():
+    from packcheck import plan_text_errors
+    def errors(**kw):
+        return [e for e in plan_text_errors([{"id": "r1", "format": "reel", **kw}], {}) if "cover" in e]
+    assert errors(coverWords="") and errors(coverWords="one") and errors(coverWords="one two three four")
+    assert errors(coverWords="Git undo kaise") == [] and errors() == []

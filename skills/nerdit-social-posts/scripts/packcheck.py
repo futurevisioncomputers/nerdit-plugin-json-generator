@@ -86,6 +86,10 @@ def plan_text_errors(items: list[dict], texts: dict) -> list[str]:
         if it.get("hook"):
             out += [f"{it['id']}: hook: {n} is not in the lesson" for n in unknown_numbers(it["hook"], lesson)]
             out += hook_errors(it["hook"], it["id"]) + slop_errors(it["hook"], f"{it['id']}: hook")
+        if it.get("format") == "reel" and "coverWords" in it:          # plans made before 15 Dec 2026 have no cover words
+            if not 2 <= len(it["coverWords"].split()) <= 3:
+                out.append(f"{it['id']}: cover needs 2 or 3 words, it has {len(it['coverWords'].split())}")
+            out += [f"{it['id']}: cover: {n} is not in the lesson" for n in unknown_numbers(it["coverWords"], lesson)]
         for i, s in enumerate(it.get("slides") or [], 1):
             if i == 1 and s.get("kind") == "cover" and s.get("hook"):
                 out += hook_errors(s["hook"], f"{it['id']}: cover")

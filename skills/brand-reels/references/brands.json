@@ -26,6 +26,7 @@
       "needs_price_from_owner": true
     }
   },
+  "aliases": {"shaurya-creation": "shaurya"},
   "all_brands_banned": ["99%", "100% free"],
   "frame": {"width": 1080, "height": 1920},
   "reel_text_safe": {"x0": 65, "y0": 270, "x1": 1015, "y1": 1250},

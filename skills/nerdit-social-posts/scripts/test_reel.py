@@ -13,7 +13,7 @@ def test_command_overlays_cues_with_enable_windows_and_keeps_clip_audio():
     cmd = reel_command("ffmpeg", Path("c.mp4"), Path("b.png"), Path("f.png"), [(Path("q1.png"), 4.0, 6.2)],
                        Path("cta.png"), 51.0, Path("o.mp4"))
     graph = cmd[cmd.index("-filter_complex") + 1]
-    assert "scale=1000:562" in graph and "overlay=40:520" in graph
+    assert "scale=832:468" in graph and "overlay=124:480" in graph
     assert "between(t,4.000,6.200)" in graph and "gte(t,49.000)" in graph
     assert cmd[cmd.index("-t") + 1] == "51.000"
     assert cmd[-1] == "o.mp4" and "libx264" in cmd and "+faststart" in cmd

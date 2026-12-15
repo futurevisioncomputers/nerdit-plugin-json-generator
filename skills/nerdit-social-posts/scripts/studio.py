@@ -97,11 +97,11 @@ def reserve(src: dict, marker: Path) -> tuple[str | None, str | None]:
 
 
 def reel_look(src: dict, marker: Path) -> dict:
-    """The course's look as a Reel style (reserved first, so an old plan gets one too)."""
+    """The Reel style: NERDIT navy and teal with the course look's fonts (reserved first, so an old plan gets one too)."""
     name, problem = reserve(src, marker)
     if problem:
         raise SystemExit(f"course look: {problem}")
-    return draw.reel_look(studio()[0].course_look(BRAND, course_key(src)))
+    return draw.nerdit_reel_look(draw.reel_look(studio()[0].course_look(BRAND, course_key(src))))
 
 
 def render(src: dict, item: dict, page_list: list[tuple[str, dict]], out_dir: Path, marker: Path, day: int) -> list[Path]:

@@ -3,7 +3,8 @@ import re
 import pytest
 from PIL import Image
 
-from draw import CAPTION_BOX, CTA_BOX, HOOK_BOX, LOGO_BOX, VIDEO_BOX, DrawError, cta_html, cue_html, fits, reel_layers, shoot
+from draw import (CAPTION_BOX, CTA_BOX, HOOK_BOX, LOGO_BOX, VIDEO_BOX, DrawError, cover_html, cta_html, cue_html, fits,
+                  nerdit_reel_look, reel_layers, shoot)
 
 
 def chromium_available() -> bool:
@@ -16,13 +17,14 @@ def chromium_available() -> bool:
 
 
 def test_reel_boxes_stay_inside_safe_area():
-    for x, y, w, h in (LOGO_BOX, HOOK_BOX, CAPTION_BOX, CTA_BOX):
-        assert y >= 90 and y + h <= 1700 and x + w <= 900
+    # owner rule book, 15 Dec 2026: Meta's 9:16 safe zone (top 14%, bottom 35%, sides 6%)
+    for x, y, w, h in (LOGO_BOX, HOOK_BOX, VIDEO_BOX, CAPTION_BOX, CTA_BOX):
+        assert x >= 65 and x + w <= 1015 and y >= 270 and y + h <= 1150     # below 1150 the right half is Instagram's buttons
 
 
 def test_video_box_is_16_by_9_and_above_the_captions():
     x, y, w, h = VIDEO_BOX
-    assert abs(w / h - 16 / 9) < 0.01 and y + h < CAPTION_BOX[1] and y > HOOK_BOX[1] + HOOK_BOX[3] - 1
+    assert abs(w / h - 16 / 9) < 0.01 and w >= 800 and y + h < CAPTION_BOX[1] and y > HOOK_BOX[1] + HOOK_BOX[3] - 1
 
 
 def test_fits_wraps_on_words():
@@ -50,7 +52,23 @@ def test_layers_differ_by_layout_and_front_is_transparent():
 
 def test_cues_and_cta_carry_their_text():
     assert "route" in cue_html({"kind": "term", "text": "route", "start": 1, "end": 2}, "ember")
-    assert "Full lesson free at nerdit.in" in cta_html("forest")
+    assert "VISIT NERDIT.IN" in cta_html("forest") and "free" not in cta_html("forest").lower()
+    assert CTA_BOX == CAPTION_BOX        # the last frame covers the captions: nothing else competes with it
+
+
+def test_cover_has_two_or_three_words_one_in_teal_a_tag_and_no_website(tmp_path):
+    frame = tmp_path / "f.jpg"
+    Image.new("RGB", (16, 9)).save(frame)
+    doc = cover_html("Git undo kaise", frame, nerdit_reel_look(style_from_theme("light")))
+    assert "Git undo <span style='color:#14B8A6'>kaise</span>" in doc and "Lesson clip" in doc
+    assert "nerdit.in" not in doc.lower().replace("nerdit-", "") and "free" not in doc.lower()
+
+
+def test_nerdit_reels_are_navy_and_teal_and_keep_the_course_fonts():
+    look = {**style_from_theme("light"), "fonts": {"head": "A", "body": "B", "code": "C"}}
+    st = nerdit_reel_look(look)
+    assert (st["palette"]["bg"], st["palette"]["accent"], st["palette"]["ink"]) == ("#0B1F3A", "#14B8A6", "#F8FAFC")
+    assert st["fonts"] == look["fonts"] and st["name"] == look["name"]
 
 
 def test_every_template_is_free_of_devanagari():

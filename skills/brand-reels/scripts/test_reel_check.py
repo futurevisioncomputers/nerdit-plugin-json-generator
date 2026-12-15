@@ -97,3 +97,8 @@ def test_cli_exit_codes(tmp_path, capsys):
     bad.write_text(json.dumps(dict(GOOD, hashtags=[])), encoding="utf-8")
     assert reel_check.main(["x", str(bad)]) == 1
     assert "FIX:" in capsys.readouterr().out
+
+
+def test_brand_studio_name_for_shaurya_works():
+    assert "unknown brand" not in errs(brand="shaurya-creation")
+    assert "price appears" in errs(brand="shaurya-creation", caption="Sirf Rs 799 mein. Kaunsa colour?")

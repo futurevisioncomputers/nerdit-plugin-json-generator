@@ -21,15 +21,16 @@ SLIDE_W, SLIDE_H = 1080, 1350
 FONT = '"Segoe UI","Nirmala UI",sans-serif'
 DEVANAGARI = re.compile("[ऀ-ॿ]")
 
-# (x, y, w, h) on the Reel. Safe area: y 90-1700, x <= 900 (Instagram's buttons and caption bar).
-LOGO_BOX = (440, 90, 200, 72)
-HOOK_BOX = (90, 200, 810, 260)
-VIDEO_BOX = (40, 520, 1000, 562)
-CAPTION_BOX = (90, 1130, 810, 300)
-CTA_BOX = (180, 1500, 720, 140)
+# (x, y, w, h) on the Reel. Safe area: x 65-1015, y 270-1250, and nothing in the right half below 1150
+# (Meta's 9:16 safe zone; owner rule book, 15 Dec 2026).
+LOGO_BOX = (65, 270, 156, 52)
+HOOK_BOX = (65, 328, 950, 138)
+VIDEO_BOX = (124, 480, 832, 468)
+CAPTION_BOX = (65, 960, 950, 190)
+CTA_BOX = CAPTION_BOX            # the last frame covers the captions, so nothing competes with it
 RADIUS = 28
 HOOK_CHARS, HOOK_LINES = 28, 2   # about 28 characters per line at the 54 px hook font
-CTA_TEXT = "Full lesson free at nerdit.in"
+CTA_TEXT = "VISIT NERDIT.IN"
 WRONG, RIGHT = "#ef4444", "#22c55e"
 
 
@@ -62,6 +63,17 @@ def reel_look(look: dict) -> dict:
     return {"name": look["name"], "inspiration": "", "palette": {k: p[k] for k in keys},
             "fonts": {"head": f["display"], "body": f["body"], "code": f["code"]}, "background": "gradient",
             "motif": "none", "layout": "stack"}
+
+
+# NERDIT Reels: navy page, teal accent, off-white text (owner rule book, 15 Dec 2026). LinkedIn carousels and cards
+# keep the course's own light look.
+NERDIT_REEL = {"bg": "#0B1F3A", "bg2": "#071428", "panel": "#12294A", "ink": "#F8FAFC", "muted": "#CBD5E1",
+               "accent": "#14B8A6", "chip": "#14B8A6", "chipInk": "#0B1F3A", "codeBg": "#071428", "codeInk": "#F8FAFC"}
+
+
+def nerdit_reel_look(style: dict) -> dict:
+    """A Reel style in the NERDIT colours; the course keeps its own fonts."""
+    return {**style, "palette": dict(NERDIT_REEL), "background": "gradient", "motif": "none"}
 
 
 def resolve(look) -> tuple[dict, dict, str]:
@@ -234,13 +246,13 @@ def reel_layers(hook: str, look, layout: str | None = None) -> dict[str, str]:
                    f"stroke='{t['accent']}' stroke-width='6'/>")
         hook_html = (f"<div class='abs' style='left:{hx}px;top:{hy}px;width:{hw}px;height:{hh}px;display:flex;"
                      f"align-items:center'><div style='border-left:10px solid {t['accent']};padding-left:26px;width:100%'>"
-                     f"<div class='fit h' style='color:{t['ink']};font-size:54px;font-weight:800;line-height:1.15;"
+                     f"<div class='fit h' style='color:{t['ink']};font-size:54px;font-weight:800;line-height:1.2;padding-bottom:8px;"
                      f"max-height:{hh}px;text-align:left'>{text}</div></div></div>")
     else:
         outline = ""
         hook_html = (f"<div class='abs' style='left:{hx}px;top:{hy}px;width:{hw}px;height:{hh}px;display:flex;"
                      f"align-items:center;justify-content:center'><div class='fit h' style='color:{t['ink']};"
-                     f"font-size:54px;font-weight:800;line-height:1.15;max-height:{hh}px;text-align:center'>{text}</div></div>")
+                     f"font-size:54px;font-weight:800;line-height:1.2;padding-bottom:8px;max-height:{hh}px;text-align:center'>{text}</div></div>")
     front = _page(_gradient_svg(t, REEL_W, REEL_H, corners + outline, flat=flat) + _logo(LOGO_BOX) + hook_html,
                   REEL_W, REEL_H, transparent=True, st=st)
     return {"back": back, "front": front}
@@ -252,21 +264,21 @@ def cue_html(cue: dict, look) -> str:
     kind = cue["kind"]
     if kind == "idea":
         text = _fit(cue["text"], "key idea", 38, 2)
-        body = (f"<div class='abs fit' style='left:{x}px;top:{y}px;width:{w}px;height:110px;color:{t['muted']};"
+        body = (f"<div class='abs fit' style='left:{x}px;top:{y}px;width:{w}px;height:102px;color:{t['muted']};"
                 f"font-size:40px;font-weight:600;line-height:1.25;text-align:center'>{text}</div>")
     elif kind == "term":
         text = _fit(cue["text"], "term", 24, 1)
-        body = (f"<div class='abs' style='left:{x}px;top:{y + 130}px;width:{w}px;display:flex;justify-content:center'>"
-                f"<span style='background:{t['chip']};color:{t['chipInk']};font-size:54px;font-weight:800;"
+        body = (f"<div class='abs' style='left:{x}px;top:{y + 104}px;width:{w}px;display:flex;justify-content:center'>"
+                f"<span style='background:{t['chip']};color:{t['chipInk']};font-size:48px;font-weight:800;line-height:1.2;"
                 f"padding:14px 36px;border-radius:999px'>{text}</span></div>")
     elif kind in ("wrong", "right"):
         text = _fit(cue["text"], "myth", 32, 3)
         colour, label, mark = (WRONG, "MYTH", "&#10007;") if kind == "wrong" else (RIGHT, "FACT", "&#10003;")
         body = (f"<div class='abs' style='left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:{t['panel']};"
-                f"border:4px solid {colour};border-radius:26px;padding:22px 30px'>"
+                f"border:4px solid {colour};border-radius:26px;padding:14px 30px'>"
                 f"<div style='color:{colour};font-size:34px;font-weight:800;letter-spacing:2px'>{mark} {label}</div>"
                 f"<div class='fit' style='color:{t['ink']};font-size:44px;font-weight:700;line-height:1.2;"
-                f"height:{h - 110}px;margin-top:8px'>{text}</div></div>")
+                f"height:{h - 86}px;margin-top:2px'>{text}</div></div>")
     else:
         raise DrawError(f"unknown cue kind {kind!r}")
     return _page(body, REEL_W, REEL_H, transparent=True, st=st)
@@ -275,28 +287,29 @@ def cue_html(cue: dict, look) -> str:
 def cta_html(look) -> str:
     t, st, _ = resolve(look)
     x, y, w, h = CTA_BOX
-    return _page(f"<div class='abs' style='left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:{t['chip']};"
-                 f"color:{t['chipInk']};border-radius:999px;display:flex;align-items:center;justify-content:center;"
-                 f"font-size:46px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.35)'>{CTA_TEXT}</div>",
+    return _page(f"<div class='abs h' style='left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:{t['chip']};"
+                 f"color:{t['chipInk']};border-radius:{RADIUS}px;display:flex;align-items:center;justify-content:center;"
+                 f"font-size:84px;font-weight:800'>{CTA_TEXT}</div>",
                  REEL_W, REEL_H, transparent=True, st=st)
 
 
 def cover_html(hook: str, frame: Path, look) -> str:
-    """The Reel's cover: kept inside the grid's centre crop (y 240-1680)."""
+    """The Reel's cover: 2-3 words (an older plan without `coverWords` shows its hook), the last one in the accent colour;
+    inside the grid's centre crop (y 240-1680). No website on a cover (owner rule book)."""
     t, st, _ = resolve(look)
     text = _fit(hook, "hook", HOOK_CHARS, HOOK_LINES)
-    vx, _, vw, vh = VIDEO_BOX
-    vy = 760
+    first, _, last = text.rpartition(" ")
+    text = f"{first} <span style='color:{t['accent']}'>{last}</span>"
+    vx, vy, vw, vh = 65, 860, 950, 534
     body = (_background(t, st, REEL_W, REEL_H)
-            + _logo((440, 300, 200, 72))
-            + f"<div class='abs fit h' style='left:90px;top:410px;width:900px;height:300px;display:flex;align-items:center;"
-              f"justify-content:center;text-align:center;color:{t['ink']};font-size:68px;font-weight:800;line-height:1.12'>"
-              f"{text}</div>"
+            + _logo((65, 280, 200, 72))
+            + f"<div class='abs fit h' style='left:65px;top:500px;width:950px;height:330px;display:flex;align-items:center;"
+              f"justify-content:center;text-align:center;color:{t['ink']};font-size:136px;font-weight:800;line-height:1.08'>"
+              f"<div>{text}</div></div>"
             + f"<img class='abs' src='{data_uri(frame)}' style='left:{vx}px;top:{vy}px;width:{vw}px;height:{vh}px;"
               f"object-fit:cover;border-radius:{RADIUS}px;border:6px solid {t['accent']}'>"
-            + f"<div class='abs' style='left:0;top:1420px;width:{REEL_W}px;text-align:center'><span style='background:"
-              f"{t['chip']};color:{t['chipInk']};font-size:40px;font-weight:800;padding:14px 34px;border-radius:999px'>"
-              f"Free lesson &middot; nerdit.in</span></div>")
+            + f"<div class='abs' style='left:65px;top:390px'><span style='background:{t['chip']};color:{t['chipInk']};"
+              f"font-size:36px;font-weight:800;padding:10px 28px;border-radius:999px'>Lesson clip</span></div>")
     return _page(body, REEL_W, REEL_H, st=st)
 
 

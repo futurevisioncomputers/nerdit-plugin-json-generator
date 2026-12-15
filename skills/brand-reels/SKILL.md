@@ -21,6 +21,11 @@ covers") and one per brand. This skill carries the short versions the checkers f
 - `references/formats.md`: beat sheets for quiz, this-or-that, cheat-sheet and other formats.
 - `references/brands.json`: the numbers and word lists the scripts read. If a Doc changes, change this file to match.
 
+Full copies of the rule books are in `brand-studio-plugin/skills/brand-playbook/rule-book.md` and
+`brand-studio-plugin/brands/<brand>/rule-book.md`. The weekly series, with beats and topics, live in
+`brand-studio-plugin/brands/<brand>/series.json`. Brand Studio design jobs use that same file. When this skill and
+`series.json` differ, `series.json` wins and `test_docs.py` fails.
+
 `<scripts>` is this skill's `scripts/` folder; run each as `python <scripts>/<name>.py`. Each prints `FIX:` lines and
 exits 1 when something is wrong. Fix the brief or the design, never the checker.
 
@@ -32,7 +37,7 @@ exits 1 when something is wrong. Fix the brief or the design, never the checker.
 
 ## Steps
 
-1. **Pick the brand and the day's series.** Read `references/shared.md`, the brand's file and `references/formats.md`.
+1. **Pick the brand and the day's series** from `series.json`. Read `references/shared.md`, the brand's file and `references/formats.md`.
    If the idea is a carousel or a static post, turn it into a cheat-sheet reel.
 2. **Write the reel brief** as JSON, shaped like `examples/reel-brief.example.json`: hook (text, start, box), every
    shot (start, end, what we see, voice, on-screen text with its box in 1080 x 1920 pixels), one ask, caption,
