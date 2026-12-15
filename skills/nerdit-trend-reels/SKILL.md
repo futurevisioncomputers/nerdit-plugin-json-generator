@@ -25,6 +25,10 @@ these instructions plus the scripts, which decide every check. Only the Flow and
 the owner's Chrome. The scheduled run starts Claude on Sonnet (`--model sonnet` in `scripts/scheduled_run.ps1`;
 owner, 2026-11-27: save Claude tokens).
 
+**AI label (owner rule book, 15 Dec 2026):** Dev is AI-made, so every Trend Reel goes out with Instagram's AI label
+on. Instagram does not recommend unlabeled realistic AI content to new viewers (announced 2 Dec 2026). Say so in the
+hand-off to the owner, so they check the label on the posted Reel.
+
 ## Never
 
 - Press **Approve**, "Approve & post now", Schedule or Delete in Social posts. The owner's tap posts the Reel.

@@ -12,4 +12,6 @@ Full rule book: the owner's Claude Doc "NERDIT: reel and cover rule book".
   of why (11 to 14 s), ask. List the countdown as two shots in the brief; no shot runs over 4 s.
 - Covers: four frame styles, 2 to 3 words.
 - The Trend Reels presenter "Dev" is AI-made and allowed (owner, 15 Dec 2026). No other AI-made people.
+  A Dev Reel's brief sets `"ai_presenter": "Dev"` and `"ai_label": true`, and the Reel goes out with Instagram's
+  AI label on. Instagram does not recommend unlabeled realistic AI content to new viewers (TechCrunch, 2 Dec 2026).
 - Last frame says VISIT NERDIT.IN. Never "100% free" or "guaranteed job" (free courses wait on the owner).

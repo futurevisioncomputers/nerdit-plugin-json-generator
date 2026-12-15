@@ -12,7 +12,7 @@ import draw
 import source
 
 FPS = 30
-CTA_SECONDS = 2.0
+CTA_SECONDS = 3.0   # the ask sits in the last 3 s (owner rule book, 15 Dec 2026)
 STORY_MAX = 60.0        # seconds: the longest video a Story takes (a longer Reel is cut for the Story)
 STORY_FADE = 1.0        # the cut Story fades out over its last second
 OPENER_FADE = 0.4       # the course opener fades into the topic clip over its last 0.4 s

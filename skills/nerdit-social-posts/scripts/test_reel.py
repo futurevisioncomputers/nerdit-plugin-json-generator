@@ -106,3 +106,8 @@ def test_story_video_cuts_a_long_reel_to_the_story_limit(tmp_path, monkeypatch):
     info = probe(out)
     assert out.name == "d01-reel-story.mp4" and info["size"] == (1080, 1920) and info["audio"]
     assert 2.5 <= info["seconds"] <= 3.05
+
+
+def test_ask_frame_holds_the_last_3_seconds():
+    from reel import CTA_SECONDS
+    assert CTA_SECONDS == 3.0

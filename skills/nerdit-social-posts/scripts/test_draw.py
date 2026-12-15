@@ -53,6 +53,7 @@ def test_layers_differ_by_layout_and_front_is_transparent():
 def test_cues_and_cta_carry_their_text():
     assert "route" in cue_html({"kind": "term", "text": "route", "start": 1, "end": 2}, "ember")
     assert "VISIT NERDIT.IN" in cta_html("forest") and "free" not in cta_html("forest").lower()
+    assert "Save karo" in cta_html("forest")       # one ask on the last frame (owner rule book, 15 Dec 2026)
     assert CTA_BOX == CAPTION_BOX        # the last frame covers the captions: nothing else competes with it
 
 

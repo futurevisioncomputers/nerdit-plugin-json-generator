@@ -37,6 +37,10 @@ short version the checkers follow. When the two differ, the Doc wins: update thi
 - Copy the structure, pacing and kind of hook of a trend. Never its footage, audio track, text or people.
 - Instagram does not recommend accounts that mostly post unoriginal content (creators blog, 30 Apr 2026).
 
+## AI-made people
+- Only the presenters a brand's file allows (NERDIT's Dev). Their Reels go out with Instagram's AI label on;
+  unlabeled realistic AI content is not recommended to new viewers (Instagram, announced 2 Dec 2026).
+
 ## Audio, caption, ask, hashtags
 - Our own voice or licensed music from the app's library.
 - One ask, in the last 3 s: comment, save or share. Never ask for likes.

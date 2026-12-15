@@ -122,6 +122,15 @@ def check(brief: dict) -> list:
 
     if brief.get("own_footage") is not True:
         errs.append("own_footage must be true: our footage, faces, products and voice only")
+    ai = brief.get("ai_presenter")
+    if ai:
+        allowed = b.get("ai_presenters", [])
+        if ai not in allowed:
+            errs.append(f"AI presenter {ai!r} is not allowed for {b['name']}"
+                        + (f" (allowed: {', '.join(allowed)})" if allowed else "; use real people"))
+        elif brief.get("ai_label") is not True:
+            errs.append("an AI presenter is on screen: set ai_label true and turn on Instagram's AI label when posting"
+                        " (unlabeled realistic AI content is not recommended to new viewers)")
     return errs
 
 
