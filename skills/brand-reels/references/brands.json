@@ -16,6 +16,7 @@
       "cover_words": [2, 3],
       "banned": ["100% free", "guaranteed job"],
       "end_card": "VISIT NERDIT.IN",
+      "ai_presenters": ["Dev"],
       "needs_price_from_owner": false
     },
     "shaurya": {

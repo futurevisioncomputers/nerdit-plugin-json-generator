@@ -31,6 +31,7 @@ CTA_BOX = CAPTION_BOX            # the last frame covers the captions, so nothin
 RADIUS = 28
 HOOK_CHARS, HOOK_LINES = 28, 2   # about 28 characters per line at the 54 px hook font
 CTA_TEXT = "VISIT NERDIT.IN"
+CTA_ASK = "Save karo, baad mein kaam aayega"   # one ask in the last 3 s (owner rule book, 15 Dec 2026)
 WRONG, RIGHT = "#ef4444", "#22c55e"
 
 
@@ -288,8 +289,9 @@ def cta_html(look) -> str:
     t, st, _ = resolve(look)
     x, y, w, h = CTA_BOX
     return _page(f"<div class='abs h' style='left:{x}px;top:{y}px;width:{w}px;height:{h}px;background:{t['chip']};"
-                 f"color:{t['chipInk']};border-radius:{RADIUS}px;display:flex;align-items:center;justify-content:center;"
-                 f"font-size:84px;font-weight:800'>{CTA_TEXT}</div>",
+                 f"color:{t['chipInk']};border-radius:{RADIUS}px;display:flex;flex-direction:column;align-items:center;"
+                 f"justify-content:center;font-weight:800;line-height:1.1'>"
+                 f"<div style='font-size:44px'>{CTA_ASK}</div><div style='font-size:76px'>{CTA_TEXT}</div></div>",
                  REEL_W, REEL_H, transparent=True, st=st)
 
 

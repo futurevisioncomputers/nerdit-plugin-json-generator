@@ -41,7 +41,8 @@ exits 1 when something is wrong. Fix the brief or the design, never the checker.
    If the idea is a carousel or a static post, turn it into a cheat-sheet reel.
 2. **Write the reel brief** as JSON, shaped like `examples/reel-brief.example.json`: hook (text, start, box), every
    shot (start, end, what we see, voice, on-screen text with its box in 1080 x 1920 pixels), one ask, caption,
-   hashtags, `own_footage`, `file_ready`, `price_confirmed`.
+   hashtags, `own_footage`, `file_ready`, `price_confirmed`, and for an AI presenter (NERDIT's Dev only)
+   `ai_presenter` and `ai_label`.
 3. **Check it:** `python <scripts>/reel_check.py brief.json`. Fix every `FIX:` line and run it again until it prints OK.
 4. **Film and edit** from the brief (Canva brand template for the series, or the owner's editor). Export the reel
    and the key frames as PNG.

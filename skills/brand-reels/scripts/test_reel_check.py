@@ -102,3 +102,10 @@ def test_cli_exit_codes(tmp_path, capsys):
 def test_brand_studio_name_for_shaurya_works():
     assert "unknown brand" not in errs(brand="shaurya-creation")
     assert "price appears" in errs(brand="shaurya-creation", caption="Sirf Rs 799 mein. Kaunsa colour?")
+
+
+def test_dev_is_allowed_for_nerdit_with_the_ai_label():
+    assert "ai_label" in errs(ai_presenter="Dev")
+    assert errs(ai_presenter="Dev", ai_label=True) == ""
+    assert "not allowed for Future Vision" in errs(brand="futurevision", ai_presenter="Dev", ai_label=True)
+    assert "not allowed" in errs(ai_presenter="Priya", ai_label=True)
