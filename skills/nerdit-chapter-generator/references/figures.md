@@ -46,6 +46,13 @@ lesson's own words.
    Templates 1–9 below are drawn 640 wide: restack them to fit before use. Template 10 shows a
    stacked layout.
 
+    **Labels must fit.** A bold label is about 8 units a character at 14.72, so a 120-unit box
+    holds about 14 characters: widen the box or split the label on two lines. Two labels on one
+    row (a name on the left, its value on the right) need room for both; a comparison of names
+    and values is a value table (template 11), not an SVG. `svgfit.py` fails a label that leaves
+    its box or the picture, or runs into another label. A value table ignores the 440px and
+    takes the width its words need.
+
 10. **Columns go in a table (R10).** A record with more than one field — `row 1`, `09:00`,
     `10000` — is a row of a value table (template 11), never an SVG label joined with `·`.
     `verify_course.py --contract v11` fails a label that packs a row into dots. SVG stays for
@@ -522,6 +529,10 @@ characters or fewer.
   <div class="nerdit-figure-caption">You are here: cleaning staged rows, before they load into the warehouse.</div>
 </div>
 ```
+
+"▲ you are here" is about 103 units wide, so centred under the first or last stage it is cut off
+by the picture's edge. On the first stage use `x="4" text-anchor="start"`; on the last use
+`x="356" text-anchor="end"`.
 
 ---
 

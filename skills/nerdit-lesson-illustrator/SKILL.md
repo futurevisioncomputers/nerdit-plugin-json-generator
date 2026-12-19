@@ -25,6 +25,12 @@ never skip it. Never invent a file name, class or field; copy them from this fil
 All scripts live in `scripts/` next to this file. Run them with `python <script>` from any folder,
 passing absolute paths. `<images>` is the `images/` folder next to the course JSON.
 
+**Which image tool draws the illustrations** (diagrams are SVG and need none). Name the tool that
+matches the model running the course: Gemini uses Nano Banana; Claude uses an image tool
+connected to its session, else the Codex CLI; Codex uses its own image generation. Check that the
+tool is there before you name it in the prompt sheet, and never say a picture came from a tool
+that did not run. No tool: hand over the prompt sheet and say so. The scripts never call an image API.
+
 House style, planning rules and visual-check criteria: `references/style.md`. Read it before
 planning and before checking.
 

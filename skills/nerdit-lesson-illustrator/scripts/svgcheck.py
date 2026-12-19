@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from lessonhtml import text
+from svgfit import fit_problems
 
 # A colour, not an id reference: url(#aab11-arrow) and href="#ab12" name an element, and a
 # colour is never followed by a letter, digit, _ or - (a marker id such as aab11-arrow is).
@@ -67,4 +68,4 @@ def check_svg(svg: str, labels: list[str], steps: int, animated: bool = False) -
     markers = sum(drawn.count(c) for c in MARKER_CHARS)
     if steps >= 2 and markers != steps:
         errors.append(f"{markers} numbered markers drawn, {steps} reading steps written")
-    return errors
+    return errors + fit_problems(svg)
