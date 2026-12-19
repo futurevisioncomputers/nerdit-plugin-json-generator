@@ -288,6 +288,24 @@
 .nerdit-figure svg {
   width: 100%;
   height: auto;
+  /* A label a little wider than the drawing shows in the margin instead of being cut. */
+  overflow: visible;
+}
+
+/* A table takes the width its words need, up to the whole column. The 440px on the wrapper is
+   for drawings, which would blow up; on a table it wrapped every cell to one word a line. */
+.nerdit-figure:has(> table) {
+  max-width: 100% !important;
+  overflow-x: auto;
+}
+
+.nerdit-wrapper .nerdit-figure > table {
+  width: auto;
+  min-width: min(100%, 440px);
+  max-width: 100%;
+  margin: 0 auto;
+  border-collapse: collapse;
+  text-align: left;
 }
 
 .nerdit-figure-caption {
@@ -446,14 +464,6 @@
 @keyframes na-pulse { 50% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) {
   .nerdit-anim.na-play * { animation: none !important; }
-}
-
-/* Each step starts with its marker (①); make it match the marker in the picture. */
-.nerdit-visual-read li::first-letter {
-  margin-right: .3em;
-  font-size: 1.2em;
-  font-weight: 700;
-  color: var(--nb);
 }
 
 /* --------------------------------------------------------------------
@@ -1715,6 +1725,18 @@
 .nerdit-code-light .param       { color: #A16207; }
 .nerdit-wrapper .nerdit-in pre .ident,
 .nerdit-code-light .ident       { color: #0E7490; }
+
+/* A heading that is one long code name breaks instead of widening the page on a phone. */
+.nerdit-wrapper :is(h1, h2, h3, h4) { overflow-wrap: anywhere; }
+
+/* Inline code moves to the next line whole; only a piece longer than the line is split. css8
+   splits it anywhere ("Noteboo" / "k,1171"). */
+.nerdit-wrapper p code, .nerdit-wrapper li code,
+.nerdit-reader  p code, .nerdit-reader  li code,
+.nerdit-cheatsheet td code {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
 
 /* What the learner types wraps instead of scrolling sideways: a long query
    is read in one glance, not dragged into view. Only the input half — the
