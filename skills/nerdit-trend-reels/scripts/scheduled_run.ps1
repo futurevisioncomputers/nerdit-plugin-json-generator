@@ -81,7 +81,7 @@ try {
   # File writes need Edit(path): Claude Code ignores Write(path) in --allowedTools (its Edit rule covers every file tool).
   $allowed = @('mcp__claude-in-chrome', 'Skill') + ($names | ForEach-Object { "Bash(python $scripts/$_ *)" }) + @(
     'Read(~/.claude/plugins/**)', 'Read(~/.nerdit-social/trend-reels/**)',
-    'Edit(~/.nerdit-social/trend-reels/**)', 'WebFetch', 'WebSearch', 'mcp__nerdit__catalogue_status')
+    'Edit(~/.nerdit-social/trend-reels/**)', 'WebFetch', 'WebFetch(domain:reuters.com)', 'WebSearch', 'mcp__nerdit__catalogue_status')
   # WebSearch: Google News feed links open only an empty "Google News" page (2026-11-26), so the run finds each
   # story's original article by its headline and outlet first.
   # The prompt goes right after -p: --allowedTools takes every value after it. --model sonnet: the script and
