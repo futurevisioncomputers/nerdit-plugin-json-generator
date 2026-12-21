@@ -13,6 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-social-craf
 from fold import fold_errors, lesson_names  # noqa: E402
 from humanize import slop_errors  # noqa: E402
 from humanscore import human_errors  # noqa: E402
+# The voice and screen-language rule (owner, 2026-12-21) lives with the explainer renderer; one copy for every skill.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-trend-reels" / "scripts"))
+import voice_rule  # noqa: E402
 
 PINTEREST_TITLE_MAX = 100
 PINTEREST_TEXT_MAX = 800
@@ -60,6 +63,8 @@ def caption_errors(platform: str, fmt: str, text: str, lesson_text: str, item: d
     errors = []
     if len(text) > LIMITS[p]:
         errors.append(f"{p}: {len(text)} characters; at most {LIMITS[p]}")
+    # Owner rule, 2026-12-21: every caption is English (no Hindi script, no Roman Hinglish); Hinglish is only the voice.
+    errors += voice_rule.screen_problems(f"{p}: caption", text)
     tags = HASHTAG.findall(text)
     if len(tags) > MAX_TAGS[p]:
         errors.append(f"{p}: {len(tags)} hashtags; at most {MAX_TAGS[p]}")
@@ -89,8 +94,6 @@ def caption_errors(platform: str, fmt: str, text: str, lesson_text: str, item: d
             errors.append(f"pinterest: description is {len(description)} characters; at most {PINTEREST_TEXT_MAX}")
         if URL.search(text):
             errors.append("pinterest: no link (the pin carries it)")
-        if DEVANAGARI.search(text):
-            errors.append("pinterest: English only (no Devanagari)")
     elif p == "instagram":
         if _first_sentence_is_question(text):
             errors.append("instagram: open with a claim or a named mistake, not a question")
@@ -104,8 +107,6 @@ def caption_errors(platform: str, fmt: str, text: str, lesson_text: str, item: d
         link = utm_link(course_url, p, item)
         if link not in text:
             errors.append(f"{p}: needs the course link {link}")
-    if p == "linkedin" and DEVANAGARI.search(text):
-        errors.append("linkedin: English only (no Devanagari)")
     # Every number must come from the lesson (no invented results); years and link digits are not claims.
     errors += [f"{p}: {n} is not in the lesson" for n in unknown_numbers(text, lesson_text)]
     # Machine fingerprint (dashes, stock words) everywhere; the feed fold where the feed cuts (Instagram, LinkedIn);

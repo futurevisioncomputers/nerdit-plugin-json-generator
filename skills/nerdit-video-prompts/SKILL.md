@@ -70,8 +70,10 @@ one lesson at a time. For every topic:
   fewer.
 - **voiceover** ≤ 22 words per shot (8 seconds): what the teacher says, in a professional,
   warm classroom tone for a beginner — the concept first, then what the object shows.
-  `language: "english"` by default (Veo speaks English most clearly); `"hinglish"` only when the
-  owner asks. Speak every key term from `terms`. Every number spoken must be in the brief's
+  `language: "english"` (Veo speaks English most clearly). **Owner rule, 21 Dec 2026:** never use Veo / Google
+  Flow's own Hindi or Hinglish speech (it has an English accent); `check_prompts.py` refuses `"hinglish"`. A
+  Hinglish explanation is recorded with Google Chirp 3 HD `hi-IN-Chirp3-HD-Achird` from lines written fully in
+  Devanagari (see `../nerdit-story-video/SKILL.md`), and everything on screen stays English. Speak every key term from `terms`. Every number spoken must be in the brief's
   `numbers` — never invent one.
 - **style** (one line, shared by every Veo shot so clips match): setting, light, palette,
   realism, e.g. "Realistic modern Indian training institute, soft daylight, navy and teal
@@ -92,7 +94,8 @@ Tell the user:
    the shot lists ("Ingredients to Video"). Regenerate a shot if a face, hand or object looks
    wrong, or if any text appears.
 3. In a video editor, place the shots in order, with each overlay still on screen for 8 s and its
-   voiceover line recorded (or TTS) over it.
+   voiceover line recorded (or TTS) over it. A Hinglish voiceover is Google Chirp 3 HD reading Devanagari, never
+   Veo's own speech.
 4. Export one MP4 per topic named by its slot key, upload to YouTube (Unlisted), then in the admin
    Import JSON + Images → Videos box paste each link next to the same key → Apply video links.
    Topic slots come from the story video's `place_video.py`, or "Add video slot" in the admin.

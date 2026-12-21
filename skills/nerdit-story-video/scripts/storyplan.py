@@ -76,7 +76,11 @@ MIN_ENGLISH = 0.3   # Hinglish: natural Hindi grammar and verbs, English technic
 # is the default; "en-IN" (mostly English, an Indian-English voice) stays available.
 ENGLISH_FLOOR = {"hi": MIN_ENGLISH, "en-IN": 0.8}
 DEFAULT_LANGUAGE = "hi"
-DEFAULT_VOICE = {"engine": "google", "name": "hi-IN-Chirp3-HD-Achird", "rate": 0.9}   # owner, 2026-11-04: male, slower for beginners
+# Owner, 2026-11-04: male, slower for beginners. Owner, 2026-12-21 (hard rule, new plans only): the voice reads
+# every word in Devanagari ("spelling": "devanagari"), English words respelled from
+# nerdit-presenter-shorts/scripts/pronunciation-hi.json, so the Hindi voice keeps one Indian accent.
+DEFAULT_VOICE = {"engine": "google", "name": "hi-IN-Chirp3-HD-Achird", "rate": 0.9, "spelling": "devanagari"}
+VOICE_PREFIX = "hi-IN-Chirp3-HD-"
 FIGURE = re.compile(r'<div[^>]*data-nerdit-img="([^"]+)"[^>]*>\s*(<svg\b.*?</svg>)', re.S)
 ARIA = re.compile(r'aria-label="([^"]*)"')
 SVG_TEXT = re.compile(r"<text\b[^>]*>(.*?)</text>", re.S)
@@ -691,6 +695,31 @@ def screen_text_errors(plan: dict, video_dir: Path) -> list[str]:
             for where, text in found if text and DEVANAGARI.search(str(text))]
 
 
+def voice_rule_errors(plan: dict) -> list[str]:
+    """Owner rule, 2026-12-21, for every plan scaffolded since (voice.spelling "devanagari"): Google Chirp 3 HD
+    hi-IN reads the narration with every English word respelled in Devanagari. A word with no spelling would be
+    read in Latin letters and switch the accent mid-sentence, so it must be added to pronunciation-hi.json."""
+    voice = plan.get("voice") or {}
+    if voice.get("spelling") != "devanagari":
+        return []                                   # a plan made before the rule keeps its own voice
+    errors = []
+    if voice.get("engine", "google") == "google" and not str(voice.get("name") or "").startswith(VOICE_PREFIX):
+        errors.append(f"voice.name must be a Google Chirp 3 HD Hindi voice ({VOICE_PREFIX}Achird by default), "
+                      f"not {voice.get('name')!r}")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-presenter-shorts" / "scripts"))
+    from shorts import hi_lexicon, respell   # lazy: shorts imports this module
+    lex, missing = hi_lexicon(), set()
+    for _tag, _lid, text in narrated_parts(plan):
+        missing.update(respell(text or "", lex)[1])
+    if missing:
+        words = sorted(missing, key=str.lower)
+        more = f" and {len(words) - 25} more" if len(words) > 25 else ""
+        errors.append("voice: no Devanagari spelling for " + ", ".join(words[:25]) + more +
+                      "; add each (lowercase) to nerdit-presenter-shorts/scripts/pronunciation-hi.json, spelled the "
+                      "way an Indian teacher says it, so the Hindi voice never reads Latin letters")
+    return errors
+
+
 LONG_CODE = 30   # characters: a longer code span is explained by what it does, never read aloud
 
 
@@ -739,6 +768,7 @@ def check_plan(plan: dict, video_dir: Path, figures: dict | None = None, texts: 
         for p in points:
             _limit(part, "point", p, MAX_POINT, errors)
     errors += screen_text_errors(plan, video_dir)
+    errors += voice_rule_errors(plan)
     errors += unnamed_parts(plan, video_dir)
     brolls = sum(1 for s in scenes if s.get("kind") == "broll")
     if scenes and brolls / len(scenes) > MAX_BROLL_SHARE:

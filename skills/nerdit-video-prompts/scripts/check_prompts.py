@@ -9,7 +9,7 @@ the line to record over it. --overlays also renders <dir>/overlays/<key>-sNN.png
 the lesson's exact code and output or table, which Veo cannot draw reliably.
 
 prompts.json:
-  {"language": "english" | "hinglish", "style": "<look shared by every Veo shot>",
+  {"language": "english" ("hinglish" only in prompts made before 21 Dec 2026), "style": "<look shared by every Veo shot>",
    "skip": [{"key": "...", "reason": "..."}],
    "topics": [{"key": "<lessonId>-t<N>-video", "shots": [
        {"type": "teach", "prop": "six paper slips", "action": "...", "camera": "...", "voiceover": "...",
@@ -149,7 +149,12 @@ def check_topic(brief: dict, shots: list[dict], world: dict | None = None, prese
 
 def check(briefs: dict, prompts: dict) -> list[str]:
     errors = []
-    if prompts.get("language") not in VOICE:
+    if prompts.get("language") == "hinglish":
+        # Owner rule, 2026-12-21: Flow / Veo's Hindi speech has an English accent; Hinglish is Chirp 3 HD only.
+        errors.append('language "hinglish" is not used for new prompts (Veo\'s Hindi speech has an English accent); '
+                      'write "english", and record a Hinglish voiceover with Google Chirp 3 HD hi-IN-Chirp3-HD-Achird '
+                      "from Devanagari lines")
+    elif prompts.get("language") not in VOICE:
         errors.append(f"language must be one of {', '.join(VOICE)}")
     if len((prompts.get("style") or "").split()) < 12:
         errors.append("style: describe the shared look in at least 12 words (setting, light, palette, realism)")

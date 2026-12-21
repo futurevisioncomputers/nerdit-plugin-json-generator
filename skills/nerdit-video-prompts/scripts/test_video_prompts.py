@@ -141,3 +141,9 @@ def test_briefs_without_media_plan_keep_every_topic():
 def test_briefs_only_for_planned_video_places():
     got = topic_briefs.briefs(course_with_three_topics(), media_plan=mp({"l-01": {2: "video"}}))
     assert [(b["lessonId"], b["topic"]) for b in got] == [("l-01", 2)]
+
+
+def test_veo_hinglish_speech_is_refused_for_new_prompts():
+    """Owner rule, 2026-12-21: Veo / Flow's Hindi speech is not used; Hinglish is voiced with Chirp 3 HD."""
+    errors = check_prompts.check(briefs_for(), {"language": "hinglish", "style": STYLE, "topics": []})
+    assert any('"hinglish" is not used for new prompts' in e and "Chirp 3 HD" in e for e in errors)

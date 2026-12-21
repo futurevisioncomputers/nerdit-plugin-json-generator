@@ -178,7 +178,11 @@ Flash, 720p), so check the Trend Reels budget first (`runs.py credits`, nerdit-t
   dive", "It's not just X, it's Y"). The error names the plain word to use.
 - LinkedIn captions also pass the human score (social-craft `humanscore.py`, at least 50): a real
   number or name, sentences of different lengths, plain words.
-- Hinglish in Roman script is fine on Instagram and Facebook. On-screen text is always English.
+- **Owner rule, 21 Dec 2026 (hard rule for every new pack):** every caption, title and on-screen word is English,
+  on every platform: no Hindi script and no Roman Hinglish ("Save this for later", not "Save karo"). `captions.py`
+  refuses both. Hinglish is only the spoken voice of a Reel: the course video's Google Chirp 3 HD
+  `hi-IN-Chirp3-HD-Achird` narration, read from Devanagari (see `../nerdit-story-video/SKILL.md`). Packs made before
+  the rule are not re-made.
 - Every number in a caption or slide appears in the lesson. No invented results, numbers or
   student claims; nothing that contradicts the lesson.
 - Stories take no caption, except on Pinterest.
