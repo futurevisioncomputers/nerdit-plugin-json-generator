@@ -37,7 +37,7 @@ Other skills call `hook_errors(text, label)` and `best_hook(options)` from `scri
 characters, em and en dashes, stock words and phrases from `references/slop.json` (with the plain word to use), and
 stock sentence shapes ("It's not just X, it's Y"). `--fix` prints a cleaned copy (dashes and stock words replaced);
 read it before using it, because a sentence shape still needs a rewrite by hand. Links and hashtags are skipped.
-Roman Hinglish captions are fine; never run it on story-video narration. Words in `nerdit_keep` (normal teaching
+Captions are English only (owner, 21 Dec 2026; Hinglish is only the spoken voice); never run it on story-video narration. Words in `nerdit_keep` (normal teaching
 words such as "ecosystem") are never flagged. Other skills call `slop_errors(text, label)`.
 
 `scripts/humanscore.py <file>` scores a longer English text (a LinkedIn post) on five checks: sentence-length

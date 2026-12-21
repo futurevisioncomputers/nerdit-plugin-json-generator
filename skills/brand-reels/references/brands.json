@@ -1,5 +1,5 @@
 {
-  "_note": "Brand data for reel_check.py and cover_check.py. Colours from the Brand Studio seeds; word limits and banned phrases from the growth creative kit (15 Dec 2026) and the brand rule books.",
+  "_note": "Brand data for reel_check.py and cover_check.py. Colours from the Brand Studio seeds; word limits and banned phrases from the growth creative kit (15 Dec 2026) and the brand rule books. voice: the Google Chirp 3 HD voice for the spoken Hinglish (owner, 21 Dec 2026).",
   "brands": {
     "futurevision": {
       "name": "Future Vision Computer Institute",
@@ -8,7 +8,8 @@
       "banned": ["free certificate", "free course", "100% free", "linkedin verified", "guaranteed job"],
       "address_line": "3 SURAT CENTRES • VESU • CITYLIGHT • PAL",
       "address_on_last_frame_only": true,
-      "needs_price_from_owner": false
+      "needs_price_from_owner": false,
+      "voice": "hi-IN-Chirp3-HD-Achird"
     },
     "nerdit": {
       "name": "NERDIT",
@@ -17,14 +18,16 @@
       "banned": ["100% free", "guaranteed job"],
       "end_card": "VISIT NERDIT.IN",
       "ai_presenters": ["Dev"],
-      "needs_price_from_owner": false
+      "needs_price_from_owner": false,
+      "voice": "hi-IN-Chirp3-HD-Achird"
     },
     "shaurya": {
       "name": "Shaurya Creation",
       "colours": {"primary": "#4A1D1F", "accent": "#D97706", "light": "#FFFBEB"},
       "cover_words": [2, 4],
       "banned": ["jab we met", "geet look", "pure silk", "mota", "fat"],
-      "needs_price_from_owner": true
+      "needs_price_from_owner": true,
+      "voice": "hi-IN-Chirp3-HD-Aoede"
     }
   },
   "aliases": {"shaurya-creation": "shaurya"},

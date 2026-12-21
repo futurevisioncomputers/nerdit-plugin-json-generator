@@ -84,7 +84,7 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "wee
    "Generating will use 9 credits"), paste scene 1's prompt, Generate, download "720p Original", then
    `scenes.py take <run> 1`; the same for scene 2. A scene that breaks its prompt (people, words, a logo) gets at
    most one new take; still wrong → `scenes.py drop <run>` and make the Reel without scenes.
-   **Animated Explainer Fallback (when Flow stalls, preview stays black, download fails, credits are low, or `--animated` is requested):** drop Veo scenes (`scenes.py drop <run>`) and run `animated_reel.py --run <run>` (writes `<run>/clips/clip1.mp4` + `<run>/reel-cover.png` with Google Chirp 3 HD / Edge TTS voiceover + animated visuals, zero Flow credits). Also usable directly for **multi-scene kinetic brand & lesson Reels** (`animated_reel.py --explainer <spec.json> --out <clip.mp4> --aspect 16:9|9:16`): **always include clear spoken voiceover narration (`audioMode: "voice"`, default Google Chirp 3 HD) mixed over sidechain-ducked upbeat background music (`-14 LUFS`, 48 kHz stereo AAC) with synced word captions — never export a voice-free or silent explainer Reel.**
+   **Animated Explainer Fallback (when Flow stalls, preview stays black, download fails, credits are low, or `--animated` is requested):** drop Veo scenes (`scenes.py drop <run>`) and run `animated_reel.py --run <run>` (writes `<run>/clips/clip1.mp4` + `<run>/reel-cover.png` with Google Chirp 3 HD / Edge TTS voiceover + animated visuals, zero Flow credits). Also usable directly for **multi-scene kinetic brand & lesson Reels** (`animated_reel.py --explainer <spec.json> --out <clip.mp4> --aspect 16:9|9:16`): **always include clear spoken voiceover narration (`audioMode: "voice"`, Google Chirp 3 HD `hi-IN-Chirp3-HD-Achird`) mixed over sidechain-ducked upbeat background music (`-14 LUFS`, 48 kHz stereo AAC) with synced English word captions — never export a voice-free or silent explainer Reel.** Explainers follow "Voice and screen language" below; the `--run` fallback keeps the run's English line.
 7. **Transcript.** `transcript.py <run>`. On fail: read the credits again; `runs.py credits <N> --reroll` exit 0 →
    one new take (same prompt), download it, `runs.py take-download <run>` again, and run `transcript.py` again. Still failing (or the re-roll is not
    allowed) → report "Dev did not say the script: <errors>. Nothing uploaded." with both takes' paths, and stop.
@@ -116,3 +116,21 @@ server emails the owner when the pending Reel is created.
 
 `trends.json`, `courses.json`, `gemini-raw.txt`, `checked.json`, `ideas.json`, `script.json`, `clips/clip1.mp4`, `transcript.json`, `overlays/`,
 `reel.mp4`, `captions.json`, `captions_filled.json`, `checks.json`, `posted.json`, `run.log`.
+
+## Voice and screen language (owner, 2026-12-21: hard rule for every new explainer Reel and lesson clip)
+
+- **Voice:** Google Cloud Text-to-Speech Chirp 3 HD, `hi-IN-Chirp3-HD-Achird` (Shaurya Creation:
+  `hi-IN-Chirp3-HD-Aoede`), normal speed, through `GOOGLE_TTS_API_KEY` or the owner's gcloud sign-in
+  (`gcloud auth application-default login`). Never Google Flow / Veo speech for an explanation. edge-tts
+  (`hi-IN-MadhurNeural`) only as a fallback: the render prints `FALLBACK` and its JSON shows `"fallbackVoice": true`;
+  tell the owner and render again once Chirp works.
+- **Spoken lines:** each explainer (or each scene) has a `say` line: casual spoken Hinglish, the way an Indian
+  creator talks, written fully in Devanagari with English words spelled as Indians say them (पाइथन, डेटा,
+  वी-लुकअप, कमेंट करो), short sentences, commas for pauses, numbers as words. No Latin letters: they make the
+  hi-IN voice switch accent mid-sentence.
+- **Screen:** everything visible (hook, titles, `narration` captions, end card, cover) is English only. No Hindi
+  script and no Roman Hinglish on screen: "Save this for later", not "Save karo"; "Price? Comment below".
+- **Output:** one 1080p file per Reel (9:16 is 1080 × 1920); no 720p or web copies.
+- `scripts/voice_rule.py` holds the rule; `animated_reel.py --explainer` refuses a spec that breaks it. It applies to
+  new clips only: `--legacy-voice` remakes a clip made before 21 Dec 2026 with its old voice. Never re-voice old
+  posts unasked.

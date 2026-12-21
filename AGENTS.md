@@ -8,3 +8,20 @@ The user requires the plugin, learner site and admin to stay synchronized.
 - Keep raster filenames unique within a course and references relative to its upload folder. Inline SVG stays in the JSON and requires no upload.
 - Link authoring plans to `../nerdit-admin/docs/course-json-images-import-plan.md`. Migrate the reviewed final JSON and its referenced raster files; do not copy superseded diagrams merely because they exist in an old export.
 - Preserve unrelated generated lessons and runner work.
+
+# Voice and screen language (owner, 21 Dec 2026: hard rule for every lesson video and social post made from now on)
+
+- Voice: Google Cloud Text-to-Speech Chirp 3 HD. `hi-IN-Chirp3-HD-Achird` by default (Shaurya Creation:
+  `hi-IN-Chirp3-HD-Aoede`). Never Google Flow / Veo speech for an explanation; edge-tts only as a fallback that is
+  reported to the owner.
+- Spoken lines: casual spoken Hinglish, like an Indian creator, written fully in Devanagari with English words spelled
+  the way Indians say them (पाइथन, डेटा, वी-लुकअप, कमेंट करो), short sentences, commas for pauses. Latin letters make
+  the Hindi voice switch accent mid-sentence. Lesson videos respell their narration automatically from
+  `skills/nerdit-presenter-shorts/scripts/pronunciation-hi.json` (new plans carry `voice.spelling: "devanagari"`).
+- Everything visible (on-screen text, titles, covers, end cards, captions) is English only: "Save this for later",
+  not "Save karo"; "Price? Comment below", not "Price? Comment karo".
+- One 1080p video file per output.
+- New generations only: never re-voice or re-make content made before 21 Dec 2026 unless the owner asks.
+- Checks: `storyplan.py check` (lessons), `nerdit-trend-reels/scripts/voice_rule.py` (explainer Reels, used by
+  `animated_reel.py`, `brand-reels/scripts/reel_check.py` and `nerdit-social-posts/scripts/captions.py`),
+  `nerdit-video-prompts/scripts/check_prompts.py` (no Veo Hinglish speech). Fix the content, never the checker.

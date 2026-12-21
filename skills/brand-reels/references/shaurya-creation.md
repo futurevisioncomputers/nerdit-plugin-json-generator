@@ -8,5 +8,5 @@ Full rule book: the owner's Claude Doc "Shaurya Creation: reel and cover rule bo
   Sat Surat behind the scenes, Sun What to wear where. Beats and topics: `brand-studio-plugin/brands/shaurya-creation/series.json`.
 - Once a month: Three bodies, one kurti.
 - Covers: full-body photo, 2 to 4 words, no price.
-- Prices: "Price? Comment karo" until the owner confirms them. No film names. Never "mota" or "fat".
+- Prices: "Price? Comment below" until the owner confirms them. No film names. Never "mota" or "fat".
 - Waiting on the owner: logo, prices, who models.

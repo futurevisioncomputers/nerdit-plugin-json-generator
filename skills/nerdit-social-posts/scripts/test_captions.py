@@ -112,8 +112,14 @@ def test_linkedin_more_than_5_hashtags_is_refused():
 
 
 def test_linkedin_devanagari_is_refused():
-    assert "linkedin: English only (no Devanagari)" in caption_errors(
-        "linkedin", "feed", OK_LI + " सीखो", LESSON, ITEM, URL)
+    assert "linkedin: caption: visible text must be English, not Hindi script" in "\n".join(caption_errors(
+        "linkedin", "feed", OK_LI + " सीखो", LESSON, ITEM, URL))
+
+
+def test_roman_hinglish_caption_is_refused():
+    """Owner rule, 2026-12-21: every caption is English; Hinglish is only the spoken voice."""
+    errors = caption_errors("linkedin", "feed", OK_LI + " Save karo, kaam aayega.", LESSON, ITEM, URL)
+    assert any("visible text must be English, not Hinglish (aayega, kaam, karo)" in x for x in errors)
 
 
 def test_linkedin_link_with_the_wrong_source_is_refused():
@@ -156,6 +162,6 @@ def test_pinterest_caption_rules():
     assert "pinterest: title is 101 characters; at most 100" in e("x" * 101 + "\n\nwords")
     assert "pinterest: description is 801 characters; at most 800" in e("Title\n\n" + "y" * 801)
     assert "pinterest: no link (the pin carries it)" in e("Title\n\nSee https://nerdit.in/x")
-    assert "pinterest: English only (no Devanagari)" in e("Title\n\nयह venv है")
+    assert "pinterest: caption: visible text must be English, not Hindi script" in "\n".join(e("Title\n\nयह venv है"))
     assert "pinterest: 6 hashtags; at most 5" in e("Title\n\nwords #a #b #c #d #e #f")
     assert "pinterest: 7 is not in the lesson" in e("Title\n\n7 packages")

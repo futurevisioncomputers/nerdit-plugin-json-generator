@@ -265,9 +265,18 @@ again. Check in this order, and stop at the first step the owner is not happy wi
   keep the one the owner prefers. **Owner's choice (2026-11-04), after comparing it on the same
   text with `hi-IN-Chirp3-HD-Aoede` (the Flask course video's voice):** Achird at 0.9 — crisper
   consonants, the same pace as Aoede, and a male voice to match the owner's photo on the
-  thumbnails. Default spelling; no presenter, lip-sync or voice conversion (all tried and
-  rejected; `voice.spelling: "devanagari"` exists but is not used). Google is called once per
-  sentence, so each sentence's words are timed from where it really starts.
+  thumbnails. No presenter, lip-sync or voice conversion (all tried and rejected). Google is called
+  once per sentence, so each sentence's words are timed from where it really starts.
+- **Hard rule (owner, 2026-12-21), every plan scaffolded from now on:** the voice reads Devanagari
+  only. New plans carry `voice.spelling: "devanagari"`: every English word in the narration is
+  respelled from `../nerdit-presenter-shorts/scripts/pronunciation-hi.json` (Python → पाइथन, data →
+  डेटा, API → ए पी आई) before Chirp 3 HD reads it, because Latin letters make the hi-IN voice switch
+  to a foreign accent mid-sentence. `storyplan.py check` fails on any English word with no spelling:
+  add it to that file (lowercase key, spelled the way an Indian teacher says it), never remove the
+  rule from the plan. The voice must be a `hi-IN-Chirp3-HD-*` voice (Achird by default). The
+  narration stays casual spoken Hinglish, short sentences with commas for pauses. Everything on
+  screen stays English. Never use Google Flow / Veo speech for the narration; edge-tts only as a
+  labelled fallback. Plans made before the rule keep their own voice settings; do not re-record them.
   Google and edge voices speak code words respelled from `scripts/pronunciation.json` (JSON →
   Jason, dict → dictionary, json.dumps → Jason dot dumps; snake_case, dotted names, camelCase and
   acronyms are handled by `scripts/pronounce.py`). Only the audio changes; the screen keeps the real
@@ -325,7 +334,7 @@ For fast topic explainers, animated mechanism summaries, or `9:16` lesson Reels 
 python ../nerdit-trend-reels/scripts/animated_reel.py --explainer <lesson-topic.json> --out <out.mp4> --aspect 16:9 --standalone
 ```
 
-- Pass `--aspect 16:9` (`1280×720`) for lesson page topic videos or `--aspect 9:16` (`1080×1920`) for social Reels/Shorts (`--voice en-IN-PrabhatNeural` or `hi-IN-MadhurNeural`).
+- Pass `--aspect 16:9` (`1280×720`) for lesson page topic videos or `--aspect 9:16` (`1080×1920`) for social Reels/Shorts. The voice is Google Chirp 3 HD `hi-IN-Chirp3-HD-Achird` by default, and every narrated part needs its Hinglish `say` line written fully in Devanagari (see `../nerdit-trend-reels/SKILL.md`, "Voice and screen language").
 - Ground every number, metric, stage label, and narration word strictly in the lesson section (zero invented figures). When queueing a lesson Reel to **Brand Studio** (`fv-brand-studio.web.app`) and **NERDIT Admin** (`fv.nerdit.in`), queue as **`pending`** via `upload_pending.py` — never auto-approve.
 
 ## Never

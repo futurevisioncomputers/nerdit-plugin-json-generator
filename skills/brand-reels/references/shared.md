@@ -41,8 +41,19 @@ short version the checkers follow. When the two differ, the Doc wins: update thi
 - Only the presenters a brand's file allows (NERDIT's Dev). Their Reels go out with Instagram's AI label on;
   unlabeled realistic AI content is not recommended to new viewers (Instagram, announced 2 Dec 2026).
 
+## Voice and screen language (owner, 21 Dec 2026: hard rule for every new reel)
+- Everything visible is English only: hook, on-screen text, cover, end card and the post caption. No Hindi script and
+  no Roman Hinglish: "Save this for later", not "Save karo"; "Got it right? Comment below", not "Comment karo".
+- Hinglish is only the spoken voiceover, voiced by Google Cloud Text-to-Speech Chirp 3 HD at normal speed:
+  `hi-IN-Chirp3-HD-Achird` (Future Vision, NERDIT), `hi-IN-Chirp3-HD-Aoede` (Shaurya Creation). Never Google Flow /
+  Veo speech; edge-tts only as a fallback that is reported to the owner. The brief names it in `voice_name`.
+- Every spoken line (a shot's `voice`) is written fully in Devanagari, English words spelled the way Indians say them
+  (पाइथन, डेटा, वी-लुकअप, कमेंट करो): short, casual, like an Indian creator talking, commas for pauses, numbers as
+  words. Latin letters make the Hindi voice switch accent mid-sentence.
+- One 1080p video file per reel (1080 x 1920). Reels made before 21 Dec 2026 are not re-made.
+
 ## Audio, caption, ask, hashtags
-- Our own voice or licensed music from the app's library.
+- Our own voice, the brand's Chirp 3 HD voice, or licensed music from the app's library.
 - One ask, in the last 3 s: comment, save or share. Never ask for likes.
 - A keyword-comment ask ("Comment NOTES") only when the file exists and the auto-reply is on.
 - Caption ends with a question. No web link: write "link in bio". 4 or 5 hashtags.

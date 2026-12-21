@@ -25,7 +25,7 @@ def test_unknown_brand():
 def test_long_shot_and_quiz_length():
     shots = copy.deepcopy(GOOD["shots"])
     shots[-1]["end"] = 25
-    out = errs(shots=shots, ask={"text": "Sahi hua? Comment karo", "start": 23})
+    out = errs(shots=shots, ask={"text": "Got it right? Comment below", "start": 23})
     assert "held 10 s" in out and "quiz reel runs 25 s" in out
 
 
@@ -56,8 +56,8 @@ def test_text_outside_safe_and_bottom_right():
 def test_ask_rules():
     assert "no ask" in errs(ask=None)
     assert "2 asks" in errs(ask=[GOOD["ask"], GOOD["ask"]])
-    assert "last 3 s" in errs(ask={"text": "Comment karo", "start": 2})
-    assert "likes" in errs(ask={"text": "Like karo", "start": 15})
+    assert "last 3 s" in errs(ask={"text": "Comment below", "start": 2})
+    assert "likes" in errs(ask={"text": "Like this reel", "start": 15})
     assert "file_ready" in errs(ask={"text": "Comment NOTES", "start": 15})
     assert errs(ask={"text": "Comment NOTES", "start": 15}, file_ready=True) == ""
 
@@ -71,8 +71,8 @@ def test_banned_words_and_end_card():
 
 
 def test_shaurya_price_needs_owner():
-    out = errs(brand="shaurya", caption="Sirf Rs 799 mein. Kaunsa colour?")
-    assert "Price? Comment karo" in out
+    out = errs(brand="shaurya", caption="Only Rs 799. Which colour?")
+    assert "Price? Comment below" in out
     assert "price" not in errs(brand="shaurya", caption="Sirf Rs 799 mein. Kaunsa colour?", price_confirmed=True)
 
 
@@ -109,3 +109,24 @@ def test_dev_is_allowed_for_nerdit_with_the_ai_label():
     assert errs(ai_presenter="Dev", ai_label=True) == ""
     assert "not allowed for Future Vision" in errs(brand="futurevision", ai_presenter="Dev", ai_label=True)
     assert "not allowed" in errs(ai_presenter="Priya", ai_label=True)
+
+
+# Owner rule, 21 Dec 2026: English on screen and in the caption, Hinglish only in the Devanagari voice lines.
+def test_voice_name_is_the_brands_chirp_voice():
+    assert "voice_name must be 'hi-IN-Chirp3-HD-Achird'" in errs(voice_name="hi-IN-SwaraNeural")
+    assert "voice_name must be 'hi-IN-Chirp3-HD-Aoede'" in errs(brand="shaurya")
+
+
+def test_hinglish_on_screen_or_in_the_caption_fails():
+    shots = copy.deepcopy(GOOD["shots"])
+    shots[4]["text"] = [{"words": "Sahi hua? Comment karo", "box": [65, 640, 1015, 820]}]
+    out = errs(shots=shots, caption="Output kya hoga? Link in bio. Sahi hua?")
+    assert "shot 5 text: visible text must be English" in out and "caption: visible text must be English" in out
+    assert "Hindi script" in errs(hook={"text": "आउटपुट क्या होगा?", "at": 0, "box": [65, 300, 1015, 520]})
+
+
+def test_voice_lines_are_devanagari_only():
+    shots = copy.deepcopy(GOOD["shots"])
+    shots[0]["voice"] = "Is code ka output kya hoga?"
+    out = errs(shots=shots)
+    assert "shot 1 voice: the spoken line must be all Devanagari" in out

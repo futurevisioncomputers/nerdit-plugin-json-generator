@@ -1,0 +1,157 @@
+"""The owner's voice and screen-language rule for every new explainer Reel and lesson clip (2026-12-21).
+
+    Voice: Google Cloud Text-to-Speech Chirp 3 HD, hi-IN-Chirp3-HD-Achird by default
+           (Shaurya Creation: hi-IN-Chirp3-HD-Aoede), normal speed. Never Google Flow / Veo speech.
+           edge-tts (hi-IN-MadhurNeural) only as a fallback that is reported as one.
+    Spoken lines ("say"): casual spoken Hinglish written fully in Devanagari, English words spelled
+           the way Indians say them (पाइथन, डेटा, वी-लुकअप), commas for pauses. Latin letters make
+           the hi-IN voice switch accent mid-sentence.
+    Screen: everything visible (hook, titles, captions, end card) is English only. No Hindi script and
+           no Roman Hinglish on screen ("Save this for later", not "Save karo").
+
+Stdlib only, so the checks run without the renderer's browser and audio packages.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from collections.abc import Iterator
+
+DEFAULT_VOICE = "hi-IN-Chirp3-HD-Achird"
+SHAURYA_VOICE = "hi-IN-Chirp3-HD-Aoede"
+EDGE_FALLBACK = "hi-IN-MadhurNeural"
+GOOGLE_RATE = 1.0
+TTS_URL = "https://texttospeech.googleapis.com/v1/text:synthesize"
+
+LATIN = re.compile(r"[A-Za-z]")
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+# Roman Hinglish that must never be on screen. Only words that are not also everyday English words.
+HINGLISH = frozenset("""
+karo karein kijiye kariye dekho dekhiye seekho seekhein sikho banao banaiye samjho samjhiye padho
+likho bolo batao bataiye chalo suno jaano jano lagao bhejo
+kya kyun kyon kaise kaisa kaisi kab kahan kaun kaunsa kaunsi kis kitna kitne kitni kam
+hai hain hoga hogi honge tha thi nahi nahin mein aur bhi toh sirf abhi bahut
+yeh ye woh wo isko usko inko unko iska uska apna apni apne aapka aapki aapke tumhara humara hamara
+wala wali wale liye chahiye accha acha achha sahi galat pehle pehla pehli baar jaldi zaroor zarur
+sawaal sawal jawab matlab yaar bhai dost dekh seekh kaam ghar pucho poocho poochha dhundo chhodo
+pehno pehnein lagao lagaye lagayein lagenge banaun bante badla kharidne yaad galti aayega gayi
+seedha pehchana pehchano hamesha kuch
+""".split())
+
+# Spec keys whose text is spoken, not shown, or not text at all.
+NOT_SCREEN = {"say", "musicPath", "logo", "logoPath", "image", "photo", "src", "audioMode", "voice", "id", "kind",
+              "aspect", "palette", "theme", "font", "color", "colour", "background"}
+
+
+def is_hindi_voice(voice: str) -> bool:
+    return voice.split("google:", 1)[-1].startswith("hi-IN")
+
+
+def is_chirp(voice: str) -> bool:
+    return "Chirp3-HD" in voice
+
+
+def hinglish_words(text: str) -> list[str]:
+    return sorted({w for w in re.findall(r"[A-Za-z]+", text or "") if w.lower() in HINGLISH}, key=str.lower)
+
+
+def screen_problems(where: str, text: str) -> list[str]:
+    """Visible text: English only."""
+    out = []
+    if DEVANAGARI.search(text or ""):
+        out.append(f"{where}: visible text must be English, not Hindi script: {text.strip()[:50]!r}")
+    found = hinglish_words(text)
+    if found:
+        out.append(f"{where}: visible text must be English, not Hinglish ({', '.join(found)}): {text.strip()[:50]!r}")
+    return out
+
+
+def say_problems(where: str, say: str) -> list[str]:
+    """Spoken line: Hinglish in Devanagari only."""
+    say = (say or "").strip()
+    if not say:
+        return [f"{where}: no spoken line (`say`); write the Hinglish voice line fully in Devanagari "
+                "(English words as Indians say them: पाइथन, डेटा, कमेंट करो)"]
+    if LATIN.search(say):
+        bad = sorted(set(re.findall(r"[A-Za-z][A-Za-z0-9'-]*", say)))
+        return [f"{where}: the spoken line must be all Devanagari; respell {', '.join(bad[:10])} (e.g. एक्सेल, ए-पी-आई)"]
+    if not DEVANAGARI.search(say):
+        return [f"{where}: the spoken line has no Hindi words; write the voice line in Devanagari Hinglish"]
+    return []
+
+
+def _screen_strings(node, path: str = "") -> Iterator[tuple[str, str]]:
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in NOT_SCREEN or str(k).lower().endswith(("path", "file", "url", "uri")):
+                continue
+            yield from _screen_strings(v, f"{path}.{k}" if path else str(k))
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _screen_strings(v, f"{path}[{i}]")
+    elif isinstance(node, str) and node.strip():
+        yield path, node
+
+
+def check_spec(spec: dict, voice: str) -> list[str]:
+    """Every problem with a new explainer spec under the rule. A spec rendered with a Hindi voice needs a
+    Devanagari `say` for the whole clip (no scenes) or for every scene; all other text is on screen."""
+    errors = []
+    for where, text in _screen_strings(spec):
+        errors += screen_problems(where, text)
+    if str(spec.get("audioMode") or "voice").lower() == "music":
+        return errors
+    if not is_hindi_voice(voice):
+        errors.append(f"voice {voice!r}: new Reels and lesson clips use Google Chirp 3 HD {DEFAULT_VOICE} "
+                      "(Shaurya Creation: " + SHAURYA_VOICE + "); pass --legacy-voice only to remake an old clip")
+        return errors
+    scenes = spec.get("scenes") or []
+    if scenes:
+        for i, sc in enumerate(scenes, 1):
+            errors += say_problems(f"scenes[{i}]", sc.get("say", "") if isinstance(sc, dict) else "")
+    else:
+        errors += say_problems("say", spec.get("say", ""))
+    return errors
+
+
+def google_credentials() -> Iterator[tuple[str, tuple]]:
+    """Ways to call Cloud Text-to-Speech, in order: an API key, then the owner's gcloud sign-in.
+    Yields (name, ("key", key)) or (name, ("token", token, quota_project)). Never stores anything."""
+    key = os.environ.get("GOOGLE_TTS_API_KEY", "").strip()
+    if key:
+        yield "GOOGLE_TTS_API_KEY", ("key", key)
+    gcloud = shutil.which("gcloud") or shutil.which("gcloud.cmd")
+    if not gcloud:
+        return
+    for args in (["auth", "application-default", "print-access-token"], ["auth", "print-access-token"]):
+        try:
+            tok = subprocess.run([gcloud, *args], capture_output=True, text=True, timeout=60).stdout.strip()
+        except Exception:
+            tok = ""
+        if tok:
+            try:
+                proj = subprocess.run([gcloud, "config", "get-value", "project"], capture_output=True, text=True,
+                                      timeout=60).stdout.strip() or None
+            except Exception:
+                proj = None
+            yield "gcloud " + " ".join(args[:-1]), ("token", tok, proj)
+
+
+def google_request(auth: tuple, voice: str, text: str, rate: float = GOOGLE_RATE, encoding: str = "MP3"):
+    """(url, headers, body bytes) for one synthesize call."""
+    url, headers = TTS_URL, {"Content-Type": "application/json; charset=utf-8"}
+    if auth[0] == "key":
+        url += "?key=" + auth[1]
+    else:
+        headers["Authorization"] = "Bearer " + auth[1]
+        if len(auth) > 2 and auth[2]:
+            headers["x-goog-user-project"] = auth[2]
+    lang = "-".join(voice.split("-")[:2])
+    audio = {"audioEncoding": encoding}
+    if abs(rate - 1.0) > 0.001:
+        audio["speakingRate"] = rate
+    body = {"input": {"text": text}, "voice": {"languageCode": lang, "name": voice}, "audioConfig": audio}
+    return url, headers, json.dumps(body).encode("utf-8")

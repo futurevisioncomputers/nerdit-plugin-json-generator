@@ -187,7 +187,8 @@ def test_google_engine_uses_the_key_from_the_environment(tmp_path, monkeypatch):
     assert (path, key) == ("text:synthesize", "k123")
     assert body["voice"] == {"languageCode": "hi-IN", "name": "hi-IN-Chirp3-HD-Achird"}
     assert body["audioConfig"]["speakingRate"] == 0.9
-    assert body["audioConfig"]["audioEncoding"] == "LINEAR16" and body["input"]["text"] == "Hello, इस video का intro."
+    # Owner rule, 2026-12-21: a new plan's voice reads every word in Devanagari, one Indian accent.
+    assert body["audioConfig"]["audioEncoding"] == "LINEAR16" and body["input"]["text"] == "हेलो, इस वीडियो का इंट्रो."
     words = json.loads((images / "video" / "audio" / "intro.words.json").read_text(encoding="utf-8"))
     assert [w["w"] for w in words] == ["Hello", "इस", "video", "का", "intro"]
     assert len(calls) >= len(voice.clips(plan))   # one Google call per sentence
@@ -583,7 +584,20 @@ def test_new_plans_are_hinglish_with_the_google_hindi_voice(tmp_path):
     images, course = tmp_path / "images", make_course(tmp_path)
     plan = json.loads(storyplan.scaffold(images, course).read_text(encoding="utf-8"))
     assert plan["language"] == "hi"
-    assert plan["voice"] == {"engine": "google", "name": "hi-IN-Chirp3-HD-Achird", "rate": 0.9}
+    assert plan["voice"] == {"engine": "google", "name": "hi-IN-Chirp3-HD-Achird", "rate": 0.9, "spelling": "devanagari"}
+
+
+def test_new_plans_need_a_devanagari_spelling_for_every_english_word(tmp_path):
+    """Owner rule, 2026-12-21: the Hindi voice never reads Latin letters, so an English word with no
+    Devanagari spelling is an error in a new plan, and a plan made before the rule is left alone."""
+    plan = {"voice": {"engine": "google", "name": "hi-IN-Chirp3-HD-Achird", "rate": 0.9, "spelling": "devanagari"},
+            "intro": {"narration": "यह Python का zorblax है।"}, "scenes": [], "recap": {"narration": ""}}
+    errors = storyplan.voice_rule_errors(plan)
+    assert len(errors) == 1 and "zorblax" in errors[0] and "Python" not in errors[0]
+    plan["voice"]["name"] = "hi-IN-SwaraNeural"
+    assert any("Chirp 3 HD" in e for e in storyplan.voice_rule_errors(plan))
+    del plan["voice"]["spelling"]
+    assert storyplan.voice_rule_errors(plan) == []
 
 
 # Code in backticks is read the way a teacher says it; the screen keeps the real code.

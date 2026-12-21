@@ -4,8 +4,12 @@ Replaces flaky/blocked Google Flow downloads for Trend Reels and lets any NERDIT
 render a synchronized, stage-by-stage animated explainer MP4 (9:16 vertical Reel or 16:9 landscape
 lesson clip) with zero external video-generation credits.
 
+Voice and screen rule (owner, 2026-12-21; see voice_rule.py): every new explainer is voiced by Google Chirp 3 HD
+hi-IN-Chirp3-HD-Achird (Shaurya Creation: hi-IN-Chirp3-HD-Aoede) reading a Hinglish `say` line written fully in
+Devanagari; everything on screen, captions included, is English. edge-tts only as a reported fallback.
+
 Modes:
-  1) Trend Reel clip mode (feeds compose.py / transcript.py / trend_captions.py):
+  1) Trend Reel clip mode (feeds compose.py / transcript.py / trend_captions.py; English line, unchanged):
        python animated_reel.py --run <run_dir> [--voice en-IN-PrabhatNeural] [--write-transcript]
      Reads <run>/script.json (+ optional checked.json / explainer.json), writes:
        - <run>/clips/clip1.mp4   (1080x1920 animated top/hero explainer stage + narration + soft bed)
@@ -13,6 +17,8 @@ Modes:
 
   2) Standalone Lesson / Topic Explainer mode (self-contained with animated captions & end card):
        python animated_reel.py --explainer <explainer.json> --out <out.mp4> [--aspect 9:16|16:9] [--standalone]
+     The spec needs `say` (Devanagari Hinglish) for the clip, or for every scene; `narration` is the English caption.
+     --legacy-voice remakes a clip made before the rule with its old voice and English narration.
 """
 from __future__ import annotations
 
@@ -32,10 +38,13 @@ import edge_tts
 import imageio_ffmpeg
 from playwright.sync_api import sync_playwright
 
+import voice_rule
+
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 LOGO_PATH = Path(__file__).resolve().parents[2] / "nerdit-social-posts" / "assets" / "nerdit-logo.png"
 
-DEFAULT_VOICE = "en-IN-PrabhatNeural"
+DEFAULT_VOICE = voice_rule.DEFAULT_VOICE   # explainers (owner rule, 2026-12-21)
+RUN_VOICE = "en-IN-PrabhatNeural"           # trend-reel run mode: the English line Dev would have said
 FPS = 30
 LEAD_IN_SECONDS = 0.9
 TRAIL_SECONDS = 2.6
@@ -149,45 +158,43 @@ def _approx_word_timings(text: str, dur: float) -> list[dict]:
     return [{"w": tok, "s": round(i * step, 3), "e": round((i + 1) * step, 3)} for i, tok in enumerate(tokens)]
 
 
-def _google_chirp_tts(text: str, mp3_out: Path, voice_name: str = "en-IN-Chirp3-HD-Achird") -> float | None:
-    """Uses Google Cloud Text-to-Speech Chirp 3 HD when GOOGLE_TTS_API_KEY is available."""
+def _google_chirp_tts(text: str, mp3_out: Path, voice_name: str = DEFAULT_VOICE) -> float | None:
+    """Google Cloud Text-to-Speech Chirp 3 HD at normal speed, with GOOGLE_TTS_API_KEY or the owner's gcloud sign-in."""
+    import urllib.error
     import urllib.request
-    key = os.environ.get("GOOGLE_TTS_API_KEY", "").strip()
-    if not key:
-        return None
-    lang = "hi-IN" if voice_name.startswith("hi-IN") else "en-IN"
-    payload = json.dumps({
-        "input": {"text": text},
-        "voice": {"languageCode": lang, "name": voice_name},
-        "audioConfig": {"audioEncoding": "MP3", "speakingRate": 1.0},
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        f"https://texttospeech.googleapis.com/v1/text:synthesize?key={key}",
-        data=payload,
-        headers={"Content-Type": "application/json"},
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+    for _name, auth in voice_rule.google_credentials():
+        url, headers, body = voice_rule.google_request(auth, voice_name, text)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers), timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, OSError, ValueError):
+            continue
         b64 = data.get("audioContent")
-        if not b64:
-            return None
-        mp3_out.write_bytes(base64.b64decode(b64))
-        return _probe_audio_duration(mp3_out)
-    except Exception:
-        return None
+        if b64:
+            mp3_out.write_bytes(base64.b64decode(b64))
+            return _probe_audio_duration(mp3_out)
+    return None
 
 
-async def _tts_with_word_timings(text: str, mp3_out: Path, voice: str) -> tuple[list[dict], float]:
-    """Synthesizes speech via Google Chirp 3 HD (when keyed), then Edge TTS, then offline SAPI."""
-    chirp_voice = voice if "Chirp3" in voice else ("hi-IN-Chirp3-HD-Achird" if voice.startswith("hi-") else "en-IN-Chirp3-HD-Achird")
-    if voice.startswith("google:") or os.environ.get("GOOGLE_TTS_API_KEY"):
-        v_clean = voice.split("google:", 1)[1] if voice.startswith("google:") else chirp_voice
-        dur = _google_chirp_tts(text, mp3_out, v_clean)
+async def _tts_with_word_timings(text: str, mp3_out: Path, voice: str,
+                                 caption: str | None = None) -> tuple[list[dict], float, str]:
+    """Speaks `text` with Google Chirp 3 HD, then Edge TTS, then offline SAPI; returns (words, seconds, voice used).
+    With `caption` (the English on-screen line for a Devanagari voice line) the caption words are timed over the speech."""
+    hindi = voice_rule.is_hindi_voice(voice)
+    v_clean = voice.split("google:", 1)[-1]
+    if voice.startswith("google:") or voice_rule.is_chirp(v_clean) or os.environ.get("GOOGLE_TTS_API_KEY"):
+        chirp_voice = v_clean if voice_rule.is_chirp(v_clean) else (DEFAULT_VOICE if hindi else "en-IN-Chirp3-HD-Achird")
+        dur = _google_chirp_tts(text, mp3_out, chirp_voice)
         if dur:
-            return _approx_word_timings(text, dur), dur
+            return _approx_word_timings(caption or text, dur), dur, chirp_voice
+        if hindi:
+            print(f"FALLBACK: Google Chirp 3 HD could not be reached; using edge-tts {voice_rule.EDGE_FALLBACK}. "
+                  "Run `gcloud auth application-default login` or set GOOGLE_TTS_API_KEY, then render again.",
+                  file=sys.stderr, flush=True)
 
-    attempts = [(voice, "WordBoundary"), (voice, "SentenceBoundary"), ("en-IN-NeerjaNeural", "SentenceBoundary")]
+    edge_voice = voice_rule.EDGE_FALLBACK if (hindi and voice_rule.is_chirp(v_clean)) else v_clean
+    attempts = [(edge_voice, "WordBoundary"), (edge_voice, "SentenceBoundary"),
+                ("hi-IN-SwaraNeural" if hindi else "en-IN-NeerjaNeural", "SentenceBoundary")]
     for v_name, b_mode in attempts:
         try:
             communicate = edge_tts.Communicate(text, voice=v_name, rate="+2%", boundary=b_mode)
@@ -206,12 +213,14 @@ async def _tts_with_word_timings(text: str, mp3_out: Path, voice: str) -> tuple[
             if audio_chunks:
                 mp3_out.write_bytes(bytes(audio_chunks))
                 dur = _probe_audio_duration(mp3_out)
-                return (words or _approx_word_timings(text, dur)), dur
+                if caption:
+                    words = []
+                return (words or _approx_word_timings(caption or text, dur)), dur, f"edge:{v_name}"
         except Exception:
             await asyncio.sleep(1.0)
             continue
     dur = _windows_sapi_tts(text, mp3_out)
-    return _approx_word_timings(text, dur), dur
+    return _approx_word_timings(caption or text, dur), dur, "sapi"
 
 
 def _probe_audio_duration(media_path: Path) -> float:
@@ -1072,6 +1081,7 @@ def render_animated_explainer(
     aspect: str = "9:16",
     voice: str = DEFAULT_VOICE,
     standalone: bool = False,
+    legacy_voice: bool = False,
     lead_in: float = LEAD_IN_SECONDS,
     trail_seconds: float = TRAIL_SECONDS,
     write_transcript_path: Path | None = None,
@@ -1083,6 +1093,13 @@ def render_animated_explainer(
     narration = str(spec.get("narration") or "").strip()
     if audio_mode == "voice" and not has_scenes and not narration:
         raise ValueError("explainer spec must include narration text when audioMode is 'voice'")
+    # Owner rule, 2026-12-21: Chirp 3 HD Hindi voice reading Devanagari `say` lines; English-only screen.
+    devanagari_voice = not legacy_voice and voice_rule.is_hindi_voice(voice)
+    if not legacy_voice:
+        problems = voice_rule.check_spec(spec, voice)
+        if problems:
+            raise ValueError("voice and screen rule (owner, 2026-12-21):\n- " + "\n- ".join(problems))
+    voices_used: set[str] = set()
     width, height = _aspect_dims(aspect)
     out_mp4 = Path(out_mp4)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
@@ -1109,7 +1126,9 @@ def render_animated_explainer(
             for idx, sc in enumerate(scenes):
                 sc_text = _auto_scene_narration(sc, spec)
                 sc_mp3 = tmp_dir / f"scene_{idx}.mp3"
-                sc_words, sc_speech = asyncio.run(_tts_with_word_timings(sc_text, sc_mp3, voice))
+                spoken, caption = (str(sc["say"]).strip(), sc_text) if devanagari_voice else (sc_text, None)
+                sc_words, sc_speech, used = asyncio.run(_tts_with_word_timings(spoken, sc_mp3, voice, caption))
+                voices_used.add(used)
                 sc_start = cursor
                 sc_dur = max(3.6, sc_speech + 0.55)
                 scene_starts.append(round(sc_start, 3))
@@ -1121,7 +1140,9 @@ def render_animated_explainer(
             total_seconds = round(cursor + 0.45, 3)
             _build_scenes_voice_music_audio(scene_clips, total_seconds, mixed_wav, spec.get("musicPath"))
         else:
-            words_raw, speech_dur = asyncio.run(_tts_with_word_timings(narration, voice_mp3, voice))
+            spoken, caption = (str(spec["say"]).strip(), narration) if devanagari_voice else (narration, None)
+            words_raw, speech_dur, used = asyncio.run(_tts_with_word_timings(spoken, voice_mp3, voice, caption))
+            voices_used.add(used)
             words = [{"w": w["w"], "s": round(w["s"] + lead_in, 3), "e": round(w["e"] + lead_in, 3)} for w in words_raw]
             total_seconds = max(12.0, lead_in + speech_dur + trail_seconds)
             _build_mixed_audio(voice_mp3, total_seconds, mixed_wav, lead_in)
@@ -1204,6 +1225,8 @@ def render_animated_explainer(
         "duration": round(total_seconds, 2),
         "words": len(words),
         "aspect": aspect,
+        "voices": sorted(voices_used),
+        "fallbackVoice": any(not v.startswith(("hi-IN-Chirp3", "en-IN-Chirp3")) for v in voices_used),
     }
 
 
@@ -1214,7 +1237,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", help="Output MP4 path (when using --explainer)")
     ap.add_argument("--cover", help="Optional cover PNG output path")
     ap.add_argument("--aspect", choices=("9:16", "16:9"), default="9:16")
-    ap.add_argument("--voice", default=DEFAULT_VOICE)
+    ap.add_argument("--voice", default=None,
+                    help=f"explainers: {DEFAULT_VOICE} (Shaurya Creation: {voice_rule.SHAURYA_VOICE}); run mode: {RUN_VOICE}")
+    ap.add_argument("--legacy-voice", action="store_true",
+                    help="remake a clip made before the 2026-12-21 voice rule with its old voice and English narration")
     ap.add_argument("--standalone", action="store_true", help="Render captions & full canvas (lesson explainers)")
     ap.add_argument("--write-transcript", action="store_true", help="Write TTS word timings to <run>/transcript.json")
     args = ap.parse_args(argv)
@@ -1230,8 +1256,9 @@ def main(argv: list[str]) -> int:
             out_mp4=out_mp4,
             cover_png=cover_png,
             aspect=args.aspect,
-            voice=args.voice,
+            voice=args.voice or RUN_VOICE,
             standalone=args.standalone,
+            legacy_voice=True,   # trend reels keep their English line (see SKILL.md)
             write_transcript_path=tx_path,
         )
         print(json.dumps(res, indent=1))
@@ -1246,8 +1273,9 @@ def main(argv: list[str]) -> int:
             out_mp4=out_mp4,
             cover_png=cover_png,
             aspect=args.aspect,
-            voice=args.voice,
+            voice=args.voice or DEFAULT_VOICE,
             standalone=True,
+            legacy_voice=args.legacy_voice,
         )
         print(json.dumps(res, indent=1))
         return 0
