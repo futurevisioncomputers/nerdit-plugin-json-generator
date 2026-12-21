@@ -498,8 +498,10 @@ QUIZ: <QUIZ_PATH>
 CONCEPTS: <CONCEPTS_PATH>
 ```
 
-**Video part (only when the orchestrator passes `VIDEO_PATH`).** After the lesson's gate passes,
-and never before, write this lesson's part of the story-video plan while the lesson is still in
+**Video part (new lessons default to `nerdit-walkthrough-video`; `VIDEO_PATH` for stitched `story.mp4`).**
+For **every new lesson**, lesson videos use **`nerdit-walkthrough-video`** (`skills/nerdit-walkthrough-video/scripts/from_lesson.py`) — read the lesson context first to pick the right format (`terminal-flow`, `split-code-flow`, `animated-flowgraph`, `web-walkthrough`, `comparison-matrix`, or `software-screencast`), always use the **latest 30 fps animated flowgraphs** (curved Bezier paths, glowing traveling packets, loop arcs, synced code/terminal panels — never old static 2-box flowgraphs), and default to Hinglish **`google/hi-IN-Chirp3-HD-Achird`** voiceover (Edge fallback). Because `from_lesson.py` reads your real HTML structure, keep `<div class="nerdit-terminal">`, `<pre data-lang="...">`, `<div class="nerdit-out">`, and `<script class="nerdit-screen">` blocks clean and exact.
+
+When the orchestrator also passes `VIDEO_PATH` (for a single stitched `nerdit-story-video` YouTube `story.mp4`), after the lesson's gate passes, and never before, write this lesson's part of the story-video plan while the lesson is still in
 hand: `VIDEO_PATH` (`<workdir>/<id>.video.json`) holding `{"lessonId", "htmlSha256", "language":
 "hi", "scenes": [...], "clips": [{"topic", "objective", "pageHas", "adds", "format"}], "practise":
 [{"topic", "tryIt", "task", "question"}], "skipTopics": [{"topic", "reason"}], "reviewFlags": [{"topic",

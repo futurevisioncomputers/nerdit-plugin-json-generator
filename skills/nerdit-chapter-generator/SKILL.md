@@ -288,9 +288,13 @@ One page with every lesson, the site's styles and the site's code colours. Open 
    "SQL SELECT"). Keep the list — it becomes `--allow` in Step 4b. Without it, lesson 1 is
    checked against an empty world and legitimate prerequisite vocabulary reads as a forward
    reference. If the user has no answer, use an empty allowlist and say so.
-7. Ask once whether the course gets a story video (default yes for code courses). If yes, each
-   writer also writes its lesson's video part (Step 2b), which saves the video skill re-reading
-   every lesson later.
+7. Ask once whether the course gets videos (default **yes** for new courses/lessons). For new
+   lessons, the **default video generator is `nerdit-walkthrough-video`** (context-first design
+   selection + latest 30 fps animated flowgraphs replacing old static 2-box flowgraphs + live
+   web/UI captures where needed + Hinglish `hi-IN-Chirp3-HD-Achird` voiceover). Run:
+   `python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-walkthrough-video/scripts/from_lesson.py" --html <workdir>/<id>.html --out <workdir>/walkthroughs/<id> --media-plan <workdir>/media-plan.json [--stills|--build]`
+   (keep `--video` / `VIDEO_PATH` as well when the owner also wants a single stitched
+   `nerdit-story-video` YouTube `story.mp4` for the whole course).
 8. If the file cannot be found or parsed, notify the user and stop.
 
 ---
@@ -308,11 +312,13 @@ never the plugin folder). Every `<id>.html`, `<id>.quiz.json`, and the final out
 **Pilot lesson first (owner, 2026-11-04).** Before launching the other writers, write ONE lesson
 alone: the most code-heavy one (or the first, for a course without code), with its video part.
 Gate it (`gate_lesson.py`), preview it (Previewing a course) and run its video pilot
-(nerdit-story-video, "Pilot first"). Run Step 4d on the pilot lesson too, so its `MEDIA-PLAN.md`
-(one medium per place) goes with it. Show the owner the page, the pilot clip and that media plan and
-wait for their OK; a place they change goes through `plan_media.py set` (Step 4d) and a small fix of
-the lesson. A pattern they reject is then fixed once, in the rules or the prompt, not in 28 lessons
-after a full run. Skip only when the owner says so.
+(`nerdit-walkthrough-video/scripts/from_lesson.py` with `--stills` and `--build`, or
+`nerdit-story-video` "Pilot first" when making a stitched full-course `story.mp4`). Run Step 4d
+on the pilot lesson too, so its `MEDIA-PLAN.md` (one medium per place) goes with it. Show the owner
+the page, the pilot clip and that media plan and wait for their OK; a place they change goes
+through `plan_media.py set` (Step 4d) and a small fix of the lesson. A pattern they reject is then
+fixed once, in the rules or the prompt, not in 28 lessons after a full run. Skip only when the
+owner says so.
 
 **After the owner's OK: run to the end.** (owner, 2026-12-01: a run stopped after the pilot and the
 practice pack and video waited for a second request.) The OK covers the whole course and its video.
@@ -329,8 +335,10 @@ Do not stop to ask "shall I continue?" between these steps, on any model:
    `plan_media.py set` and the Step 4d change table, never a writer re-run.
 4. When the owner says the images are in (straight away when step 3 was skipped): run the
    `nerdit-lesson-illustrator` skill's `apply`,
-   then the full story video (`nerdit-story-video` sections 2–3, voice and build, `place_video.py
-   --media-plan`) when the course gets one (Step 1.7), then `check_media.py final` (Step 4d), then
+   then generate the lesson walkthrough videos with **`nerdit-walkthrough-video`**
+   (`nerdit-walkthrough-video/scripts/from_lesson.py --course <course.json> --lesson <id> --out <workdir>/walkthroughs/<id> --media-plan <workdir>/media-plan.json --build`)
+   — plus `nerdit-story-video` sections 2–3 (`place_video.py --media-plan`) when a single stitched
+   full-course `story.mp4` was requested (Step 1.7), then `check_media.py final` (Step 4d), then
    the course bundle (Step 5d), and deliver it (Step 6).
 The only other stops: a check that still fails after its fix rounds, or a missing tool (exit 2).
 
@@ -712,7 +720,7 @@ writer; who makes the new medium:
 | `animation` | illustrator (a motion slot, `replace-figure` when a still was there) |
 | `picture` | illustrator (diagram, illustration or process picture); a writer figure the section already had stays |
 | `chart` | small fix: add a figures.md §9 chart from the section's own numbers and run the gate; refused when the section states no numbers |
-| `video` | only before the video run: one lean Sonnet agent re-does that lesson's video part for that section (the lesson and its video part, not the full writer); `set` moves the lesson's old `video` place to `none` |
+| `video` | default for new lessons: run `nerdit-walkthrough-video/scripts/from_lesson.py` (context-first animated flowgraph + live capture + `hi-IN-Chirp3-HD-Achird` voiceover); for a stitched `story.mp4`, one lean Sonnet agent re-does that lesson's video part for that section (`set` moves the lesson's old `video` place to `none`) |
 
 **Final check.** After illustrator `apply` and `place_video.py`, check that every planned medium
 is present and nothing is extra:
