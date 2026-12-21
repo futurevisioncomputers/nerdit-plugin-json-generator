@@ -200,3 +200,21 @@ a carousel idea becomes a cheat-sheet reel.
 4. The owner approves and posts. The skill never posts anything.
 
 Tests: `cd skills/brand-reels/scripts && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q`
+
+## Walkthrough videos (nerdit-walkthrough-video — default for new lessons)
+
+Plans, validates, records, narrates, and renders beginner-friendly step-by-step software walkthrough videos for
+NerdIT.in, following the mandatory 5-part sequence: Introduction → Requirements → Demonstration → Verification →
+Conclusion. Uses context-first design routing (`terminal-flow`, `split-code-flow`, `animated-flowgraph`,
+`web-walkthrough`, `comparison-matrix`, `software-screencast`), **latest 30 fps animated flowgraphs** (replacing old
+static 2-box flowgraphs), and default Hinglish voiceover **`google/hi-IN-Chirp3-HD-Achird`** (Edge TTS fallback).
+
+0. `from_lesson.py --html <lesson.html> --out <dir> [--media-plan <plan.json>] [--stills|--build]` — builds a walkthrough straight from any new lesson HTML or assembled `course_output.json`.
+1. `walkthrough.py decide --text "<context>"` / `scaffold` — picks format from context and creates `walkthrough.json` + folders.
+2. `walkthrough.py check` — validates sequence, exact actions, restrained visual cues (≤ 2 per step), short captions/instructions, pause limits, setup coverage, and UI verification (`--strict` enforces real media and verified UI).
+3. `walkthrough.py export` — writes `voiceover.md`, `shot-list.md`, `captions.srt`, and `quality-report.md`.
+4. `record_web.py` (browser tasks) captures real screenshots/video with smooth cursor movement; desktop apps use real recordings placed in `recordings/`.
+5. `voice_walkthrough.py` — cached voiceover WAVs (Edge TTS default, optional Google Chirp 3 HD) and exact SRT timings.
+6. `build_walkthrough.py --stills` to inspect frames first, then `build_walkthrough.py` to render the normalized H.264 MP4.
+
+Tests: `cd skills/nerdit-walkthrough-video/scripts && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q`

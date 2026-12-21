@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "title": "Run Your First Python Script in VS Code",
+  "software": "Visual Studio Code & Python",
+  "slug": "first-python-script-vscode",
+  "audience": "Complete beginners",
+  "language": "en-IN",
+  "requiresSetup": true,
+  "verifiedUi": false,
+  "reference": {
+    "source": "",
+    "styleNotes": "Clean screencast, calm pace, subtle cursor highlight, short bottom captions",
+    "pacing": "beginner",
+    "zoomStyle": "smooth-subtle",
+    "cursorStyle": "smooth-ring",
+    "captionStyle": "bottom-bar"
+  },
+  "settings": {
+    "aspect": "16:9",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "sampleRate": 48000,
+    "voiceEngine": "edge",
+    "voiceName": "en-IN-PrabhatNeural",
+    "voiceRate": "+0%",
+    "targetLufs": -16
+  },
+  "courseContext": {
+    "courseId": "",
+    "courseTitle": "",
+    "lessonId": "",
+    "topic": null,
+    "slotKey": ""
+  },
+  "intro": {
+    "title": "What We Will Build",
+    "bullets": [
+      "Verify Python is installed",
+      "Create hello.py in VS Code",
+      "Run it and confirm the output"
+    ],
+    "narration": "In this walkthrough, you will check your Python installation, create a simple script in VS Code, and run it in the built-in terminal to verify everything works.",
+    "caption": "Run your first Python script in VS Code",
+    "instruction": "Goal: Set up and run hello.py from start to finish",
+    "pauseAfter": 0.4
+  },
+  "requirements": {
+    "title": "Before You Start",
+    "items": [
+      "Windows, macOS, or Linux computer",
+      "Visual Studio Code installed",
+      "Python 3 installed (with PATH enabled on Windows)",
+      "Internet access only if downloading VS Code or Python"
+    ],
+    "narration": "Before starting, make sure you have a computer with Visual Studio Code and Python 3 installed. If you have not installed them yet, download Python from python.org and VS Code from code.visualstudio.com first.",
+    "caption": "Requirements: VS Code + Python 3",
+    "instruction": "Confirm VS Code and Python 3 are ready before step 1",
+    "pauseAfter": 0.4
+  },
+  "demonstration": [
+    {
+      "id": "step-01-open-folder",
+      "title": "Open a New Project Folder",
+      "actionType": "click",
+      "target": "File > Open Folder",
+      "input": "",
+      "narration": "Open VS Code. Click File in the top menu bar, select Open Folder, create a folder named python-demo, and click Select Folder so your files stay organized.",
+      "caption": "Click File → Open Folder → python-demo",
+      "instruction": "File > Open Folder > Select python-demo",
+      "expectedResult": "The python-demo folder appears in the VS Code Explorer sidebar.",
+      "visualCues": [
+        {
+          "type": "highlight",
+          "x": 0.01,
+          "y": 0.0,
+          "w": 0.08,
+          "h": 0.05,
+          "label": "File menu"
+        }
+      ],
+      "media": {
+        "recording": "",
+        "screenshot": "",
+        "trimStart": 0,
+        "trimEnd": null
+      },
+      "pauseAfter": 0.3,
+      "verifiedUi": false
+    },
+    {
+      "id": "step-02-install-extension",
+      "title": "Install the Python Extension",
+      "actionType": "install",
+      "target": "Extensions view > Python (Microsoft)",
+      "input": "Python",
+      "narration": "Open the Extensions view on the left sidebar, type Python in the search box, and install the official Python extension published by Microsoft so VS Code gives you syntax highlighting and a Run button.",
+      "caption": "Install Microsoft's Python extension",
+      "instruction": "Extensions > Search 'Python' > Click Install",
+      "expectedResult": "The Install button changes to Installed / Disable.",
+      "visualCues": [
+        {
+          "type": "circle",
+          "x": 0.02,
+          "y": 0.32,
+          "r": 0.035,
+          "label": "Extensions"
+        },
+        {
+          "type": "zoom",
+          "x": 0.04,
+          "y": 0.14,
+          "w": 0.35,
+          "h": 0.35,
+          "scale": 1.35
+        }
+      ],
+      "media": {
+        "recording": "",
+        "screenshot": "",
+        "trimStart": 0,
+        "trimEnd": null
+      },
+      "pauseAfter": 0.3,
+      "verifiedUi": false
+    },
+    {
+      "id": "step-03-create-file",
+      "title": "Create hello.py",
+      "actionType": "type",
+      "target": "Explorer > New File icon",
+      "input": "hello.py",
+      "narration": "Back in the Explorer sidebar, click the New File icon next to python-demo, type hello.py, and press Enter. The .py extension tells VS Code and Python that this is a Python script.",
+      "caption": "Create a new file named hello.py",
+      "instruction": "New File > type hello.py > press Enter",
+      "expectedResult": "An empty hello.py tab opens in the editor.",
+      "visualCues": [
+        {
+          "type": "arrow",
+          "x": 0.18,
+          "y": 0.12,
+          "toX": 0.11,
+          "toY": 0.12,
+          "label": "New File"
+        }
+      ],
+      "media": {
+        "recording": "",
+        "screenshot": "",
+        "trimStart": 0,
+        "trimEnd": null
+      },
+      "pauseAfter": 0.3,
+      "verifiedUi": false
+    },
+    {
+      "id": "step-04-write-code",
+      "title": "Write and Save the Script",
+      "actionType": "type",
+      "target": "Editor area for hello.py",
+      "input": "print(\"Hello, NerdIT!\")",
+      "narration": "Type print open parenthesis quote Hello comma NerdIT exclamation mark quote close parenthesis. Now press Control S on Windows or Command S on macOS to save the file before running it.",
+      "caption": "Type print(\"Hello, NerdIT!\") and save",
+      "instruction": "Type the print statement, then press Ctrl+S / Cmd+S",
+      "expectedResult": "The unsaved dot disappears from the hello.py tab.",
+      "visualCues": [
+        {
+          "type": "callout",
+          "x": 0.25,
+          "y": 0.18,
+          "text": "Save first (Ctrl+S / Cmd+S)"
+        }
+      ],
+      "media": {
+        "recording": "",
+        "screenshot": "",
+        "trimStart": 0,
+        "trimEnd": null
+      },
+      "pauseAfter": 0.3,
+      "verifiedUi": false
+    },
+    {
+      "id": "step-05-run-terminal",
+      "title": "Check Python and Run the Script",
+      "actionType": "type",
+      "target": "Terminal > New Terminal",
+      "input": "python --version && python hello.py",
+      "narration": "Click Terminal in the top menu, then New Terminal. First run python dash dash version to confirm Python is available, then run python hello.py to execute your script.",
+      "caption": "Run python hello.py in the terminal",
+      "instruction": "Terminal > New Terminal > run python hello.py",
+      "expectedResult": "Terminal prints your Python 3 version and then Hello, NerdIT!.",
+      "visualCues": [
+        {
+          "type": "highlight",
+          "x": 0.2,
+          "y": 0.68,
+          "w": 0.78,
+          "h": 0.28,
+          "label": "Terminal output"
+        }
+      ],
+      "media": {
+        "recording": "",
+        "screenshot": "",
+        "trimStart": 0,
+        "trimEnd": null
+      },
+      "pauseAfter": 0.4,
+      "verifiedUi": false
+    }
+  ],
+  "verification": {
+    "title": "Verify It Works",
+    "checkMethod": "Inspect terminal output after running python hello.py",
+    "expectedResult": "Hello, NerdIT! appears cleanly on its own line with no error messages.",
+    "narration": "Look at the terminal at the bottom. You should see your Python 3 version followed by Hello, NerdIT! with no error message. That confirms your editor, extension, and Python setup all work together.",
+    "caption": "Verified: Hello, NerdIT! printed cleanly",
+    "instruction": "Expected output: Hello, NerdIT! (no errors)",
+    "media": {
+      "recording": "",
+      "screenshot": "",
+      "trimStart": 0,
+      "trimEnd": null
+    },
+    "pauseAfter": 0.4
+  },
+  "conclusion": {
+    "title": "Walkthrough Complete",
+    "recap": [
+      "Opened a dedicated project folder in VS Code",
+      "Installed the official Microsoft Python extension",
+      "Created, saved, and ran hello.py successfully"
+    ],
+    "nextStep": "Try editing the message inside print() and run python hello.py again.",
+    "narration": "That wraps up our walkthrough. You opened a project folder, installed the Python extension, saved hello.py, and verified it runs in the terminal. Try changing the message and running it again to practice.",
+    "caption": "Done! Ready to build your next script",
+    "instruction": "Recap complete — practise by editing the message",
+    "pauseAfter": 0.5
+  }
+}
