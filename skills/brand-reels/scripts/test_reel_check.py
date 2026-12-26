@@ -63,7 +63,7 @@ def test_ask_rules():
 
 
 def test_banned_words_and_end_card():
-    out = errs(caption="100% FREE course, guaranteed job! Kaun join karega?")
+    out = errs(caption="100% FREE course, guaranteed job! Who is joining?")
     assert "'100% free'" in out and "'guaranteed job'" in out
     shots = copy.deepcopy(GOOD["shots"])
     shots[-1]["text"] = [{"words": "Bye", "box": [65, 640, 1015, 820]}]
@@ -71,9 +71,17 @@ def test_banned_words_and_end_card():
 
 
 def test_shaurya_price_needs_owner():
-    out = errs(brand="shaurya", caption="Only Rs 799. Which colour?")
+    out = errs(brand="shaurya", caption="Only Rs 799 today. Which colour?")
     assert "Price? Comment below" in out
-    assert "price" not in errs(brand="shaurya", caption="Sirf Rs 799 mein. Kaunsa colour?", price_confirmed=True)
+    assert "price" not in errs(brand="shaurya", caption="Only Rs 799 today. Which colour?", price_confirmed=True)
+
+
+def test_english_only_on_screen_title_and_caption():
+    assert "caption: visible text must be English" in errs(caption="Aapka favourite kaunsa hai?")
+    assert "title" in errs(title="Excel ka shortcut") and "English only" in errs(title="Excel ka shortcut")
+    shots = copy.deepcopy(GOOD["shots"])
+    shots[0]["text"] = [{"words": "Ye galti mat karo", "box": [65, 300, 1015, 520]}]
+    assert "shot 1 text: visible text must be English" in errs(shots=shots)
 
 
 def test_futurevision_address_last_frame_only():
@@ -101,7 +109,7 @@ def test_cli_exit_codes(tmp_path, capsys):
 
 def test_brand_studio_name_for_shaurya_works():
     assert "unknown brand" not in errs(brand="shaurya-creation")
-    assert "price appears" in errs(brand="shaurya-creation", caption="Sirf Rs 799 mein. Kaunsa colour?")
+    assert "price appears" in errs(brand="shaurya-creation", caption="Only Rs 799 today. Which colour?")
 
 
 def test_dev_is_allowed_for_nerdit_with_the_ai_label():
@@ -111,10 +119,10 @@ def test_dev_is_allowed_for_nerdit_with_the_ai_label():
     assert "not allowed" in errs(ai_presenter="Priya", ai_label=True)
 
 
-# Owner rule, 21 Dec 2026: English on screen and in the caption, Hinglish only in the Devanagari voice lines.
+# Owner rule, 26 Dec 2026: English on screen and in the caption, and a clear Indian-accent English voice.
 def test_voice_name_is_the_brands_chirp_voice():
-    assert "voice_name must be 'hi-IN-Chirp3-HD-Achird'" in errs(voice_name="hi-IN-SwaraNeural")
-    assert "voice_name must be 'hi-IN-Chirp3-HD-Aoede'" in errs(brand="shaurya")
+    assert "voice_name must be 'en-IN-Chirp3-HD-Achird'" in errs(voice_name="hi-IN-Chirp3-HD-Achird")
+    assert "voice_name must be 'en-IN-Chirp3-HD-Aoede'" in errs(brand="shaurya")
 
 
 def test_hinglish_on_screen_or_in_the_caption_fails():
@@ -125,8 +133,8 @@ def test_hinglish_on_screen_or_in_the_caption_fails():
     assert "Hindi script" in errs(hook={"text": "आउटपुट क्या होगा?", "at": 0, "box": [65, 300, 1015, 520]})
 
 
-def test_voice_lines_are_devanagari_only():
-    shots = copy.deepcopy(GOOD["shots"])
-    shots[0]["voice"] = "Is code ka output kya hoga?"
-    out = errs(shots=shots)
-    assert "shot 1 voice: the spoken line must be all Devanagari" in out
+def test_voice_lines_are_english_only():
+    for line in ("Is code ka output kya hoga?", "इस कोड का आउटपुट क्या होगा?"):
+        shots = copy.deepcopy(GOOD["shots"])
+        shots[0]["voice"] = line
+        assert "shot 1 voice: a Reel is spoken in English" in errs(shots=shots)

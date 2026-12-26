@@ -7,6 +7,7 @@ Full rule book: the owner's Claude Doc "Shaurya Creation: reel and cover rule bo
 - Week: Mon Body fix, Tue Cuts and colours Reel, Wed Before and after, Thu Pairing and new drop, Fri Occasion,
   Sat Surat behind the scenes, Sun What to wear where. Beats and topics: `brand-studio-plugin/brands/shaurya-creation/series.json`.
 - Once a month: Three bodies, one kurti.
-- Covers: full-body photo, 2 to 4 words, no price.
+- Covers: full-body photo, 2 to 4 English words, no price.
 - Prices: "Price? Comment below" until the owner confirms them. No film names. Never "mota" or "fat".
+- Language: clear Indian-accent English voice, everything on screen in English only.
 - Waiting on the owner: logo, prices, who models.

@@ -42,7 +42,7 @@ def candidates(rows: list[dict], limit: int = 40) -> list[dict]:
 
 def _keep_rules() -> str:
     text = (REFERENCES / "editorial.md").read_text(encoding="utf-8")
-    start = text.index("## Keep a story only if")
+    start = text.index("## News stories")
     return text[start:text.index("\n## ", start + 1)].strip()
 
 

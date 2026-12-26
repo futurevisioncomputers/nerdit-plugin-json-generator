@@ -115,6 +115,46 @@ def test_low_news_day_with_nothing_kept_passes():
     assert checked_errors(c, COURSES, RUN_DATE) == []
 
 
+# --- feature stories (AI tool/model install or new-feature walkthroughs) ---
+
+FEATURE = {
+    "kept": [{
+        "kind": "feature",
+        "headline": "Claude Code now ships a 2 minute install for its new Skills feature",
+        "links": ["https://docs.claude.com/en/docs/claude-code/skills"],
+        "outlets": ["Claude Docs"],
+        "evidence": ['Claude Docs: "Install a skill with npx @anthropic-ai/skills in under 2 minutes"'],
+        "course_id": "course-ai-ba-1"}],
+    "dropped": [],
+}
+
+
+def feature(**change):
+    c = copy.deepcopy(FEATURE)
+    c["kept"][0].update(change)
+    return c
+
+
+def test_feature_story_needs_only_one_official_source():
+    assert checked_errors(FEATURE, COURSES, RUN_DATE) == []
+
+
+def test_feature_story_has_no_published_window():
+    assert checked_errors(feature(published="2020-01-01"), COURSES, RUN_DATE) == []
+
+
+def test_feature_story_still_needs_a_live_course_and_a_matching_quote():
+    assert "kept 1: course_id 'old' is not a live course in courses.json" in checked_errors(
+        feature(course_id="old"), COURSES, RUN_DATE)
+    assert "kept 1: outlet 'Claude Docs' has no evidence line starting 'Claude Docs: \"...\"'" in checked_errors(
+        feature(evidence=["Claude Docs: installs in 2 minutes"]), COURSES, RUN_DATE)
+
+
+def test_feature_story_with_no_link_is_an_error():
+    assert "kept 1: needs the tool's own official page (docs, changelog or blog) as a link" in checked_errors(
+        feature(links=[], outlets=[]), COURSES, RUN_DATE)
+
+
 # --- quotes on the outlets' pages ---
 
 def test_quotes_found_on_both_pages():

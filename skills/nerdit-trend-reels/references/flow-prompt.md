@@ -17,7 +17,7 @@ Recreate it in Flow → Characters → New character with Nano Banana:
   behind him with soft daylight and light grey-white walls. Photorealistic, natural skin texture, chest-up portrait
   looking straight into the camera."
 - Name: "Dev - NERDIT presenter".
-- Voice: Achird, performance "Warm, confident, energetic social-media presenter. Clear English with a light Indian
+- Voice: Achird, performance "Warm, confident, energetic social-media presenter. Clear English in an Indian
   accent, natural conversational pace, friendly not salesy.", saved as "Dev voice".
 - Character info: "Dev explains AI and tech news for working professionals in short vertical videos. Speaks
   straight to camera, calm and upbeat, uses simple hand gestures, never shouts. Always in a bright, light office

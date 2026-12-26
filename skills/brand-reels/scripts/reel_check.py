@@ -5,7 +5,8 @@ Prints every problem and exits 1 if there is one. Fix the brief, never the check
 """
 import sys
 
-from brandrules import DATA, LINK, PRICE, banned_in, brand, inside, load, overlaps, say, voice_rule, words
+from brandrules import (DATA, LINK, PRICE, banned_in, brand, english_only_issue, inside, load, overlaps, say,
+                        voice_rule, words)
 
 INTRO_WORDS = ("logo", "intro", "title card", "hello friends", "fade from black")
 
@@ -104,18 +105,21 @@ def check(brief: dict) -> list:
         if b["end_card"].lower() not in last.lower():
             errs.append(f"last frame should say {b['end_card']!r}")
 
-    # Voice and screen language (owner, 21 Dec 2026): English on screen and in the caption, Hinglish only in the
-    # voice, written in Devanagari for the brand's Google Chirp 3 HD voice.
+    # Voice and screen language (owner, 26 Dec 2026): English on screen and in the caption, and a clear
+    # Indian-accent English voice (the brand's Google Chirp 3 HD voice). Hinglish is for course lessons only.
     if brief.get("voice_name") != b["voice"]:
         errs.append(f"voice_name must be {b['voice']!r} (Google Chirp 3 HD, normal speed), not {brief.get('voice_name')!r};"
                     " never Google Flow / Veo speech")
-    screen = [("hook", htext), ("ask", (asks or {}).get("text", "")), ("caption", brief.get("caption", ""))]
+    screen = [("title", brief.get("title", "")), ("hook", htext), ("ask", (asks or {}).get("text", "")),
+              ("caption", brief.get("caption", ""))]
     for i, s in enumerate(shots, 1):
         screen += [(f"shot {i} text", it.get("words", "")) for it in s.get("text", [])]
         if (s.get("voice") or "").strip():
-            errs += voice_rule.say_problems(f"shot {i} voice", s["voice"])
+            errs += voice_rule.reel_say_problems(f"shot {i} voice", s["voice"])
     for where, text in screen:
-        errs += voice_rule.screen_problems(where, text)
+        found = voice_rule.screen_problems(where, text)
+        issue = None if found else english_only_issue(text)
+        errs += found or ([f"{where} {issue}"] if issue else [])
 
     # Caption and hashtags.
     cap = brief.get("caption", "")

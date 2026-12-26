@@ -68,8 +68,11 @@ def script_errors(script: dict, kept: list[dict]) -> list[str]:
     want = FACTS.get(script.get("kind"), 1)
     if len(facts) != want:
         errors.append(f"{script.get('kind')} card needs {want} fact{'s' if want > 1 else ''}, not {len(facts)}")
-    if len(card.get("sources", [])) < 2:
-        errors.append("card needs at least 2 sources")
+    # A `feature` story (references/editorial.md) has one official source, not two outlets.
+    story_kind = (kept[0].get("kind") or "news") if kept else "news"
+    min_sources = 1 if story_kind == "feature" else 2
+    if len(card.get("sources", [])) < min_sources:
+        errors.append(f"card needs at least {min_sources} source{'s' if min_sources > 1 else ''}")
 
     known = normalise(" ".join(k.get("headline", "") + " " + " ".join(k.get("evidence", [])) for k in kept))
     # Spoken numbers are claims too (captions show them); counts under 10 ("One… Two… Three…") are not.

@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+import animated_reel
 from animated_reel import _aspect_dims, _auto_scene_narration, _render_kinetic_reel_html, _render_stage_html, build_explainer_spec_from_run
 from upload_pending import build_upload_payload
 
@@ -66,3 +67,32 @@ def test_build_upload_payload_refuses_unready_run_and_keeps_pending_fields(tmp_p
     run.mkdir()
     with pytest.raises(RuntimeError, match="not ready"):
         build_upload_payload(run, targets=["brand_studio", "nerdit_admin"])
+
+
+def spoken_by(monkeypatch, tmp_path, spec, **options):
+    """The (text, voice, caption) the renderer sends to the voice service, without a browser or the network."""
+    calls = []
+
+    async def fake_tts(text, mp3_out, voice, caption=None):
+        calls.append((text, voice, caption))
+        raise RuntimeError("stop after the voice")
+    monkeypatch.setattr(animated_reel, "_tts_with_word_timings", fake_tts)
+    with pytest.raises(RuntimeError, match="stop after the voice"):
+        animated_reel.render_animated_explainer(spec, tmp_path / "o.mp4", **options)
+    return calls[0]
+
+
+def test_a_reel_speaks_its_english_line_and_a_lesson_clip_its_hinglish_line(monkeypatch, tmp_path):
+    english, hinglish = "Save this for later", "इसे सेव कर लो।"
+    assert spoken_by(monkeypatch, tmp_path, {"narration": english}, aspect="9:16") == (
+        english, "en-IN-Chirp3-HD-Achird", None)
+    assert spoken_by(monkeypatch, tmp_path, {"narration": english, "say": "Save it now."}, aspect="9:16") == (
+        "Save it now.", "en-IN-Chirp3-HD-Achird", english)
+    assert spoken_by(monkeypatch, tmp_path, {"narration": english, "say": hinglish}, aspect="16:9") == (
+        hinglish, "hi-IN-Chirp3-HD-Achird", english)
+
+
+def test_a_reel_in_hinglish_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="en-IN-Chirp3-HD-Achird"):
+        animated_reel.render_animated_explainer({"narration": "Save this"}, tmp_path / "o.mp4", aspect="9:16",
+                                                voice="hi-IN-Chirp3-HD-Achird")

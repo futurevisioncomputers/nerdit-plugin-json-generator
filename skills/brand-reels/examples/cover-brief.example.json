@@ -3,12 +3,12 @@
   "kind": "reel",
   "width": 1080,
   "height": 1920,
-  "words": "3 Excel tricks",
+  "words": "3 fast Excel tricks",
   "own_footage": true,
   "boxes": [
     {"role": "face", "box": [300, 300, 1015, 1100]},
-    {"role": "headline", "words": "3 Excel tricks", "box": [65, 1150, 1015, 1450]},
-    {"role": "tag", "words": "Everyday Work Trick", "box": [65, 280, 400, 360]},
+    {"role": "headline", "words": "3 fast Excel tricks", "box": [65, 1150, 1015, 1450]},
+    {"role": "tag", "words": "Work Trick", "box": [65, 280, 400, 360]},
     {"role": "logo", "box": [880, 1560, 1000, 1660]}
   ]
 }

@@ -14,7 +14,7 @@ def test_command_overlays_cues_with_enable_windows_and_keeps_clip_audio():
                        Path("cta.png"), 51.0, Path("o.mp4"))
     graph = cmd[cmd.index("-filter_complex") + 1]
     assert "scale=832:468" in graph and "overlay=124:480" in graph
-    assert "between(t,4.000,6.200)" in graph and "gte(t,49.000)" in graph
+    assert "between(t,4.000,6.200)" in graph and "gte(t,48.000)" in graph   # the ask fills the last 3 s
     assert cmd[cmd.index("-t") + 1] == "51.000"
     assert cmd[-1] == "o.mp4" and "libx264" in cmd and "+faststart" in cmd
 

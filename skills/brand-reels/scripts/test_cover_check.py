@@ -25,7 +25,12 @@ def test_size_and_kind():
 
 def test_word_count_per_brand():
     assert "Future Vision" in errs(words="Excel")
-    assert "NERDIT uses 2 to 3" in errs(brand="nerdit", words="Excel ki 3 tricks")
+    assert "NERDIT uses 2 to 3" in errs(brand="nerdit", words="Four fast Excel tricks")
+
+
+def test_english_only_cover():
+    assert "English only" in errs(words="Excel ki 3 tricks")
+    assert "English only" in errs(words="एक्सेल की तीन ट्रिक")
 
 
 def test_boxes_inside_grid_crop():

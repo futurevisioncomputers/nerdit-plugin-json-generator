@@ -1,11 +1,12 @@
-"""The owner's voice and screen-language rule for every new explainer Reel and lesson clip (2026-12-21).
+"""The owner's voice and screen-language rule for every new explainer Reel and lesson clip.
 
-    Voice: Google Cloud Text-to-Speech Chirp 3 HD, hi-IN-Chirp3-HD-Achird by default
-           (Shaurya Creation: hi-IN-Chirp3-HD-Aoede), normal speed. Never Google Flow / Veo speech.
-           edge-tts (hi-IN-MadhurNeural) only as a fallback that is reported as one.
-    Spoken lines ("say"): casual spoken Hinglish written fully in Devanagari, English words spelled
-           the way Indians say them (पाइथन, डेटा, वी-लुकअप), commas for pauses. Latin letters make
-           the hi-IN voice switch accent mid-sentence.
+    Reel (9:16; owner, 2026-12-26): clear English in an Indian accent, Google Cloud Text-to-Speech Chirp 3 HD
+           en-IN-Chirp3-HD-Achird (Shaurya Creation: en-IN-Chirp3-HD-Aoede). The voice reads `say` when the
+           spec has one, else the English narration.
+    Lesson clip (16:9; owner, 2026-12-21): Hinglish, hi-IN-Chirp3-HD-Achird, reading a `say` line written fully in
+           Devanagari, English words spelled the way Indians say them (पाइथन, डेटा, वी-लुकअप), commas for pauses.
+           Latin letters make the hi-IN voice switch accent mid-sentence.
+    Both:  normal speed, never Google Flow / Veo speech, edge-tts only as a fallback that is reported as one.
     Screen: everything visible (hook, titles, captions, end card) is English only. No Hindi script and
            no Roman Hinglish on screen ("Save this for later", not "Save karo").
 
@@ -20,9 +21,11 @@ import shutil
 import subprocess
 from collections.abc import Iterator
 
-DEFAULT_VOICE = "hi-IN-Chirp3-HD-Achird"
-SHAURYA_VOICE = "hi-IN-Chirp3-HD-Aoede"
-EDGE_FALLBACK = "hi-IN-MadhurNeural"
+LESSON_VOICE = "hi-IN-Chirp3-HD-Achird"
+REEL_VOICE = "en-IN-Chirp3-HD-Achird"
+SHAURYA_REEL_VOICE = "en-IN-Chirp3-HD-Aoede"
+LESSON_EDGE_FALLBACK = "hi-IN-MadhurNeural"
+REEL_EDGE_FALLBACK = "en-IN-PrabhatNeural"
 GOOGLE_RATE = 1.0
 TTS_URL = "https://texttospeech.googleapis.com/v1/text:synthesize"
 
@@ -54,6 +57,19 @@ def is_chirp(voice: str) -> bool:
     return "Chirp3-HD" in voice
 
 
+def is_reel(aspect: str) -> bool:
+    """A 9:16 clip is a Reel or a Short (English voice); a 16:9 clip is a lesson clip (Hinglish voice)."""
+    return aspect == "9:16"
+
+
+def default_voice(aspect: str) -> str:
+    return REEL_VOICE if is_reel(aspect) else LESSON_VOICE
+
+
+def edge_fallback(voice: str) -> str:
+    return LESSON_EDGE_FALLBACK if is_hindi_voice(voice) else REEL_EDGE_FALLBACK
+
+
 def hinglish_words(text: str) -> list[str]:
     return sorted({w for w in re.findall(r"[A-Za-z]+", text or "") if w.lower() in HINGLISH}, key=str.lower)
 
@@ -70,7 +86,7 @@ def screen_problems(where: str, text: str) -> list[str]:
 
 
 def say_problems(where: str, say: str) -> list[str]:
-    """Spoken line: Hinglish in Devanagari only."""
+    """Spoken line of a lesson clip: Hinglish in Devanagari only."""
     say = (say or "").strip()
     if not say:
         return [f"{where}: no spoken line (`say`); write the Hinglish voice line fully in Devanagari "
@@ -80,6 +96,16 @@ def say_problems(where: str, say: str) -> list[str]:
         return [f"{where}: the spoken line must be all Devanagari; respell {', '.join(bad[:10])} (e.g. एक्सेल, ए-पी-आई)"]
     if not DEVANAGARI.search(say):
         return [f"{where}: the spoken line has no Hindi words; write the voice line in Devanagari Hinglish"]
+    return []
+
+
+def reel_say_problems(where: str, say: str) -> list[str]:
+    """Spoken line of a Reel: plain English, for the Indian-accent English voice."""
+    say = (say or "").strip()
+    found = hinglish_words(say)
+    if DEVANAGARI.search(say) or found:
+        what = f"Hinglish ({', '.join(found)})" if found else "Hindi script"
+        return [f"{where}: a Reel is spoken in English (Hinglish is for lessons only), not {what}: {say[:50]!r}"]
     return []
 
 
@@ -96,24 +122,31 @@ def _screen_strings(node, path: str = "") -> Iterator[tuple[str, str]]:
         yield path, node
 
 
-def check_spec(spec: dict, voice: str) -> list[str]:
-    """Every problem with a new explainer spec under the rule. A spec rendered with a Hindi voice needs a
-    Devanagari `say` for the whole clip (no scenes) or for every scene; all other text is on screen."""
+def check_spec(spec: dict, voice: str, reel: bool) -> list[str]:
+    """Every problem with a new explainer spec under the rule. A Reel needs the English Chirp voice, and any `say`
+    in English. A lesson clip needs a Hindi voice and a Devanagari `say` for the whole clip (no scenes) or for
+    every scene. All other text is on screen, so it is English in both."""
     errors = []
     for where, text in _screen_strings(spec):
         errors += screen_problems(where, text)
     if str(spec.get("audioMode") or "voice").lower() == "music":
         return errors
-    if not is_hindi_voice(voice):
-        errors.append(f"voice {voice!r}: new Reels and lesson clips use Google Chirp 3 HD {DEFAULT_VOICE} "
-                      "(Shaurya Creation: " + SHAURYA_VOICE + "); pass --legacy-voice only to remake an old clip")
+    if reel and not (is_chirp(voice) and voice.split("google:", 1)[-1].startswith("en-IN")):
+        errors.append(f"voice {voice!r}: new Reels (9:16) use the Indian-accent English voice, Google Chirp 3 HD "
+                      f"{REEL_VOICE} (Shaurya Creation: {SHAURYA_REEL_VOICE}); pass --legacy-voice only to remake an "
+                      "old clip")
         return errors
+    if not reel and not is_hindi_voice(voice):
+        errors.append(f"voice {voice!r}: new lesson clips (16:9) use the Hinglish voice, Google Chirp 3 HD "
+                      f"{LESSON_VOICE}; pass --legacy-voice only to remake an old clip")
+        return errors
+    problems = reel_say_problems if reel else say_problems
     scenes = spec.get("scenes") or []
     if scenes:
         for i, sc in enumerate(scenes, 1):
-            errors += say_problems(f"scenes[{i}]", sc.get("say", "") if isinstance(sc, dict) else "")
+            errors += problems(f"scenes[{i}]", sc.get("say", "") if isinstance(sc, dict) else "")
     else:
-        errors += say_problems("say", spec.get("say", ""))
+        errors += problems("say", spec.get("say", ""))
     return errors
 
 

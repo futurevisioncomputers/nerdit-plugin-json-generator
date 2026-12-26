@@ -41,16 +41,18 @@ short version the checkers follow. When the two differ, the Doc wins: update thi
 - Only the presenters a brand's file allows (NERDIT's Dev). Their Reels go out with Instagram's AI label on;
   unlabeled realistic AI content is not recommended to new viewers (Instagram, announced 2 Dec 2026).
 
-## Voice and screen language (owner, 21 Dec 2026: hard rule for every new reel)
-- Everything visible is English only: hook, on-screen text, cover, end card and the post caption. No Hindi script and
-  no Roman Hinglish: "Save this for later", not "Save karo"; "Got it right? Comment below", not "Comment karo".
-- Hinglish is only the spoken voiceover, voiced by Google Cloud Text-to-Speech Chirp 3 HD at normal speed:
-  `hi-IN-Chirp3-HD-Achird` (Future Vision, NERDIT), `hi-IN-Chirp3-HD-Aoede` (Shaurya Creation). Never Google Flow /
-  Veo speech; edge-tts only as a fallback that is reported to the owner. The brief names it in `voice_name`.
-- Every spoken line (a shot's `voice`) is written fully in Devanagari, English words spelled the way Indians say them
-  (पाइथन, डेटा, वी-लुकअप, कमेंट करो): short, casual, like an Indian creator talking, commas for pauses, numbers as
-  words. Latin letters make the Hindi voice switch accent mid-sentence.
-- One 1080p video file per reel (1080 x 1920). Reels made before 21 Dec 2026 are not re-made.
+## Voice and screen language (owner, 26 Dec 2026: hard rule for every new reel)
+- Everything visible is English only: hook, on-screen text, title, cover, end card and the post caption. No Hindi
+  script and no Roman Hinglish: "Save this for later", not "Save karo"; "Got it right? Comment below", not
+  "Comment karo".
+- The spoken voice of a reel is clear English in an Indian accent, by Google Cloud Text-to-Speech Chirp 3 HD at normal
+  speed: `en-IN-Chirp3-HD-Achird` (Future Vision, NERDIT), `en-IN-Chirp3-HD-Aoede` (Shaurya Creation). Never Google
+  Flow / Veo speech for a voiceover; edge-tts only as a fallback that is reported to the owner. The brief names it in
+  `voice_name`.
+- Every spoken line (a shot's `voice`) is plain spoken English: short sentences, everyday words, one idea each, commas
+  for pauses, numbers and signs as they are said. No Hindi script and no Roman Hinglish.
+- Course lessons and their story videos are different: they keep the Hinglish voice (`nerdit-story-video`).
+- One 1080p video file per reel (1080 x 1920). Reels made before 26 Dec 2026 are not re-made.
 
 ## Audio, caption, ask, hashtags
 - Our own voice, the brand's Chirp 3 HD voice, or licensed music from the app's library.
