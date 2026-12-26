@@ -8,7 +8,7 @@ Prints every problem and exits 1 if there is one.
 import re
 import sys
 
-from brandrules import DATA, LINK, PRICE, banned_in, brand, inside, load, overlaps, say, words
+from brandrules import DATA, LINK, PRICE, banned_in, brand, english_only_issue, inside, load, overlaps, say, words
 
 PHONE = re.compile(r"\d{10}|\+91")
 
@@ -62,6 +62,9 @@ def check(brief: dict) -> list:
             errs.append(f"{role} at {box} sits under the time stamp corner")
 
     every = " ".join([text] + [x.get("words", "") for x in boxes])
+    issue = english_only_issue(every)
+    if issue:
+        errs.append(f"cover {issue}")
     for phrase in banned_in(every, key):
         errs.append(f"banned for {b['name']}: {phrase!r}")
     if PRICE.search(every):

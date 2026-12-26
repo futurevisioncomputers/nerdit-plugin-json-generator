@@ -16,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-from runs import record_check, sha256
+from runs import AMBIGUITY_SECONDS, record_check, sha256
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "nerdit-social-craft" / "scripts"))
 from scene_check import scene_errors  # noqa: E402
@@ -95,12 +95,19 @@ def take(run: Path, n: int, downloads: Path | None = None, max_age_minutes: int 
     fresh = [p for p in folder.glob("*.mp4") if p.stat().st_mtime >= time.time() - max_age_minutes * 60]
     if not fresh:
         raise SystemExit(f"no MP4 saved in {folder} in the last {max_age_minutes} minutes")
-    newest = max(fresh, key=lambda p: p.stat().st_mtime)
+    known = {sha256(c) for c in (run / "clips").glob("*.mp4")} | {sha256(c) for c in (run / "scenes").glob("*.mp4")}
+    fresh.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    newest = fresh[0]
     digest = sha256(newest)
-    if any(sha256(c) == digest for c in (run / "clips").glob("*.mp4")):
+    if digest in {sha256(c) for c in (run / "clips").glob("*.mp4")}:
         raise SystemExit("the newest download is Dev's take; wait for the scene's download")
-    if any(sha256(c) == digest for c in (run / "scenes").glob("*.mp4")):
+    if digest in {sha256(c) for c in (run / "scenes").glob("*.mp4")}:
         raise SystemExit("the newest download is a scene already taken; wait for the new one")
+    candidates = [p for p in fresh if sha256(p) not in known]
+    if len(candidates) > 1 and candidates[0].stat().st_mtime - candidates[1].stat().st_mtime < AMBIGUITY_SECONDS:
+        raise SystemExit(
+            f"{candidates[0].name} and {candidates[1].name} landed within {AMBIGUITY_SECONDS} s of each other in "
+            f"{folder}; another download is running there too. Copy the right file to scenes/scene{n}.mp4 by hand.")
     err = subprocess.run([FF, "-hide_banner", "-i", str(newest)], capture_output=True, text=True,
                          encoding="utf-8", errors="replace").stderr
     size = re.search(r"Video: .*?(\d{2,5})x(\d{2,5})", err)

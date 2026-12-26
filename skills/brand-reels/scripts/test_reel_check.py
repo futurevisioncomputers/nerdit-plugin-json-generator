@@ -25,7 +25,7 @@ def test_unknown_brand():
 def test_long_shot_and_quiz_length():
     shots = copy.deepcopy(GOOD["shots"])
     shots[-1]["end"] = 25
-    out = errs(shots=shots, ask={"text": "Sahi hua? Comment karo", "start": 23})
+    out = errs(shots=shots, ask={"text": "Got it right? Comment", "start": 23})
     assert "held 10 s" in out and "quiz reel runs 25 s" in out
 
 
@@ -56,14 +56,14 @@ def test_text_outside_safe_and_bottom_right():
 def test_ask_rules():
     assert "no ask" in errs(ask=None)
     assert "2 asks" in errs(ask=[GOOD["ask"], GOOD["ask"]])
-    assert "last 3 s" in errs(ask={"text": "Comment karo", "start": 2})
-    assert "likes" in errs(ask={"text": "Like karo", "start": 15})
+    assert "last 3 s" in errs(ask={"text": "Comment below", "start": 2})
+    assert "likes" in errs(ask={"text": "Like this post", "start": 15})
     assert "file_ready" in errs(ask={"text": "Comment NOTES", "start": 15})
     assert errs(ask={"text": "Comment NOTES", "start": 15}, file_ready=True) == ""
 
 
 def test_banned_words_and_end_card():
-    out = errs(caption="100% FREE course, guaranteed job! Kaun join karega?")
+    out = errs(caption="100% FREE course, guaranteed job! Who is joining?")
     assert "'100% free'" in out and "'guaranteed job'" in out
     shots = copy.deepcopy(GOOD["shots"])
     shots[-1]["text"] = [{"words": "Bye", "box": [65, 640, 1015, 820]}]
@@ -71,9 +71,20 @@ def test_banned_words_and_end_card():
 
 
 def test_shaurya_price_needs_owner():
-    out = errs(brand="shaurya", caption="Sirf Rs 799 mein. Kaunsa colour?")
-    assert "Price? Comment karo" in out
-    assert "price" not in errs(brand="shaurya", caption="Sirf Rs 799 mein. Kaunsa colour?", price_confirmed=True)
+    out = errs(brand="shaurya", caption="Only Rs 799 today. Which colour?")
+    assert "Price? Comment below" in out
+    assert "price" not in errs(brand="shaurya", caption="Only Rs 799 today. Which colour?", price_confirmed=True)
+
+
+def test_english_only_on_screen_and_captions_hinglish_voice_allowed():
+    # Hinglish spoken voice in shots passes, while Hinglish/Devanagari on screen, end cards, or captions is refused.
+    assert "English only" in errs(caption="Aapka favourite kaunsa hai?")
+    shots = copy.deepcopy(GOOD["shots"])
+    shots[0]["text"] = [{"words": "Ye galti mat karo", "box": [65, 300, 1015, 520]}]
+    assert "English only" in errs(shots=shots)
+    shots2 = copy.deepcopy(GOOD["shots"])
+    shots2[-1]["text"] = [{"words": "VISIT NERDIT.IN abhi", "box": [65, 640, 1015, 820]}]
+    assert "English only" in errs(brand="futurevision", shots=shots2)
 
 
 def test_futurevision_address_last_frame_only():
@@ -101,7 +112,7 @@ def test_cli_exit_codes(tmp_path, capsys):
 
 def test_brand_studio_name_for_shaurya_works():
     assert "unknown brand" not in errs(brand="shaurya-creation")
-    assert "price appears" in errs(brand="shaurya-creation", caption="Sirf Rs 799 mein. Kaunsa colour?")
+    assert "price appears" in errs(brand="shaurya-creation", caption="Only Rs 799 today. Which colour?")
 
 
 def test_dev_is_allowed_for_nerdit_with_the_ai_label():

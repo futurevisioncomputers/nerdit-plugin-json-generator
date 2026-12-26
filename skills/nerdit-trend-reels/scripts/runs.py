@@ -71,7 +71,12 @@ def take_download(run: Path, downloads: Path | None = None, max_age_minutes: int
     fresh = [p for p in folder.glob("*.mp4") if p.stat().st_mtime >= cutoff]
     if not fresh:
         raise FileNotFoundError(f"no MP4 saved in {folder} in the last {max_age_minutes} minutes")
-    newest = max(fresh, key=lambda p: p.stat().st_mtime)
+    fresh.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    newest = fresh[0]
+    if len(fresh) > 1 and newest.stat().st_mtime - fresh[1].stat().st_mtime < AMBIGUITY_SECONDS:
+        raise FileNotFoundError(
+            f"{newest.name} and {fresh[1].name} landed within {AMBIGUITY_SECONDS} s of each other in {folder}; "
+            "another download is running there too. Copy the right file to clips/clip1.mp4 by hand.")
     clip = Path(run) / "clips" / "clip1.mp4"
     if clip.exists() and sha256(clip) == sha256(newest):   # a re-roll still downloading leaves take 1 newest
         raise FileNotFoundError("the newest download is the take already in clips/clip1.mp4; wait for the new one")
@@ -94,6 +99,7 @@ def reels_planned(today: date, reset: date) -> int:
 
 
 SCENE_COST = 9      # a 3 s Veo scene (scenes.py)
+AMBIGUITY_SECONDS = 10   # two Downloads MP4s this close together: another process is saving there too (2026-12-21)
 
 
 def may_spend(credits_left: int, today: date, reroll: bool = False, cost: int = REEL_COST,

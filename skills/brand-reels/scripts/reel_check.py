@@ -5,7 +5,7 @@ Prints every problem and exits 1 if there is one. Fix the brief, never the check
 """
 import sys
 
-from brandrules import DATA, LINK, PRICE, banned_in, brand, inside, load, overlaps, say, words
+from brandrules import DATA, LINK, PRICE, banned_in, brand, english_only_issue, inside, load, overlaps, say, words
 
 INTRO_WORDS = ("logo", "intro", "title card", "hello friends", "fade from black")
 
@@ -94,7 +94,22 @@ def check(brief: dict) -> list:
     for phrase in banned_in(joined, key):
         errs.append(f"banned for {b['name']}: {phrase!r}")
     if b.get("needs_price_from_owner") and PRICE.search(joined) and not brief.get("price_confirmed"):
-        errs.append("a price appears; use \"Price? Comment karo\" until the owner confirms prices")
+        errs.append("a price appears; use \"Price? Comment below\" until the owner confirms prices")
+    # Owner 2026-12-21: everything visible or written is English only; shot["voice"] may use Hinglish.
+    visible_parts = [
+        ("hook", htext),
+        ("ask", (asks or {}).get("text", "")),
+        ("caption", brief.get("caption", "")),
+        ("title", brief.get("title", "")),
+    ]
+    for i, s in enumerate(shots, 1):
+        for it in s.get("text", []):
+            visible_parts.append((f"shot {i} on-screen text", it.get("words", "")))
+    for field, val in visible_parts:
+        issue = english_only_issue(val)
+        if issue:
+            errs.append(f"{field} {issue}")
+            break
     if b.get("address_on_last_frame_only"):
         for i, s in enumerate(shots[:-1], 1):
             if any(b["address_line"].lower() in it.get("words", "").lower() for it in s.get("text", [])):

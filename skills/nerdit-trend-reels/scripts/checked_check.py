@@ -1,10 +1,14 @@
-"""Check checked.json (step 3, the two-outlet check) whoever wrote it: Claude, or Gemini through gemini_check.py.
+"""Check checked.json (step 3) whoever wrote it: Claude, or Gemini through gemini_check.py.
 
-The rules are references/editorial.md "Keep a story only if": two different sites with their own reporting, fresh
-inside the run's window, a live course, numbers the sources carry. Each outlet has its own link (same order) and its
-own `Outlet: "quote"` evidence line; every quote's words and numbers are confirmed on that outlet's page. A page that
-cannot be read (block, paywall, timeout, or text that is not the story) is only a warning; a page that carries the
-story but not the quoted words or numbers is an error. Page text is never printed.
+The rules are references/editorial.md "Keep a story only if". Two `kind`s:
+- `"news"` (default): two different sites with their own reporting, fresh inside the run's window, a live course,
+  numbers the sources carry.
+- `"feature"` (an AI tool/model install or new-feature walkthrough): one official source (the tool's own docs,
+  changelog or blog), a live course that teaches it, no window on `published`.
+Each outlet (or the one official source) has its own link (same order) and its own `Outlet: "quote"` evidence line;
+every quote's words and numbers are confirmed on that page. A page that cannot be read (block, paywall, timeout, or
+text that is not the story) is only a warning; a page that carries the story but not the quoted words or numbers is
+an error. Page text is never printed.
 
 CLI: checked_check.py <run> [--no-fetch]   records checks.json["checked"] (with "fetched"); exit 1 on errors.
      --no-fetch is for tests and dry checks: `runs.py ready` refuses a verdict made without fetching.
@@ -68,12 +72,20 @@ def _quote_lines(story: dict, outlet: str) -> list[str]:
 
 
 def checked_errors(checked: dict, courses: list[dict], run_date: date, window: int = 2) -> list[str]:
-    """`window` comes from the run (trends.json "days"), never from the file being judged."""
+    """`window` comes from the run (trends.json "days"), never from the file being judged.
+
+    A story's `kind` is `"news"` (default, unchanged) or `"feature"` (an AI tool/model install or new-feature
+    walkthrough, confirmed on the tool's own official page): a feature story needs only its one official
+    source, never a second site, and its `published` date is optional and unwindowed (a feature is still worth
+    teaching after the window, as long as the steps shown still match the tool's page today)."""
     first = run_date - timedelta(days=window)
     live = {c.get("id") for c in courses}
     errors = []
     for i, story in enumerate(checked.get("kept") or [], 1):
         label = f"kept {i}"
+        kind = story.get("kind") or "news"
+        if kind not in ("news", "feature"):
+            errors.append(f"{label}: kind '{kind}' is not 'news' or 'feature'")
         headline = (story.get("headline") or "").strip()
         if not headline:
             errors.append(f"{label}: headline is empty")
@@ -82,13 +94,18 @@ def checked_errors(checked: dict, courses: list[dict], run_date: date, window: i
             host = (urlparse(url).hostname or "").lower()
             if host in NOT_OUTLETS:
                 errors.append(f"{label}: link {n} is a {host} link; give the outlet's own article")
-        sites = {s for s in (site(u) for u in links) if s}
-        if len(sites) < 2:
-            errors.append(f"{label}: links come from {len(sites)} site{'s' if len(sites) != 1 else ''}; "
-                          "need 2 different sites")
+        if kind == "feature":
+            if not links:
+                errors.append(f"{label}: needs the tool's own official page (docs, changelog or blog) as a link")
+        else:
+            sites = {s for s in (site(u) for u in links) if s}
+            if len(sites) < 2:
+                errors.append(f"{label}: links come from {len(sites)} site{'s' if len(sites) != 1 else ''}; "
+                              "need 2 different sites")
         outlets = [o.strip() for o in story.get("outlets") or [] if o and o.strip()]
-        if len(set(outlets)) < 2:
-            errors.append(f"{label}: needs 2 outlets")
+        min_outlets = 1 if kind == "feature" else 2
+        if len(set(outlets)) < min_outlets:
+            errors.append(f"{label}: needs {min_outlets} outlet{'s' if min_outlets != 1 else ''}")
         if len(links) != len(outlets):
             errors.append(f"{label}: give one link per outlet, in the same order ({len(links)} links, "
                           f"{len(outlets)} outlets)")
@@ -96,12 +113,15 @@ def checked_errors(checked: dict, courses: list[dict], run_date: date, window: i
             if not any(QUOTE.search(line) for line in _quote_lines(story, o)):
                 errors.append(f"{label}: outlet '{o}' has no evidence line starting '{o}: \"...\"'")
         published = str(story.get("published") or "")
-        try:
-            day = date.fromisoformat(published)
-            if not first <= day <= run_date:
-                errors.append(f"{label}: published {published} is outside {first}..{run_date}")
-        except ValueError:
-            errors.append(f"{label}: published '{published}' is not a YYYY-MM-DD date")
+        if kind == "feature" and not published.strip():
+            pass   # optional for a feature story: the tool's page may carry no dated changelog entry
+        else:
+            try:
+                day = date.fromisoformat(published)
+                if kind == "news" and not first <= day <= run_date:
+                    errors.append(f"{label}: published {published} is outside {first}..{run_date}")
+            except ValueError:
+                errors.append(f"{label}: published '{published}' is not a YYYY-MM-DD date")
         if story.get("course_id") not in live:
             errors.append(f"{label}: course_id '{story.get('course_id')}' is not a live course in courses.json")
         known = normalise(" ".join(story.get("evidence") or []))

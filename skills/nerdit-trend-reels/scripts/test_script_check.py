@@ -21,6 +21,21 @@ def test_good_script_passes():
     assert script_errors(script(), KEPT) == []
 
 
+FEATURE_KEPT = [{"kind": "feature", "headline": "Gemini Helium cuts coding costs up to 30 percent",
+                 "evidence": ['Google Blog: "lowers estimated costs by 20% to 30%"'],
+                 "links": ["https://blog.google/x"], "outlets": ["Google Blog"]}]
+
+
+def test_feature_story_card_needs_only_one_source():
+    errors = script_errors(script(sources=["Google Blog"]), FEATURE_KEPT)
+    assert "card needs at least 2 sources" not in errors
+
+
+def test_news_story_still_needs_two_sources():
+    errors = script_errors(script(sources=["Google Blog"]), KEPT)
+    assert "card needs at least 2 sources" in errors
+
+
 def test_card_number_not_in_sources_is_named():
     errors = script_errors(script(facts=["PwC trains 90,000 people for AI"]), KEPT)
     assert any("90,000" in e for e in errors)

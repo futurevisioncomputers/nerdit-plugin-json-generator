@@ -159,6 +159,12 @@ Avoid generic flat boxes or look-alike palettes by planning a **4-Axis Creative 
    - **Ratio Check:** `4:5` feed (`16:9` covers, `9:16` reels/stories, `1:1` grids), clear visual breathing room, readable headline hierarchy, and crisp legible sans-serif across every small element.
    - **Fresh Gallery Template Refresh:** Periodically import the **top 5 newest Canva-launched templates** from `canva.com/templates` into **`Future Vision Computers`**, tag them here (`Template ID -> Saved ID | Aspect | Palette | Typography | Layout`), and always `copy-design` -> `edit-design`.
 
+## Used template log (Path A jobs)
+
+- 2026-12-21, nerdit-job-mxww7b5w-5noo (SQL indexing Reel): gallery template `EAFTUh2DlIU` (black-blue futuristic technology course Instagram Story, 1 page, 9:16) opened into design `DAHeVkKXUak`, duplicated to 7 scenes. Do not reuse.
+
+- 2026-12-26, nerdit-job-my3znrx3-o8s8 (TypeScript + React system design Reel): gallery template `EAGzui8wiAk` (Blue Modern AI Technology Your Story, 1 page, moving background, 9:16) opened into design `DAHezR61YDk`, duplicated to 8 pages. Do not reuse.
+
 ## 6. Live Reel Music Trends, Hooks & Coding/Workspace Stock Inspiration (Pre-Reel Check)
 
 Before generating or packaging any **Instagram Reel (`9:16`)**, always fetch live music velocity, trending Reels formats, and real tech/workspace visual inspiration across these reference sources rather than exporting silent video (`Audio: False`) or reusing stale static layouts:
@@ -192,3 +198,45 @@ erdit-job-mxrhxe2b-7dpf); one-page static story template customized in Canva. It
 - 2026-12-21 | Future Vision Reel (Power BI Dashboard in 3 Steps, job futurevision-job-mxwuzy7w-g80i): gallery `EAGJbxK9BQo` (Cream Minimalist Social Media Tips Instagram Reel) -> design `DAHeVf2ftYo`. NOT finished: Canva MCP "Not allowed to edit/access this design" (connector account differs from Chrome account). Retired; do not reuse.
 - 2026-12-21 | NERDIT Reel (GPT-Live-1.2 full-duplex video, job nerdit-job-mxwva8nw-vbt7): gallery `EAGLVYbCl38` (Dark Blue and Pink Futuristic Technology Background Instagram Story) -> design `DAHeVjP2ZuM`. NOT finished: Canva MCP "Not allowed to access design" (connector account differs from Chrome account). Retired; do not reuse.
 - 2026-12-19 | NERDIT YouTube thumbnail (Introduction to Agentic AI) | gallery `EAHJK0kpsVU` (Blue and White Modern AI Tools YouTube Thumbnail, 1280x720 16:9) -> design `DAHeLgODv5o`. USED, retired from reuse.
+- 2026-12-21 | Shaurya Creation Reel (Ethnic & Designer Apparel step by step, job shaurya-creation-job-mxww2ifu-j69k): gallery `EAGwBvs0xoE` (Fashion Style Transformation Instagram Reel in Minimal Style) -> design `DAHeVgfPZic`. NOT finished: Canva MCP opens it but the page is a video page ("unsupported", no editable elements; only add_text works) and its footage is a stock woman holding a phone, not a Shaurya garment. Retired; do not reuse.
+- DAHeWg7yDWE (EAGYkwsAdqg blue/white bold gradient tech story) — futurevision Python automation reel, 2026-12-21
+
+- DAHeWiWzyVs - Yellow Brown Bold Fashion Instagram Story (EAHN7Qn2beQ), 9:16, used for Shaurya Creation reel "Master Ethnic Wear in 4 Steps" (2026-12-21)
+
+- `DAHeWobOCgg` (2026-12-21, Shaurya Creation job mxx41q1x-gc0k): "Brown Modern Fashion Instagram Story" (template EAHMmXVBfqw), 5-scene 9:16 Reel, maroon band + amber condensed words, owner photos.
+- `DAHeWrnd-9E` (2026-12-21, Shaurya Creation job mxx5w6pg-1j4z): "Red Modern Fashion Instagram Story" (template EAHNoJESir0), 6-scene 9:16 Reel (30 s), maroon/amber/cream, owner photos MAHeLoX9iuk/MAHeLmKr020/MAHeLs4ZDzU, cream end card.
+
+- 2026-12-21 NERDIT SQL indexing Reel: gallery EAGcwAeBxUI (Black/Blue AI Instagram Story) -> design DAHeWtCk_pU, 6 scenes
+
+- 2026-12-21 `DAHeWtrSwB8` (from EAFTUh2DlIU, Black Blue Futuristic Technology Course Instagram Story, 9:16) used for NERDIT job mxx5r29y-4zab, Git undo cheat-sheet Reel (6 scenes).
+
+- 2026-12-22 DAHebaoQ6Sg: Blue/White Modern Business Instagram Story (gallery EAHOzurNYm0), used for the Future Vision Tally GST Reel (indigo/red recolor).
+
+- 2026-12-22 akruti-sarees article cover (How to Choose Bridal & Festive Sarees): Canva template EAFwvu9lRq8 (Dark Blue/Yellow Saree Shop YouTube Thumbnail, 16:9) -> design DAHebTaqK8o
+- 2026-12-22 futurevision article cover (Computer Courses After 12th in Surat, job mxy9tor2-fgmm): gallery `EAHTs4rm6Zc` (Blue White and Navy Modern Digital Marketing Course YouTube Thumbnail, 16:9) -> design `DAHebWTkKIk`. USED, retired from reuse.
+
+- 2026-12-22 NERDIT Flask API Reel: `DAHebcVL7X4` (gallery template EAHY2Gfezxk, Blue Cyan Neo Digital Story; recoloured navy/teal, 7 scenes).
+- DAHebRs36sE: Brown and White Modern Fashion Instagram Story (EAHN6plNuoU), used for Shaurya Creation 'Haldi or Sangeet' Reel, 2026-12-22
+- 2026-12-23 Future Vision Excel cleanup Reel (job futurevision-job-mxzp2vgk-0rnx): gallery `EAGSB5GyUKU` (Black and Blue Modern IT Technology Solutions Instagram Story, 9:16) -> design `DAHehXPvW2o`, 6 scenes, recoloured indigo/red. USED, retired from reuse.
+
+- 2026-12-23 NERDIT LangGraph + MCP Reel (job nerdit-job-mxzpakne-nyfb): gallery `EAHZ9Codn8I` (Teal and Black Futuristic Technology Instagram Story, 9:16) -> design `DAHehSaru3M`, 7 scenes, tinted navy/teal. USED, retired from reuse.
+
+- 2026-12-23 Shaurya Creation "6 Kurti Cuts" Reel (job shaurya-creation-job-mxzpkwfh-mf2a): gallery `EAHOaatEoqo` (Brown Modern Fashion Instagram Story, 9:16) -> design `DAHehZKJAk8`, 9 scenes, maroon/amber/cream, owner photo on cover, cut drawings as Canva shapes. USED, retired from reuse.
+
+- 2026-12-24 Future Vision VLOOKUP vs XLOOKUP Reel (job futurevision-job-my14htx3-v228): gallery `EAElBccXEJs` (Minimal Beige Gradient UI Question Instagram Story, 9:16) -> design `DAHenTcywxc`, 8 pages (7 scenes + cover), indigo/red on off-white, template photo removed. USED, retired from reuse.
+
+- 2026-12-24 akruti-sarees article cover (Akruti Sarees Checklist & Real Project Examples, job akruti-sarees-job-my14n06u-aug8): gallery `EAF7bLiFyCI` (Cream and Yellow Colorful Bridal Saree Sale YouTube Thumbnail, 16:9) -> design `DAHenfAJXeQ`; own product photo Ak-992 (`MAHenZeySc8`). USED, retired from reuse.
+
+- 2026-12-24 NERDIT Docker to Cloud Run checklist Reel (job nerdit-job-my14quc7-zlq3): gallery `EAGQDGxKpkA` (Blue Futuristic Technology Background Instagram Story, 9:16) -> design `DAHenYdBT6s`, 13 pages (12 scenes + cover), navy/teal. USED, retired from reuse.
+- 2026-12-24 Shaurya Creation "Take your size with one tape" Reel (job shaurya-creation-job-my14x9xp-gj0u): gallery `EAF6sDDpOac` (Beige Minimalist Typographic Women's Fashion Instagram Story, 9:16) -> design `DAHenSGztM4`, 8 scenes, maroon/amber/cream, owner photos. USED, retired from reuse.
+
+- 2026-12-25 Future Vision Power BI 3 steps Reel (job futurevision-job-my2k0dgc-cq90): gallery `EAGhogQZ2Tw` (Blue and White Minimalist Technology Instagram Story, 9:16) -> design `DAHetcvUerM`, 8 pages (7 scenes + cover), indigo/red on off-white. USED, retired from reuse.
+- 2026-12-25 NERDIT AI portfolio Reel (job nerdit-job-my2k82nx-xekx): gallery `EAGYk_7C4wA` (Navy Blue Modern AI Technology Business Story, 9:16) -> design `DAHetVQxO0c`, 8 pages (7 scenes + cover), navy/teal. USED, retired from reuse.
+
+- 2026-12-25 Shaurya Creation "Which fabric for which day" Reel (job shaurya-creation-job-my2kejah-20z8): gallery `EAE4fg1mjoc` (Cream Aesthetic Fashion Style Instagram Story, 9:16) -> design `DAHetT999fM`, 7 scenes, maroon/amber/cream, owner photos. USED, retired from reuse.
+
+- 2026-12-26 Future Vision fresher interview skills Reel (job futurevision-job-my3zdfw9-8unv): gallery `EAGzUCl9FbI` (White Tosca and Blue Playful Do's & Don'ts of Job Interviews Instagram Story, 9:16) -> design `DAHezd70eK8`, 8 pages (7 scenes + cover), indigo/red on off-white, clip and scalloped borders kept. USED, retired from reuse.
+
+- 2026-12-26 akruti-sarees article cover (Common Mistakes in Bridal & Festive Sarees, job akruti-sarees-job-my3zjuf4-l5g6): gallery `EAE2cI5ES4A` (Brown Minimalist Beauty Blog Banner, 16:9) -> design `DAHezaaATuo`; light cream page, maroon/gold, own product photo Ak- 1040 Magic Ajrakh (`MAHezTYGDVo`), template photo removed. USED, retired from reuse.
+
+- 2026-12-26 Shaurya Creation "4 Winter Wedding Colours" Reel (job shaurya-creation-job-my3zz9n9-zq3k): gallery `EAFsU2I1R50` (White Vintage Winter Clothing Fashion Instagram Story, 9:16) -> design `DAHezRbiad0`, 7 pages, maroon/amber/cream, owner photos. USED, retired from reuse.

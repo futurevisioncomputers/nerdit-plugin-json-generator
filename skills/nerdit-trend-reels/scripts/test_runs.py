@@ -111,6 +111,20 @@ def test_take_download_refuses_an_old_file(tmp_path):
         take_download(new_run("daily", "x", date(2026, 11, 25)), downloads)
 
 
+def test_take_download_refuses_when_another_download_lands_close_behind(tmp_path):
+    import os, time
+    downloads = tmp_path / "Downloads"
+    downloads.mkdir()
+    ours, other = downloads / "Presenter_speaking_720p.mp4", downloads / "Fabric_rolls_on_shop_table.mp4"
+    other.write_bytes(b"not ours")
+    ours.write_bytes(b"ours")
+    now = time.time()
+    os.utime(other, (now - 3, now - 3))   # another process saving an unrelated clip 3 s before ours
+    os.utime(ours, (now, now))
+    with pytest.raises(FileNotFoundError, match="landed within"):
+        take_download(new_run("daily", "x", date(2026, 11, 25)), downloads)
+
+
 def test_recent_choices_newest_first(tmp_path):
     for day, course in (("2026-11-23", "c1"), ("2026-11-25", "c3"), ("2026-11-24", "c2")):
         run = new_run("daily", course, date.fromisoformat(day))

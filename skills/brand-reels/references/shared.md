@@ -8,6 +8,10 @@ short version the checkers follow. When the two differ, the Doc wins: update thi
   beat, the full sheet held for 3 s at the end so people save it.
 - 15 to 45 s. Quiz reels under 20 s with a 3 s pause before the answer.
 
+## Language (owner, 21 Dec 2026, all three brands)
+- **Everything on screen and in writing is English only.** That covers **on-screen text, titles, covers, end cards, burned-in captions, and written captions** for Future Vision, NERDIT, and Shaurya Creation.
+- **Hinglish is just for the voice.** Only the spoken voice (`voice` / `voiceoverScript`) uses Hinglish.
+
 ## First 3 seconds
 - Open on the result, the problem or the question. Never a logo, title card or greeting.
 - Hook words on screen from 0 s, 8 words or fewer, in the hook zone (270 to 600 px from the top).
@@ -42,7 +46,7 @@ short version the checkers follow. When the two differ, the Doc wins: update thi
   unlabeled realistic AI content is not recommended to new viewers (Instagram, announced 2 Dec 2026).
 
 ## Audio, caption, ask, hashtags
-- Our own voice or licensed music from the app's library.
+- Our own Hinglish voice or licensed music from the app's library. Everything visible or written (captions, hooks, covers, end cards) is English only.
 - One ask, in the last 3 s: comment, save or share. Never ask for likes.
 - A keyword-comment ask ("Comment NOTES") only when the file exists and the auto-reply is on.
 - Caption ends with a question. No web link: write "link in bio". 4 or 5 hashtags.

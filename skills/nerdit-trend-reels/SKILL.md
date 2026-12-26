@@ -1,13 +1,14 @@
 ---
 name: nerdit-trend-reels
 description: >
-  Makes a 15-second Trend Reel for NERDIT's social accounts: collects today's AI-and-jobs news, keeps only safe
-  stories two outlets confirm, picks the best idea, has the Flow presenter "Dev" say a checked script (Google
-  Flow in the owner's Chrome), checks what Dev actually said, adds the news card, captions and course end card,
-  and uploads the Reel to the admin's Social posts as a PENDING post for the owner's one-tap Approve. Never presses
-  Approve. Use when the owner says "make trend reel", "weekly trend reel" or "trend reel about <story>". Also runs
-  by itself Monday, Wednesday, Friday (daily) and Saturday (weekly) ("nerdit-trend-reels: scheduled run, kind ...",
-  started by Task Scheduler).
+  Makes a 15-second Trend Reel for NERDIT's social accounts: picks a real AI tool/model feature or install step
+  that a live course teaches (default), or falls back to today's AI-and-jobs news kept only when two outlets
+  confirm it, picks the best idea, has the Flow presenter "Dev" say a checked script (Google Flow in the owner's
+  Chrome), checks what Dev actually said, adds the news/feature card, captions and course end card, and uploads
+  the Reel to the admin's Social posts as a PENDING post for the owner's one-tap Approve. Never presses Approve.
+  Use when the owner says "make trend reel", "weekly trend reel", "trend reel about <story>" or "reel about this
+  feature/tool". Also runs by itself Monday, Wednesday, Friday (daily) and Saturday (weekly)
+  ("nerdit-trend-reels: scheduled run, kind ...", started by Task Scheduler).
 ---
 
 # NerdIT Trend Reels
@@ -55,15 +56,20 @@ Kind: `daily` (Mon/Wed/Fri, or "make trend reel") or `weekly` (Saturday, or "wee
    (avatar, top right) and read "N Google Flow credits". `runs.py credits <N>`: exit 1 → write the report "Flow
    credits run out until <reset date>" and stop. Write `<run>/run.log` lines as you go (credits before, each step)
    with the Write and Edit tools, never `echo >>` in Bash.
-2. **Collect.** `collect.py --days 2 --out <run>/trends.json` (weekly: `--days 7`).
-3. **Check.** Save the live courses from `mcp__nerdit__catalogue_status` (`state: live`) to `<run>/courses.json` as
-   `[{"id", "title", "slug"}]` (course URL `https://nerdit.in/course/<slug>/preview`). Follow
-   `references/editorial.md`: find each story's original article with WebSearch (Google News links are empty pages),
-   read it with WebFetch (never in Chrome), keep only stories that pass, write `<run>/checked.json`, and run
-   `checked_check.py <run>` until it passes (two different sites, fresh, live course, numbers and quotes confirmed on
-   the outlets' pages; a "could not read" warning is fine, an error is not). Nothing kept → report "No safe story
-   today; no credits spent." and stop. `gemini_check.py <run>` (Gemini through the Antigravity CLI `agy`) is an
-   optional tool the owner may run by hand; it is never in a scheduled run, because it passed 0 of 2 replays
+2. **Collect.** Save the live courses from `mcp__nerdit__catalogue_status` (`state: live`) to `<run>/courses.json`
+   as `[{"id", "title", "slug"}]` (course URL `https://nerdit.in/course/<slug>/preview`) first — a feature idea
+   needs this to pick a course. Then, only if no good feature idea turns up, `collect.py --days 2 --out
+   <run>/trends.json` (weekly: `--days 7`) for the `news` fallback.
+3. **Check.** Follow `references/editorial.md`, `feature` kind first: pick a live course's own tool/model, read its
+   official docs/changelog/blog page with WebFetch (never in Chrome) for a real, current, one-minute step, write it
+   to `<run>/checked.json` → `kept` with `kind: "feature"`. Only when no `feature` idea clears the bar (no live
+   course fits, or the steps cannot be confirmed on the tool's own page), fall back to `kind: "news"`: find each
+   story's original article with WebSearch (Google News links are empty pages), read it with WebFetch, keep only
+   stories that pass (two different sites, fresh, live course, numbers confirmed). Either way run `checked_check.py
+   <run>` until it passes (numbers and quotes confirmed on the outlets'/tool's pages; a "could not read" warning is
+   fine, an error is not). Nothing kept → report "No safe feature or story today; no credits spent." and stop.
+   `gemini_check.py <run>` (Gemini through the Antigravity CLI `agy`) is an optional tool the owner may run by hand
+   for a `news` check; it is never in a scheduled run, because it passed 0 of 2 replays
    (`docs/superpowers/specs/2026-11-28-phase5-replay.md`: it can search but not read pages).
 4. **Ideas.** 3 ideas, `chosen` and `reason` in `<run>/ideas.json`; check `runs.py recent` first.
 5. **Script.** First write 3 hook options for the line's first sentence, from 3 different formulas in

@@ -7,6 +7,33 @@ HERE = Path(__file__).resolve().parent
 DATA = json.loads((HERE.parent / "references" / "brands.json").read_text(encoding="utf-8"))
 PRICE = re.compile(r"(₹|\brs\.?\s*\d|\binr\b|\d+\s*/-)", re.IGNORECASE)
 LINK = re.compile(r"(https?://|www\.)", re.IGNORECASE)
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+HINGLISH_WORDS = re.compile(
+    r"(?<![a-z0-9])("
+    r"karo|karein|karenge|karta|karti|karte|kya|kaise|kaunsa|kaunsi|kaunse|"
+    r"kyun|kyunki|nahi|nhi|aapka|aapki|aapke|aapko|apna|apni|apne|"
+    r"humara|hamara|humko|dekho|seekho|seekhein|banao|banaya|banayein|"
+    r"likho|likhega|pucho|poochho|poochha|poochhte|poochte|batao|bataiye|"
+    r"chahiye|milega|kahan|pehle|ruko|zyadatar|galti|galat|dhundo|lagenge|"
+    r"bharo|chhodo|pehnein|peheno|pehente|tareeka|tarika|sawaal|bhejenge|"
+    r"bhejo|samjho|samajh|kharidne|seedha|bharosa|haath|paas|pakka|aata|"
+    r"bachate|dikhata|pehchana|bante|badla|ghante|mein|hain|dost|wali|wala|"
+    r"waali|waala|sirf|saath|yaad|abhi|phir|lagte|rahi|raho|baad|sakte|hoga|hogi|honge|"
+    r"ki|ka|ke|ya"
+    r")(?![a-z0-9])",
+    re.IGNORECASE,
+)
+
+
+def english_only_issue(text: str) -> str | None:
+    """Owner 2026-12-21: everything on screen, titles, covers, end cards, and captions is English only; Hinglish is for voice only."""
+    s = str(text or "")
+    if DEVANAGARI.search(s):
+        return "uses non-English script (English only; Hinglish is for voice only)"
+    m = HINGLISH_WORDS.search(s)
+    if m:
+        return f"uses Hinglish word {m.group(0)!r} (English only on screen, titles, covers, end cards, and captions; Hinglish is for voice only)"
+    return None
 
 
 def say(line: str) -> None:

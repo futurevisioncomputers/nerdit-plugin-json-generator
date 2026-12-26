@@ -183,7 +183,7 @@ Flash, 720p), so check the Trend Reels budget first (`runs.py credits`, nerdit-t
   dive", "It's not just X, it's Y"). The error names the plain word to use.
 - LinkedIn captions also pass the human score (social-craft `humanscore.py`, at least 50): a real
   number or name, sentences of different lengths, plain words.
-- Hinglish in Roman script is fine on Instagram and Facebook. On-screen text is always English.
+- All captions (Instagram, Facebook, LinkedIn, Pinterest, YouTube), titles, covers, end cards, and on-screen text must be **English only** (no Devanagari or Roman Hinglish). Hinglish is strictly for the spoken voiceover.
 - Every number in a caption or slide appears in the lesson. No invented results, numbers or
   student claims; nothing that contradicts the lesson.
 - Stories take no caption, except on Pinterest.
