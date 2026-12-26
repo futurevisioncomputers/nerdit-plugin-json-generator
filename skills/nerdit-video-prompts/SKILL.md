@@ -24,6 +24,11 @@ e.g. `<course folder>/video-prompts`. Needs the `nerdit-story-video` and `nerdit
 skills beside this one (it reuses their section reader and Title Case), and Playwright Chromium
 for `--overlays`.
 
+**Video style (owner, 2026-12-26).** Before the shot lists, read
+`brand-studio-plugin/skills/brand-playbook/video-craft.md` (sections 2 and 3). Keep one everyday object as the metaphor
+through all shots of a topic, let each shot change that object, and end on a shot that shows the whole idea. The fixed
+people, the shot length and the checks below win. If `brand-studio-plugin` is not next to this plugin, skip this and say so.
+
 ## 1. Briefs
 
 `python scripts/topic_briefs.py --course <course_output.json> --out <dir> [--media-plan <workdir>/media-plan.json]` writes

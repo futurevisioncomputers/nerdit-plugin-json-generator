@@ -36,6 +36,11 @@ Run `python scripts/walkthrough.py decide --text "<context>" [--aspect 16:9|9:16
 
 **Use latest animated flowgraphs everywhere a flow is explained** — never emit static flat boxes connected by plain straight arrows.
 
+**Video style (owner, 2026-12-26).** Read `brand-studio-plugin/skills/brand-playbook/video-craft.md` (sections 2 to 4)
+and the styles `app-window` and `node-flow` in `brand-studio-plugin/brands/futurevision/video-styles.json`. Take from
+them: show the finished result first and then rewind, a step count on screen, zoom in on the cell or button that is used,
+wrong values turn red and then green, a green tick when a step is done. Use the NERDIT colours. If `brand-studio-plugin` is not next to this plugin, skip this and say so.
+
 ## Core Principles
 
 1. **Video Style**

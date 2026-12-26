@@ -27,6 +27,11 @@ needs `imageio-ffmpeg`, `playwright` (Chromium; an existing Playwright Chromium 
 from YouTube Studio (their own upload) and re-run the story-video split, or to make the pack
 without Reels.
 
+**Style and trends (owner, 2026-12-26).** Before step 0 read `brand-studio-plugin/skills/brand-playbook/video-craft.md` and `trends.md` (same folder), and `brand-studio-plugin/brands/nerdit/video-styles.json`. Use them to choose the visual device, the motion and the Reel
+format; the template, colour and caption rules below stay as they are. Portrait goes to Reels, Shorts and Stories;
+landscape goes to YouTube and Facebook. Parts of one course go out in order. Put the course link on the second line where
+links open (Facebook, YouTube, LinkedIn), and "link in bio" on Instagram. If `brand-studio-plugin` is not next to this plugin, skip this and say so.
+
 ## Steps
 
 0. **Top-5 New Canva-Launched Templates Only — Per-Post Distinct Color Style, Native Styling & Crisp Fonts.** Always follow `references/canva-template-catalog.md` inside Canva's **`Future Vision Computers`** workspace (`https://www.canva.com/templates/` -> open 5 newest distinct templates -> `copy-design` → `edit-design` → `export-design`):

@@ -31,6 +31,10 @@ The reference: `ref/face_drive.mp4` (10-30 s of the owner talking to camera, 108
 captions or logos; crop them out) and `ref/voice_ref10.wav` (about 10 s of clean speech). A longer
 face clip loops less visibly.
 
+**Style and trends (owner, 2026-12-26).** Before the plan, read `brand-studio-plugin/skills/brand-playbook/video-craft.md` and `trends.md` (same folder). For a short
+this means: the result or the problem is said and shown at 0 s, one idea, one ask, words on screen follow the voice, and
+the end card leads back to the first frame. The consent rule and the layout below stay as they are. If `brand-studio-plugin` is not next to this plugin, skip this and say so.
+
 ## 1. Plan
 
 `python scripts/shorts.py scaffold --course <course.json> --out <presenter>/<name>.plan.json [--lesson <id>]`

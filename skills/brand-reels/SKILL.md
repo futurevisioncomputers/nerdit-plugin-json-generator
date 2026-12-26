@@ -39,6 +39,10 @@ exits 1 when something is wrong. Fix the brief or the design, never the checker.
 
 1. **Pick the brand and the day's series** from `series.json`. Read `references/shared.md`, the brand's file and `references/formats.md`.
    If the idea is a carousel or a static post, turn it into a cheat-sheet reel.
+   Then read `brand-studio-plugin/skills/brand-playbook/video-craft.md` and `trends.md` (same folder), and pick a style from
+   `brand-studio-plugin/brands/<brand>/video-styles.json` whose `bestFor` fits: start from its `brief` and apply its
+   `changeNextTime`. A weekly series keeps its approved template and takes only the metaphor and the order of beats.
+   A numbered series is posted in order, with "3 of 20" in the title. The rule books win over a style and a trend.
 2. **Write the reel brief** as JSON, shaped like `examples/reel-brief.example.json`: hook (text, start, box), every
    shot (start, end, what we see, voice, on-screen text with its box in 1080 x 1920 pixels), one ask, caption,
    hashtags, `own_footage`, `file_ready`, `price_confirmed`, `voice_name` (the brand's Chirp 3 HD voice from
@@ -48,7 +52,7 @@ exits 1 when something is wrong. Fix the brief or the design, never the checker.
    Chirp 3 HD (`hi-IN-Chirp3-HD-Achird`; Shaurya Creation `hi-IN-Chirp3-HD-Aoede`), never by Google Flow. See
    `references/shared.md`. `reel_check.py` fails a brief that breaks it. One 1080p file per reel.
 3. **Check it:** `python <scripts>/reel_check.py brief.json`. Fix every `FIX:` line and run it again until it prints OK.
-4. **Film and edit** from the brief (Canva brand template for the series, or the owner's editor). Export the reel
+4. **Film and edit** from the brief (Canva brand template for the series, the owner's editor, or code animation for a one-off video). Export the reel
    and the key frames as PNG.
 5. **Write the cover brief**, shaped like `examples/cover-brief.example.json` (`kind` is `reel` for the 1080 x 1920
    cover or `youtube` for a 1280 x 720 thumbnail), and run `python <scripts>/cover_check.py cover.json`.
