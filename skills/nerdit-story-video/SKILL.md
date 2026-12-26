@@ -24,6 +24,12 @@ course JSON (the video lives in `<images>/video/`). Python needs `imageio-ffmpeg
 present). Keys, in the user's environment only, never in a plan or a message:
 `GOOGLE_TTS_API_KEY` (Cloud Text-to-Speech) and `PEXELS_API_KEY` (B-roll).
 
+**Video style (owner, 2026-12-26).** Before the plan, read `brand-studio-plugin/skills/brand-playbook/video-craft.md`
+(sections 2 and 3) and `brand-studio-plugin/brands/nerdit/video-styles.json`. Take from them: one metaphor that runs
+through the course, a visible count of the parts, work on screen that is real, a change between scenes that belongs to
+the story, and a recap frame with everything together. The lesson's facts, the vector rules and the checks below win.
+Name the topics in lesson order, so that parts cut for social posts can go out in the same order. If `brand-studio-plugin` is not next to this plugin, skip this and say so.
+
 ## 1. Plan
 
 **Lessons written with a video part.** When the chapter generator's workdir holds a

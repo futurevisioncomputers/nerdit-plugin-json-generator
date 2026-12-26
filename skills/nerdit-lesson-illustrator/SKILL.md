@@ -34,6 +34,11 @@ that did not run. No tool: hand over the prompt sheet and say so. The scripts ne
 House style, planning rules and visual-check criteria: `references/style.md`. Read it before
 planning and before checking.
 
+**Picture style (owner, 2026-12-26).** `brand-studio-plugin/skills/brand-playbook/video-craft.md` (section 2) says what
+the owner's visuals share: one metaphor, one idea in each picture, a visible count of steps, real work with sample data,
+one accent colour. Use it for the brief of a slot. `references/style.md` and the lesson's facts win; a yearly design trend
+is for social posts, never for a teaching diagram. If `brand-studio-plugin` is not next to this plugin, skip this and say so.
+
 ## Run 1 — plan
 
 1. Locate the course JSON. New course: `course-<chapter>_output.json` from the chapter generator's

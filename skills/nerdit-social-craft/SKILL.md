@@ -22,6 +22,9 @@ wrong and exits 1; fix the words, never the checker.
 
 ## Write a hook
 
+Formats that people know this week are in `brand-studio-plugin/skills/brand-playbook/trends.md` (skip it when that folder
+is not there, or when the date in its heading is too old). A trend format still needs a hook that passes the score below.
+
 1. Read `references/hooks.json`: formulas with a template, an example, the on-screen version, what each is for,
    and its trap. Formulas 1, 6, 15 and 25 of the source pack are left out (they need a result NERDIT does not have).
 2. Write **3 hooks from 3 different formulas**, one per line in a text file. On-screen hooks are English, 5 to 12

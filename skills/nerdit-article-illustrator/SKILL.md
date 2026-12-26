@@ -23,6 +23,11 @@ Inputs, in one work folder (for example `~/.nerdit-social/articles/<slug>/`):
 - For each id in its `relatedCourseIds`, that course's JSON: admin course editor -> **Export output JSON**
   (or the chapter generator's `course-<chapter>_output.json`).
 
+**Video and picture style (owner, 2026-12-26).** `brand-studio-plugin/skills/brand-playbook/video-craft.md` (section 2)
+says what the owner's visuals share; `references/style.md` wins. When a long landscape video of ours explains the same
+topic, name its YouTube link in the handover, so the owner can add one line "Watch the video" to the article: the article
+page shows no player. If `brand-studio-plugin` is not next to this plugin, skip this and say so.
+
 ## Run 1 - plan
 
 1. `python scripts/article_outline.py --article <work>/article.json`: the sections (§) and anchor lines (¶).
