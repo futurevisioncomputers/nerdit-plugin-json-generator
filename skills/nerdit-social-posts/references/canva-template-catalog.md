@@ -165,6 +165,10 @@ Avoid generic flat boxes or look-alike palettes by planning a **4-Axis Creative 
 
 - 2026-12-26, nerdit-job-my3znrx3-o8s8 (TypeScript + React system design Reel): gallery template `EAGzui8wiAk` (Blue Modern AI Technology Your Story, 1 page, moving background, 9:16) opened into design `DAHezR61YDk`, duplicated to 8 pages. Do not reuse.
 
+- 2026-12-28 NERDIT ChatGPT sound generation Reel (job nerdit-job-my6ub9vr-j8t4): gallery `EAGvE0x4--E` (White Green Simple AI Technology Story, 9:16) -> design `DAHe_SNOaPo`, 8 pages (7 scenes + cover), navy/teal with off-white cards. USED, retired from reuse.
+
+- 2026-12-28 Shaurya Creation "Which Wedding Colour Is Yours?" Reel (job shaurya-creation-job-my6uiyc6-dj3x): gallery `EAHLluYhmkI` (Neutral Modern Fashion Collage Instagram Story, 9:16) -> design `DAHe_XcghaQ`, 8 pages (7 scenes + cover), maroon/amber/cream, owner photos. USED, retired from reuse.
+
 ## 6. Live Reel Music Trends, Hooks & Coding/Workspace Stock Inspiration (Pre-Reel Check)
 
 Before generating or packaging any **Instagram Reel (`9:16`)**, always fetch live music velocity, trending Reels formats, and real tech/workspace visual inspiration across these reference sources rather than exporting silent video (`Audio: False`) or reusing stale static layouts:
@@ -240,3 +244,32 @@ erdit-job-mxrhxe2b-7dpf); one-page static story template customized in Canva. It
 - 2026-12-26 akruti-sarees article cover (Common Mistakes in Bridal & Festive Sarees, job akruti-sarees-job-my3zjuf4-l5g6): gallery `EAE2cI5ES4A` (Brown Minimalist Beauty Blog Banner, 16:9) -> design `DAHezaaATuo`; light cream page, maroon/gold, own product photo Ak- 1040 Magic Ajrakh (`MAHezTYGDVo`), template photo removed. USED, retired from reuse.
 
 - 2026-12-26 Shaurya Creation "4 Winter Wedding Colours" Reel (job shaurya-creation-job-my3zz9n9-zq3k): gallery `EAFsU2I1R50` (White Vintage Winter Clothing Fashion Instagram Story, 9:16) -> design `DAHezRbiad0`, 7 pages, maroon/amber/cream, owner photos. USED, retired from reuse.
+- 2026-12-27 NERDIT disease-prediction recall Reel (job nerdit-job-my5et757-umhx): gallery `EAGgggbRwYI` (White and Blue Modern Minimalist AI Technology Instagram Story, 9:16) -> design `DAHe5eQnZSc`, 8 pages (7 scenes + cover), navy/teal. USED, retired from reuse. Gallery `EAGp9mijxqE` (design `DAHe5R7v4pU`) has no text elements; do not pick it again.
+
+- 2026-12-27 akruti-sarees article cover (Bridal & Festive Sarees Roadmap & Career Skills Guide, job akruti-sarees-job-my5f0uma-u2lh): gallery `EAGxZaG16E8` (Red And Orange Elegant Collection Launch Banner, 2:1) -> design `DAHe5W-0jTY`, resized to 16:9 as `DAHe5et70L0`; template model photos removed, own product photo Ak - 1037 Royal Chiffon (`MAHe5SOq4Zk`). USED, retired from reuse.
+
+- 2026-12-27 Shaurya Creation "Order in time" Reel (job shaurya-creation-job-my5f4oyr-r308): gallery `EAF7Fsfn_9I` (Brown White Elegant New Arrival Fashion Instagram Story, 9:16) -> design `DAHe5XEn3k0`, 8 pages (7 scenes + cover), maroon/amber/cream, owner photos. USED, retired from reuse.
+- 2026-12-28 akruti-sarees article cover (Ajrakh Handblock: Practical Guide, Skills, Fees & Career Scope, job akruti-sarees-job-my75rhdv-uqzq): gallery `EAHQj6drdGQ` (Yellow and Green Elegant Saree Collection Banner, 2:1) -> design `DAHfAuLBof4`, resized to 16:9 as `DAHfAvXyPwE`; light cream page, maroon/gold, template model photos replaced with own product photos Ak-733, Ak-781, Ak-776, Ak-726. USED, retired from reuse.
+
+- 2026-12-28 futurevision article cover (Business Analytics in Surat, job futurevision-job-my75vd1j-pozo): gallery `EAFL_--3WDk` (Blue Red Minimalist Business Strategy Course Blog Banner, 16:9) -> design `DAHfAlo1bgg`; light page, indigo/red, one FV logo, footer with centres + website. USED, retired from reuse.
+
+- 2026-12-28 NERDIT article cover (Agentic AI: Practical Guide, Skills, Fees & Career Scope, job nerdit-job-my75z8xo-m417): gallery `EAHJy-LRjfU` (Blue and White Modern AI Technology YouTube Thumbnail, 16:9) -> design `DAHfAth-nEE`; light off-white page, navy/teal, one NerdIT logo, NERDIT.IN footer. USED, retired from reuse.
+- 2026-12-29 NERDIT AI agent checks Reel (job nerdit-job-my89p2zp-nsjp): gallery `EAGhuK9JKWA` (Blue and Black Modern The Future Of Artificial Intelligence Instagram Story, 9:16) -> design `DAHfFVlsglA`, 8 pages (7 scenes + cover), navy/teal. USED, retired from reuse.
+
+- 2026-12-29 akruti-sarees article cover (Ajrakh Handblock: Fabric, Craft, Styling & Buying Guide, job akruti-sarees-job-my89vi9u-6h79): gallery `EAE6c42Ryn8` (Brown Cream Minimalist Fashion Collections Blog Banner, 16:9) -> design `DAHfFQ3VwRM`; light cream page, maroon/gold, template model photo replaced with own product photo Ak-1068 (`MAHfFcWz72w`, printed caption cropped off). USED, retired from reuse.
+- 2026-12-29 futurevision article cover (AutoCAD Classes in Surat, job futurevision-job-my89zbkx-zzvj): gallery `EAF6KsGgr8E` (Blue Geometric Marketing Strategy Workshop Blog Banner, 16:9) -> design `DAHfFQXoNMA`; light page, indigo/red, one FV logo, centres + website footer. USED, retired from reuse.
+
+- 2026-12-29 Shaurya Creation "Count Back From Your Function Date" Reel (job shaurya-creation-job-my8a38i3-6hdm): gallery `EAFt7xGQ4FU` (Brown and White Elegant Women's Fashion Your Story, 9:16) -> design `DAHfFawAxMM`, 8 pages (7 scenes + cover), maroon/amber/cream, owner photos, template model photo removed. USED, retired from reuse.
+- 2026-12-29 akruti-sarees article cover (Kota, Chanderi & Linen Sarees: Daily & Office Wear Wholesale Guide, job akruti-sarees-job-my8amica-xy1j): gallery `EAFAs6po4S4` (Brown Neutral Minimalist Web Design Blog Banner, 16:9) -> design `DAHfFVBeZLA`; light cream page, maroon/gold, template photos replaced with own product photos (Ak-1019 Kota, Pure Chanderi spray batik, Ak-1023 Linen Kalamkari). USED, retired from reuse.
+
+- 2026-12-29 futurevision article cover (Computer Classes in Adajan / Pal Centre, job futurevision-job-my8ap3ag-5dwy): gallery `EAGrPXcwvWA` (Yellow and Blue Minimalist Illustration Education Blog Banner, 16:9) -> design `DAHfFbv_n4Y`; light page, indigo/red, one FV logo, centres + website footer. USED, retired from reuse.
+
+- 2026-12-29 futurevision article cover (Computer Basics & Generative AI for Office Work in Surat, job futurevision-job-my8j2301-gnw2): gallery `EAF6ls9KI1Q` (Green White Orange Modern Geometric Online Training Banner, 2:1) -> design `DAHfGdOcod8`, resized to 16:9 as `DAHfGcauiy4`; light page, indigo/red, one FV logo, centres + website footer. USED, retired from reuse.
+
+- 2026-12-30 NERDIT AI model code vs weights Reel (job nerdit-job-my9p5vc8-va4s): gallery `EAGyPAM5Vls` (Blue Modern Technology Your Story, 9:16) -> design `DAHfLQuTW_I`, 8 pages (7 scenes + cover), navy/teal. USED, retired from reuse.
+
+- 2026-12-30 akruti-sarees article cover (Chiffon Georgette: Fabric, Craft, Styling & Buying Guide, job akruti-sarees-job-my9pdcj1-kltm): gallery `EAGLxjUymoY` (Brown Minimalist Simple Social Media Tips Blog Banner, 16:9) -> design `DAHfLaTXY-E`; light cream page, maroon/gold, template photo replaced with own product photos Ak-1058 Classic Georgette and Ak-1059 Classic Chiffon (printed captions cropped off). USED, retired from reuse.
+
+- 2026-12-30 futurevision article cover (Video Editing Course in Surat, job futurevision-job-my9ph7zt-y3xr): gallery `EAHY1hBLuPU` (Video Editing for Beginners YouTube Thumbnail in Light Blue Black Neo Digital Style, 16:9) -> design `DAHfLWSwpRU`; light blue page, indigo/red, one FV logo, centres + website footer. USED, retired from reuse.
+
+- 2026-12-30 Shaurya Creation "Haldi vs Sangeet, What to Wear" Reel (job shaurya-creation-job-my9pjs83-wael): gallery `EAGFlUFI40o` (Beige Collage New Collection Fashion Instagram Story, 9:16) -> design `DAHfLXmAOow`, 8 pages (7 scenes + cover), maroon/amber/cream, owner photos, template model photos removed. USED, retired from reuse.
