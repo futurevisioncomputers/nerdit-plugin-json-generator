@@ -24,6 +24,7 @@ Each visual in an article automatically rotates through a **different** layout v
 
 **Content rules:**
 - **2–3 images per article** (`journey`, `bands`, `data`, `story`, `chart`, **`contrast`** (`✕` mistake vs `✓` better), **`decision-grid`** (`✓` / `—` rule matrix with clear outcome) — max 1 per style).
+- **Schema guardrails (`article_motion.py`):** `data` highlight ops must use `{"op": "highlight", "rows": [0]}`; never use icon `'star'` (allowed: `'check'`, `'target'`, `'bolt'`, `'play'`, `'group'`, `'briefcase'`, `'book'`, `'file'`, `'screen'`, `'filter'`, `'code'`, `'terminal'`, `'table'`).
 - **Mobile-first high-contrast rendering:** `680 px` CSS viewport (`1360 px` retina PNG) so text stays crisp and large on phones; never fade inactive cards below `0.9` opacity or use grayscale on readable steps.
 - **Teach, don't decorate.** Every word, number, and table cell must come directly from the article text.
 - **No colliding shapes or clipped labels.** Always visually inspect rendered PNGs before uploading.

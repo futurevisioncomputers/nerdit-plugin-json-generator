@@ -59,3 +59,11 @@ page shows no player. If `brand-studio-plugin` is not next to this plugin, skip 
 4. Cover & social/article design visuals (**Canva Templates Only — Categorize First, Then Apply Category Ratios & Rotated Style**): Follow `../nerdit-social-posts/references/canva-template-catalog.md` — categorize the visual first (Blog Article Cover `16:9` / Multi-Course Collage `4:5` / Course Spotlight / Newsflash), apply its trending image ratio & `55:45`–`60:40` visual-to-text split on an existing Canva template in **`Future Vision Computers`** (rotating `DAHcvugIfdw`, `DAHcvjEb53c`, `DAHcvlmiBfs`, `DAHcvoURcbM`, `DAHcvtkAuPQ`), update the article title banner, tag, official **NerdIT logo** (`MAHcv-kLkA4`), and topic image object via `edit-design` → `export-design` with clean geometric sans-serif labels, then upload in "Cover image". **Never generate new article design templates from AI tools or `create-design`.** (In-body conceptual SVG figures matching exact article labels continue using `course_figures.py` / `figures.md`.)
 
 Tests: `cd skills/nerdit-article-illustrator/scripts && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q`
+
+## Lessons Learned (Continuously Updated)
+- **`data` motion op schema:** pass `{"op": "highlight", "rows": [0]}` — omitting `"op"` fails with `unknown op None`.
+- **Valid `nerdit-motion` icons:** `'star'` is invalid (`unknown icon 'star'`); use `'check'`, `'target'`, `'bolt'`, `'play'`, `'group'`, `'briefcase'`, `'book'`, `'file'`, `'screen'`, `'filter'`, `'code'`, `'terminal'`, or `'table'`.
+- **Mobile-first contrast:** render Brand Studio article visuals at `680 px` CSS (`1360 px` PNG) with stacked cards (`1fr`), bold readable sizes, and `opacity >= 0.9` (no grayscale/ghost fading).
+- **Theme sync between preview and images:** read `brand.creative.primaryColor` / `accentColor` dynamically in `ArticlePreviewModal.tsx` — hardcoded Tailwind teal makes non-NERDIT brands look mismatched.
+- **CSS braces in Python:** inside non-f-string CSS blocks in `article_motion.py`, use single `{` / `}` (escaped `{{` / `}}` silently breaks layout selectors like `timeline-spine` and `split-poster`).
+- **Two reusable NERDIT course-visual patterns:** `contrast` (`✕` Mistake vs `✓` Better) and `decision-grid` (`✓` / `—` rule matrix with outcome) work across Future Vision, NERDIT, and retail guides.
