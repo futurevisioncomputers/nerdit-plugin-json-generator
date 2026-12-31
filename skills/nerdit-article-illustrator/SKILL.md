@@ -16,7 +16,9 @@ Python scripts. Do the steps in order; `scripts/…` paths are relative to this 
 
 Scripts live in `scripts/`; run them with `python <script>` and absolute paths. Read every output:
 a `PROBLEM` line or a non-zero exit means stop and fix it, never skip it. House style:
-`references/style.md` (read it before planning).
+`references/style.md` (read it before planning) and **`references/daily-templates.md`** (mandatory
+daily rotation of 5 visual variants, 5 cover layouts, 5 article structures, brand rule-book palettes,
+and Akruti Sarees' 5 live catalogue reference links rule).
 
 Inputs, in one work folder (for example `~/.nerdit-social/articles/<slug>/`):
 - `article.json`: Articles -> Edit -> **Download JSON** in the admin.
