@@ -858,14 +858,16 @@ version (1 for a new course, +1 whenever any file changes).
 The admin imports one zip per course version. Build it last, after the images are applied
 (illustrator `apply`) and the story video is built, so their files are inside:
 
-    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/make_bundle.py" --course <workdir>/pack/course-<chaptername>_output.json --pack <workdir>/pack --images <images folder> --slug <course-slug> --version <n> --out-dir <workdir>/bundle
+    python "${CLAUDE_PLUGIN_ROOT}/skills/nerdit-chapter-generator/scripts/make_bundle.py" --course <workdir>/pack/course-<chaptername>_output.json --pack <workdir>/pack --images <images folder> --slug <course-slug> --version <n> --out-dir <workdir>/bundle [--youtube-url <url>]
 
 It writes `<workdir>/bundle/<course-slug>-bundle-v<n>.zip` (course JSON, `media/images/`,
-`media/files/`, `videos/clips.json` with an empty `youtube` link per clip, the video
-description and thumbnail, `bundle.json`) and checks it with `check_bundle.py`. Exit 2 = a
-lesson links an image or file that does not exist: produce it, never delete the link to pass.
-Exit 1 = the check failed: each `FAIL` line names the file. MP4s never go in the bundle; staff
-upload them to YouTube and paste the links into `videos/clips.json` or the admin's Videos box.
+`media/files/`, `videos/clips.json` — always included even before video build so staff have the
+option to add the YouTube video link while uploading in the NERDIT application — the video
+description and thumbnail when built, and `bundle.json` with `videoOptions.allowYoutubeLink: true`)
+and checks it with `check_bundle.py`. Exit 2 = a lesson links an image or file that does not exist:
+produce it, never delete the link to pass. Exit 1 = the check failed: each `FAIL` line names the
+file. MP4s never go in the bundle; staff upload them to YouTube and paste the links into
+`videos/clips.json` or the admin's Videos box (or pass `--youtube-url` when building the bundle).
 A course without practice files uses `<workdir>` as `--pack` and the Step 4 course JSON.
 
 ## Step 6 — Deliver Output File
@@ -938,7 +940,10 @@ A safe pattern: prefix canvas IDs with a slug of the lesson `id` field.
 
 ## Content Quality Standards
 
-- Write at the level of a skilled technical educator — clear, precise, pedagogically sound.
+- Write at the level of a skilled technical educator — clear, precise, pedagogically sound, and **beginner-friendly** (everyday analogies, short sentences, zero unexplained jargon).
+- You may consult reputable educational websites (such as **W3Schools**, **GeeksforGeeks**, **freeCodeCamp**, **MDN**, and official docs like **Neo4j**, **Hugging Face**, or **AWS Neptune**) for clearer explanations and simpler mental models, always rewritten in original prose (never copy-pasted).
+- **Functional, easy-to-understand graphs & diagrams:** keep node-edge graphs, flowcharts, and charts properly spaced, non-overlapping, clearly labeled with directional arrows, and rendered cleanly using CSS color tokens and proper `viewBox` scaling.
+- **Course naming, short description & YouTube thumbnail:** before finalizing a new course, propose **at least 5 strong course name options** plus a **short NERDIT upload description** (1–2 crisp sentences) for owner selection. For YouTube thumbnails, follow `../nerdit-story-video/references/youtube-thumbnail-guide.md`.
 - Start from foundational concepts, build to advanced topics within each lesson.
 - Explanations must be in real prose paragraphs, not bare bullet lists.
 - Code examples must be syntactically correct and runnable where possible.

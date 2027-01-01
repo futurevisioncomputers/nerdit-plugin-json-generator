@@ -136,4 +136,24 @@ def test_course_without_practice_files_bundles_from_the_workdir(tmp_path):
     (tmp_path / 'images' / 'upload' / 'p-01-img1.webp').write_bytes(b'RIFF')
     path = mb.make_bundle(tmp_path / 'course-plain_output.json', tmp_path, tmp_path / 'images',
                           out_dir=tmp_path / 'out', slug='plain', version=1)
+    with zipfile.ZipFile(path) as z:
+        assert 'videos/clips.json' in z.namelist()
+        clips = json.loads(z.read('videos/clips.json'))
+        meta = json.loads(z.read('bundle.json'))
+    assert clips[0]['key'] == 'p-01-video' and clips[0]['youtube'] == ''
+    assert meta['videoOptions'] == {'allowYoutubeLink': True, 'courseYoutube': ''}
+    assert cb.check(path) == ([], [])
+
+
+def test_bundle_youtube_url_option_populates_metadata_and_clips(tmp_path):
+    course = {'id': 'kg', 'title': 'Knowledge Graphs', 'lessons': [{'id': 'kg-01', 'title': 'Intro', 'content': '<p>Hi</p>'}]}
+    (tmp_path / 'course-kg_output.json').write_text(json.dumps(course), encoding='utf-8')
+    url = 'https://youtu.be/dQw4w9WgXcQ'
+    path = mb.make_bundle(tmp_path / 'course-kg_output.json', tmp_path, None,
+                          out_dir=tmp_path / 'out', slug='kg', version=1, youtube_url=url)
+    with zipfile.ZipFile(path) as z:
+        clips = json.loads(z.read('videos/clips.json'))
+        meta = json.loads(z.read('bundle.json'))
+    assert clips[0]['youtube'] == url
+    assert meta['videoOptions'] == {'allowYoutubeLink': True, 'courseYoutube': url}
     assert cb.check(path) == ([], [])

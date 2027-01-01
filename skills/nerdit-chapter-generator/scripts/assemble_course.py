@@ -47,11 +47,20 @@ MAX_DOC_BYTES = 1_000_000
 COURSE_DEFAULTS = [
     ("title", ""), ("description", ""), ("category", "Development"),
     ("difficulty", "Beginner"), ("image", ""), ("instructor", "Future vision"),
-    ("rating", 0), ("students", 0), ("price", 0), ("certificatePrice", 999),
+    ("rating", 0), ("students", 0), ("price", 0), ("certificatePrice", 199),
     ("hasExam", True), ("isDraft", True), ("isPrerequisiteOnly", False),
     ("isBestSeller", False), ("isTrending", False), ("isPopular", False),
     ("isTopRated", False), ("duration", "0h 0m"),
 ]
+
+
+def certificate_fee(lesson_count: int) -> int:
+    """NERDIT fee tiers: <10 lessons -> 199, 10-16 lessons -> 299, 17+ lessons -> 399."""
+    if lesson_count < 10:
+        return 199
+    if lesson_count < 17:
+        return 299
+    return 399
 
 
 def iso_from_ms(ms):
@@ -297,6 +306,7 @@ def build_course(chapter, input_lessons, meta, html_dir, now_ms=None):
     course["assessment"] = {"questions": assessment_qs, "passingScore": 70, "examQuestionCount": 20}
     course["finalAssignment"] = None
     course["duration"] = course_duration([lesson["duration"] for lesson in lessons])
+    course["certificatePrice"] = certificate_fee(len(lessons))
     course["lessons"] = lessons
     course["lessonIds"] = lesson_ids
     if bank_challenges or bank_traces or bank_qa:

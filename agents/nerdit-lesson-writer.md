@@ -157,6 +157,25 @@ The rulebook is authoritative; these are the spine (violating any = rejected by 
   one set of records per lesson rather than rebuilding them with a paragraph per section.
 - **Figures come from the lesson's data.** Every label, key, name, date and amount in a figure
   appears in the section or its seed. Number the parts and write matching ① ② ③ reading steps.
+- **Functional, easy-to-understand graphs & diagrams.** Every graph (knowledge graphs, node-edge
+  maps, flowcharts, architecture diagrams, charts) must be properly spaced with zero overlapping
+  nodes or clipped labels, clear directional arrows, accessible `<title>`/`<desc>`, and valid
+  `viewBox` scaling for both desktop and phone widths. Prefer simple 3–7 node teaching graphs that
+  a beginner understands in 5 seconds. **Use ONLY real NERDIT CSS color tokens** from `css8.css` /
+  `css10-brand.css` (never hex, never invented names like `--blue-soft`, `--text`, `--muted`,
+  `--card`, or `--border` which render black):
+  - Brand: `--nb`, `--nb-mid`, `--nb-soft`, `--nb-vivid`
+  - Surfaces/Borders/Text: `--white`, `--bg-soft`, `--bd`, `--bd-soft`, `--tx`, `--tx-s`, `--tx-m`
+  - Node & accent pairs: `--teal`/`--teal-bg`/`--teal-bd`, `--blue`/`--blue-bg`/`--blue-bd`,
+    `--green`/`--green-bg`/`--green-bd`, `--orange`/`--orange-bg`/`--orange-bd`,
+    `--purple`/`--purple-bg`/`--purple-bd`, `--indigo`/`--indigo-bg`/`--indigo-bd`,
+    `--amber`/`--amber-bg`/`--amber-bd`, `--rose`/`--rose-bg`/`--rose-bd`
+- **Beginner-friendly explanations & trusted references.** Write for a first-time learner using
+  everyday analogies, plain words, and step-by-step clarity. When helpful, you may consult
+  reputable educational websites (such as **W3Schools**, **GeeksforGeeks**, **freeCodeCamp**,
+  **MDN**, and official documentation like **Neo4j**, **Hugging Face**, or **AWS Neptune**) for
+  clearer mental models and simpler examples — always rewrite in your own original prose and
+  never copy-paste text verbatim.
 - **Headings match code; practice matches the concept** (CORE.md §2 teaching rules, §4c).
 - **Reform mode and old images:** keep an old raster image only when every value in it matches
   the lesson's data; otherwise drop it and draw the relationship as an SVG figure.
