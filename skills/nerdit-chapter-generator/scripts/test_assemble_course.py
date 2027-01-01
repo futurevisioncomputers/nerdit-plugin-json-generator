@@ -6,7 +6,7 @@ import sys
 import pytest
 
 from assemble_course import (
-    build_course, course_duration, detect_assets, estimate_duration, doc_size_report, load_quiz,
+    build_course, certificate_fee, course_duration, detect_assets, estimate_duration, doc_size_report, load_quiz,
     MAX_DOC_BYTES,
 )
 
@@ -59,7 +59,7 @@ def test_build_course_minimal(tmp_path):
              "lessonQuestions": [_q("lq")] * 3, "assessmentQuestions": [_q("aq")] * 3}]
     c = build_course("demo", inp, meta, str(tmp_path), now_ms=1700000000000)
     assert c["id"] == "course-demo-1700000000000"
-    assert c["hasExam"] is True and c["certificatePrice"] == 999 and c["duration"] == "8m"
+    assert c["hasExam"] is True and c["certificatePrice"] == 199 and c["duration"] == "8m"
     assert c["createdAt"] == c["updatedAt"]
     assert list(c.keys())[:3] == ["id", "title", "description"]  # field order preserved
     assert len(c["lessons"]) == 1 and c["lessons"][0]["content"].startswith("<div")
@@ -68,6 +68,15 @@ def test_build_course_minimal(tmp_path):
     assert c["assessment"]["passingScore"] == 70 and c["assessment"]["examQuestionCount"] == 20
     assert c["lessons"][0]["questions"][0]["id"] == "lesson-1700000000000-l1-q1-1700000000000"
     assert c["assessment"]["questions"][0]["id"] == "assessment-1700000000000-l1-q1-1700000000000"
+
+
+def test_certificate_fee_tiers():
+    assert certificate_fee(1) == 199
+    assert certificate_fee(9) == 199
+    assert certificate_fee(10) == 299
+    assert certificate_fee(16) == 299
+    assert certificate_fee(17) == 399
+    assert certificate_fee(30) == 399
 
 
 def test_missing_html_is_empty(tmp_path):
