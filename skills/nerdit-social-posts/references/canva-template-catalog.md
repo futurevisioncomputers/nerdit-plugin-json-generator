@@ -277,3 +277,20 @@ erdit-job-mxrhxe2b-7dpf); one-page static story template customized in Canva. It
 - 2026-12-30 akruti-sarees article cover (Ajrakh Handblock: Fabric, Craft & Wholesale Styling Guide, job akruti-sarees-job-my9y0agj-j1r5): gallery `EAHFIwUy9vI` (Simple Neutral New Collection Product Collage Blog Header, 16:9) -> design `DAHfMQBxWug`; light cream page, maroon/gold, template model photos replaced with own product photos Ak-767, Ak-1069, Ak-1070, Ak-729 (printed captions cropped off). USED, retired from reuse.
 
 - 2026-12-30 akruti-sarees article cover (Chiffon & Georgette Sarees: Wholesale Guide for Boutiques & Resellers, job akruti-sarees-job-my9y44ey-gubt): gallery `EAFKI3IfwKs` (White and Brown Minimalist Fashion Collection Blog Banner) -> design `DAHfMR5Zlbk`, resized to 16:9 as `DAHfMVDxiBI`; light cream page, maroon/gold, template model photos replaced with own product photos Ak-1020 Zari Chiffon and Ak-979 floral georgette. USED, retired from reuse.
+
+- 2026-12-31 futurevision article cover (Office & GenAI Tools for Working Professionals, job futurevision-job-myb7eexz-ult1): gallery `EAFHkhOwfKQ` (Blue White Modern Business Strategy Blog Banner, 16:9) -> design `DAHfRgHU48A`; light page, indigo/red text, one FV logo, centres + website footer. USED, retired from reuse.
+- 2026-12-31 Shaurya Creation "Can You Name These 6 Kurti Cuts?" Reel (job shaurya-creation-job-myb7i8is-n6pu): gallery `EAHV0Ordwco` (Brown Minimalist October Fashion Collage Instagram Story, 9:16) -> design `DAHfRlEVh2M`, 10 pages (9 scenes + cover), maroon/amber/cream, owner photos, template photos removed. USED, retired from reuse.
+
+- 2027-01-02 NERDIT agent approval-gate Reel (job nerdit-job-mydzqfwk-t8j4): gallery `EAGIw3TpMUA` (Blue Modern Technology Instagram Story, 9:16) -> design `DAHfdRizcQE`, 14 pages (13 scenes + cover), navy/teal. USED, retired from reuse.
+
+- 2027-01-02 NERDIT MAI Cyber 2 Flash Reel (job nerdit-job-mydzzcma-iywo): gallery `EAF_a0Cu_Sg` (Blue Futuristic Artificial Intelligence Instagram Story, 9:16) -> design `DAHfdTy3OvM`, 11 pages (10 scenes + cover), navy/teal. USED, retired from reuse.
+
+- 2027-01-02 akruti-sarees article cover (Embroidery Black: Fabric, Craft, Styling & Buying Guide, job akruti-sarees-job-mye05rvf-g0gk): gallery `EAFQz2W9GZM` (Beige and Brown Simple Fashion Collection Photo Collage Banner, 2:1) -> design `DAHfdcYP8Bk`, resized to 16:9 as `DAHfdZC1fOM`; light cream page, maroon/gold, template model photos replaced with own product photos AK-974 Kashmiri black and a crush embroidery saree (printed captions cropped off). USED, retired from reuse.
+
+- 2027-01-02 futurevision article cover (Adajan Pal: Practical Guide, Skills, Fees & Career Scope, job futurevision-job-mye0dj5v-2edy): gallery `EAFBA0EAbLg` (Blue White Geometric Business Blog Banner) -> design `DAHfdQSuot8`, resized to 16:9 as `DAHfdT9BXwY`; light page, indigo/red, one FV logo, centres + website footer, stock photo removed. USED, retired from reuse.
+
+- 2027-01-02 Shaurya Creation "Name these 6 kurti cuts" Reel (job shaurya-creation-job-mye0g2qu-7qxj): gallery `EAFJFK7GvuE` (Beige Minimalist Fashion Collection Your Story, 9:16) -> design `DAHfdbkmG7w`, 10 pages (9 scenes + cover), maroon/amber/cream, owner photos, template model photo removed. USED, retired from reuse.
+
+- 2027-01-02 NERDIT fake Chrome update Reel (job nerdit-job-mye0p2uy-58ai): gallery `EAHZ9Codn8I` (Teal and Black Futuristic Technology Instagram Story, 9:16) -> design `DAHfdi0-L8A`, 11 pages (10 scenes + cover), navy/teal. USED, retired from reuse.
+
+- 2027-01-02 Shaurya Creation "Take your size at home with one tape" Reel (job shaurya-creation-job-mye0wta3-ijhq): gallery `EAFJFmtdfj0` (Brown Light Full Photo Fashion Size Chart Instagram Story, 9:16) -> design `DAHfdlqxitw`, 10 pages (9 scenes + cover), maroon/amber/cream, owner photos, template model photo removed. USED, retired from reuse.
